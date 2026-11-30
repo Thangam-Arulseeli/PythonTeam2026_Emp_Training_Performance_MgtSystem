@@ -22,6 +22,7 @@ from app.schemas.performance_evaluation_schema import (
 from app.services.interfaces.performance_evaluation_service import (
     PerformanceEvaluationServiceInterface,
 )
+from app.utils.email_service import EmailService
 
 
 class PerformanceEvaluationService(PerformanceEvaluationServiceInterface):
@@ -30,9 +31,11 @@ class PerformanceEvaluationService(PerformanceEvaluationServiceInterface):
         self,
         perf_repo: PerformanceEvaluationInterface,
         enrollment_repo: EnrollmentInterface,
+        email_service: EmailService | None = None,
     ):
         self.perf_repo = perf_repo
         self.enrollment_repo = enrollment_repo
+        self.email_service = email_service or EmailService()
 
     async def get_preview(
         self, enrollment_id: int, current_user: User
@@ -160,9 +163,31 @@ class PerformanceEvaluationService(PerformanceEvaluationServiceInterface):
         )
 
         created = await self.perf_repo.create(evaluation)
-        return await self.get_evaluation_by_enrollment_id(
+        detail = await self.get_evaluation_by_enrollment_id(
             created.enrollment_id, current_user
         )
+
+        await self.email_service.send_performance_evaluation_email_async(
+            employee_name=detail.employee_name,
+            employee_email=detail.employee_email,
+            employee_id=detail.employee_id,
+            enrollment_id=detail.enrollment_id,
+            batch_name=detail.batch_name,
+            assessment_score_pct=detail.assessment_score_pct,
+            total_assessments_assigned=total_assigned,
+            total_assessments_completed=total_completed,
+            attendance_pct=detail.attendance_pct,
+            communication_score=detail.communication_score,
+            behaviour_score=detail.behaviour_score,
+            teamwork_score=detail.teamwork_score,
+            final_score=detail.final_score,
+            grade=detail.grade,
+            is_certified=detail.is_certified,
+            feedback=detail.feedback,
+            evaluated_at=detail.evaluated_at,
+        )
+
+        return detail
 
     async def update_evaluation(
         self,

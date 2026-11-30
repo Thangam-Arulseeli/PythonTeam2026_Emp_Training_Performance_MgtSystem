@@ -20,23 +20,23 @@ from app.services.implementations.performance_evaluation_service import (
     PerformanceEvaluationService,
 )
 
-pytestmark = [pytest.mark.unit, pytest.mark.asyncio]
-
 
 def create_performance_service():
     perf_repo = AsyncMock()
     enrollment_repo = AsyncMock()
+    email_service = AsyncMock()
     service = PerformanceEvaluationService(
         perf_repo=perf_repo,
         enrollment_repo=enrollment_repo,
+        email_service=email_service,
     )
-    return service, perf_repo, enrollment_repo
+    return service, perf_repo, enrollment_repo, email_service
 
 
 async def test_get_preview_success(
     mock_trainer_user: User, sample_enrollment: Enrollment
 ):
-    service, perf_repo, _ = create_performance_service()
+    service, perf_repo, _, _ = create_performance_service()
     perf_repo.get_enrollment_with_details.return_value = sample_enrollment
     perf_repo.get_attendance_stats_for_enrollment.return_value = (20, 18)  # 90.00%
     perf_repo.get_assessment_stats_for_enrollment.return_value = (
@@ -46,16 +46,20 @@ async def test_get_preview_success(
         Decimal("500.00"),
     )  # 80.00%
 
-    preview = await service.get_preview(sample_enrollment.enrollment_id, mock_trainer_user)
+    preview = await service.get_preview(
+        sample_enrollment.enrollment_id, mock_trainer_user
+    )
 
     assert preview.enrollment_id == sample_enrollment.enrollment_id
     assert preview.attendance_pct == Decimal("90.00")
     assert preview.assessment_score_pct == Decimal("80.00")
-    perf_repo.get_enrollment_with_details.assert_awaited_once_with(sample_enrollment.enrollment_id)
+    perf_repo.get_enrollment_with_details.assert_awaited_once_with(
+        sample_enrollment.enrollment_id
+    )
 
 
 async def test_get_preview_enrollment_not_found(mock_trainer_user: User):
-    service, perf_repo, _ = create_performance_service()
+    service, perf_repo, _, _ = create_performance_service()
     perf_repo.get_enrollment_with_details.return_value = None
 
     with pytest.raises(NotFoundException) as exc_info:
@@ -69,7 +73,7 @@ async def test_evaluate_trainee_conflict_already_evaluated(
     sample_enrollment: Enrollment,
     sample_performance_evaluation: PerformanceEvaluation,
 ):
-    service, perf_repo, _ = create_performance_service()
+    service, perf_repo, _, _ = create_performance_service()
     perf_repo.get_enrollment_with_details.return_value = sample_enrollment
     perf_repo.get_by_enrollment_id.return_value = sample_performance_evaluation
 
@@ -92,7 +96,7 @@ async def test_evaluate_trainee_composite_formula_and_grade(
     sample_performance_evaluation: PerformanceEvaluation,
     sample_detail_response: PerformanceEvaluationDetailResponse,
 ):
-    service, perf_repo, _ = create_performance_service()
+    service, perf_repo, _, email_service = create_performance_service()
     perf_repo.get_enrollment_with_details.return_value = sample_enrollment
     perf_repo.get_by_enrollment_id.return_value = None
     perf_repo.get_attendance_stats_for_enrollment.return_value = (20, 18)  # 90.00%
@@ -104,7 +108,9 @@ async def test_evaluate_trainee_composite_formula_and_grade(
     )  # 80.00%
 
     perf_repo.create.return_value = sample_performance_evaluation
-    perf_repo.get_by_enrollment_with_details.return_value = sample_performance_evaluation
+    perf_repo.get_by_enrollment_with_details.return_value = (
+        sample_performance_evaluation
+    )
 
     payload = PerformanceEvaluationCreate(
         enrollment_id=sample_enrollment.enrollment_id,
@@ -124,13 +130,14 @@ async def test_evaluate_trainee_composite_formula_and_grade(
     assert created_eval.grade == "Good"
     assert created_eval.is_certified is True
     assert result.final_score == Decimal("84.00")
+    email_service.send_performance_evaluation_email_async.assert_awaited_once()
 
 
 async def test_update_evaluation_recalculates_composite_score(
     mock_trainer_user: User,
     sample_performance_evaluation: PerformanceEvaluation,
 ):
-    service, perf_repo, _ = create_performance_service()
+    service, perf_repo, _, _ = create_performance_service()
     perf_repo.get_by_id.return_value = sample_performance_evaluation
     perf_repo.get_attendance_stats_for_enrollment.return_value = (20, 20)  # 100.00%
     perf_repo.get_assessment_stats_for_enrollment.return_value = (
@@ -139,7 +146,9 @@ async def test_update_evaluation_recalculates_composite_score(
         Decimal("450.00"),
         Decimal("500.00"),
     )  # 90.00%
-    perf_repo.get_by_enrollment_with_details.return_value = sample_performance_evaluation
+    perf_repo.get_by_enrollment_with_details.return_value = (
+        sample_performance_evaluation
+    )
 
     payload = PerformanceEvaluationUpdate(
         communication_score=Decimal("95.00"),
@@ -148,7 +157,9 @@ async def test_update_evaluation_recalculates_composite_score(
         feedback="Promoted to excellent standing.",
     )
 
-    await service.update_evaluation(sample_performance_evaluation.id, payload, mock_trainer_user)
+    await service.update_evaluation(
+        sample_performance_evaluation.id, payload, mock_trainer_user
+    )
 
     perf_repo.update.assert_awaited_once()
     update_data = perf_repo.update.await_args.args[1]
@@ -163,8 +174,10 @@ async def test_get_evaluation_by_enrollment_forbidden_other_trainee(
     sample_performance_evaluation: PerformanceEvaluation,
     make_user,
 ):
-    service, perf_repo, _ = create_performance_service()
-    perf_repo.get_by_enrollment_with_details.return_value = sample_performance_evaluation
+    service, perf_repo, _, _ = create_performance_service()
+    perf_repo.get_by_enrollment_with_details.return_value = (
+        sample_performance_evaluation
+    )
 
     other_trainee = make_user(
         user_id=99,
