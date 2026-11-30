@@ -20,9 +20,7 @@ class PerformanceEvaluationRepository(PerformanceEvaluationInterface):
     def __init__(self, db: AsyncSession):
         self.db = db
 
-    async def create(
-        self, evaluation: PerformanceEvaluation
-    ) -> PerformanceEvaluation:
+    async def create(self, evaluation: PerformanceEvaluation) -> PerformanceEvaluation:
         self.db.add(evaluation)
         await self.db.commit()
         await self.db.refresh(evaluation)
@@ -117,7 +115,6 @@ class PerformanceEvaluationRepository(PerformanceEvaluationInterface):
             )
             for r in results
         )
-
         return total_assigned, total_completed, total_obtained, total_max
 
     async def update(

@@ -64,7 +64,6 @@ class PerformanceEvaluationService(PerformanceEvaluationServiceInterface):
             if total_max > Decimal("0.00")
             else Decimal("0.00")
         )
-
         return PerformancePreviewResponse(
             enrollment_id=enrollment.enrollment_id,
             employee_id=enrollment.employee.employee_id,
@@ -89,7 +88,7 @@ class PerformanceEvaluationService(PerformanceEvaluationServiceInterface):
         if not enrollment:
             raise NotFoundException("Enrollment not found.")
 
-        if enrollment.status not in ["enrolled", "completed"]:
+        if enrollment.status not in ["Enrolled", "Completed"]:
             raise BadRequestException(
                 f"Cannot evaluate an enrollment with status '{enrollment.status}'."
             )
@@ -186,7 +185,6 @@ class PerformanceEvaluationService(PerformanceEvaluationServiceInterface):
             feedback=detail.feedback,
             evaluated_at=detail.evaluated_at,
         )
-
         return detail
 
     async def update_evaluation(
@@ -296,7 +294,6 @@ class PerformanceEvaluationService(PerformanceEvaluationServiceInterface):
                 raise ForbiddenException(
                     "You are not authorized to view this performance evaluation."
                 )
-
         return PerformanceEvaluationDetailResponse(
             id=eval_record.id,
             enrollment_id=eval_record.enrollment_id,

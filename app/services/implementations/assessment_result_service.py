@@ -108,7 +108,6 @@ class AssessmentResultService(AssessmentResultServiceInterface):
         ]
 
         created_results = await self.result_repo.bulk_create(new_results)
-
         return AssessmentAssignResponse(
             assessment_id=assessment.id,
             batch_id=batch.id,
@@ -128,7 +127,6 @@ class AssessmentResultService(AssessmentResultServiceInterface):
         results = await self.result_repo.get_results_by_employee_id(
             employee.employee_id
         )
-
         return [
             TraineeAssessmentDetailResponse(
                 result_id=r.id,
@@ -167,7 +165,6 @@ class AssessmentResultService(AssessmentResultServiceInterface):
                 raise ForbiddenException(
                     "You are not authorized to view this assessment result."
                 )
-
         return TraineeAssessmentDetailResponse(
             result_id=result.id,
             enrollment_id=result.enrollment_id,
@@ -196,7 +193,6 @@ class AssessmentResultService(AssessmentResultServiceInterface):
             raise NotFoundException("Assessment not found.")
 
         results = await self.result_repo.get_results_by_assessment_id(assessment_id)
-
         return [
             AssessmentDetailResponse(
                 result_id=r.id,
@@ -234,7 +230,7 @@ class AssessmentResultService(AssessmentResultServiceInterface):
         if not result.assessment.is_active:
             raise BadRequestException("Cannot submit for an inactive assessment.")
 
-        if result.enrollment.status != "enrolled":
+        if result.enrollment.status != "Enrolled":
             raise BadRequestException("Trainee enrollment is not active.")
 
         if not result.enrollment.employee.is_active:
@@ -285,7 +281,6 @@ class AssessmentResultService(AssessmentResultServiceInterface):
             "file_name": file_name_str,
             "file_path": file_path_str,
         }
-
         return await self.result_repo.update(result, update_data)
 
     async def grade_assessment(
@@ -321,7 +316,6 @@ class AssessmentResultService(AssessmentResultServiceInterface):
             "status": AssessmentResultStatus.GRADED,
             "evaluated_date_time": datetime.now(),
         }
-
         return await self.result_repo.update(result, update_data)
 
     async def cancel_assessment_result(
@@ -350,5 +344,4 @@ class AssessmentResultService(AssessmentResultServiceInterface):
             "mark": None,
             "grade": None,
         }
-
         return await self.result_repo.update(result, update_data)

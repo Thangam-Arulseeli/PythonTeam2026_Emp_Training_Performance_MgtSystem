@@ -18,9 +18,9 @@ from datetime import datetime
 
 
 class AssessmentType(StrEnum):
-    QUIZ = "quiz"
-    INTERVIEW = "interview"
-    EXAM = "exam"
+    QUIZ = "Quiz"
+    INTERVIEW = "Interview"
+    EXAM = "Exam"
 
 
 class Assessment(Base):
@@ -31,6 +31,18 @@ class Assessment(Base):
         CheckConstraint(
             f"assessment_type IN {tuple(typ.value for typ in AssessmentType)}",
             name="ck_assessments_assessment_type",
+        ),
+        CheckConstraint(
+            "total_mark >= 10",
+            name="ck_assessments_total_mark_min",
+        ),
+        CheckConstraint(
+            "pass_mark >= 0",
+            name="ck_assessments_pass_mark_non_negative",
+        ),
+        CheckConstraint(
+            "pass_mark <= total_mark",
+            name="ck_assessments_pass_mark_lte_total_mark",
         ),
     )
 

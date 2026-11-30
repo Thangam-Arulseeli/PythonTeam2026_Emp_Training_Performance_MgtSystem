@@ -22,7 +22,6 @@ class AssessmentResultRepository(AssessmentResultInterface):
             Enrollment.status == "enrolled",
         )
         res = await self.db.execute(stmt)
-
         return list(res.scalars().all())
 
     async def get_assigned_enrollment_ids(self, assessment_id: int) -> set[int]:
@@ -30,7 +29,6 @@ class AssessmentResultRepository(AssessmentResultInterface):
             AssessmentResult.assessment_id == assessment_id
         )
         res = await self.db.execute(stmt)
-
         return set(res.scalars().all())
 
     async def bulk_create(
@@ -43,7 +41,6 @@ class AssessmentResultRepository(AssessmentResultInterface):
 
         for result in results:
             await self.db.refresh(result)
-
         return results
 
     async def get_by_id(self, result_id: int) -> AssessmentResult | None:
@@ -57,7 +54,6 @@ class AssessmentResultRepository(AssessmentResultInterface):
             AssessmentResult.enrollment_id == enrollment_id,
         )
         res = await self.db.execute(stmt)
-
         return res.scalar_one_or_none()
 
     async def update(
@@ -67,7 +63,6 @@ class AssessmentResultRepository(AssessmentResultInterface):
             setattr(result, key, value)
         await self.db.commit()
         await self.db.refresh(result)
-
         return result
 
     async def get_results_by_employee_id(
@@ -87,7 +82,6 @@ class AssessmentResultRepository(AssessmentResultInterface):
             .order_by(AssessmentResult.created_at.desc())
         )
         res = await self.db.execute(stmt)
-
         return list(res.scalars().all())
 
     async def get_result_by_id_with_details(
@@ -104,7 +98,6 @@ class AssessmentResultRepository(AssessmentResultInterface):
             .where(AssessmentResult.id == result_id)
         )
         res = await self.db.execute(stmt)
-
         return res.scalar_one_or_none()
 
     async def get_results_by_assessment_id(
@@ -122,5 +115,4 @@ class AssessmentResultRepository(AssessmentResultInterface):
             .order_by(AssessmentResult.id)
         )
         res = await self.db.execute(stmt)
-
         return list(res.scalars().all())

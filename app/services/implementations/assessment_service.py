@@ -29,7 +29,6 @@ class AssessmentService(AssessmentServiceInterface):
         )
         if not assessment:
             raise NotFoundException("Assessment not found.")
-
         return assessment
 
     async def create_assessment(self, assessment_data: AssessmentCreate) -> Assessment:
@@ -51,7 +50,6 @@ class AssessmentService(AssessmentServiceInterface):
             )
 
         assessment = await self.assessment_repository.insert_assessment(assessment_data)
-
         return assessment
 
     async def patch_assessment(
@@ -111,7 +109,6 @@ class AssessmentService(AssessmentServiceInterface):
         assessment = await self.assessment_repository.update_assessment(
             existing_assessment, assessment_data.model_dump(exclude_unset=True)
         )
-
         return assessment
 
     async def update_assessment_activation(
@@ -138,7 +135,6 @@ class AssessmentService(AssessmentServiceInterface):
                 existing_assessment, status
             )
         )
-
         return updated_assessment
 
     async def get_all_assessments(

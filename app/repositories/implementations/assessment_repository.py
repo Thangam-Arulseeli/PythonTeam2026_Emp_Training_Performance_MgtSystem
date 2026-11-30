@@ -17,7 +17,6 @@ class AssessmentRepository(AssessmentInterface):
 
     async def get_assessment_by_id(self, id: int) -> Assessment | None:
         assessment = await self.db.get(Assessment, id)
-
         return assessment
 
     async def get_all_assessments(
@@ -58,7 +57,6 @@ class AssessmentRepository(AssessmentInterface):
         rows = await self.db.execute(stmnt)
 
         assessments = rows.scalars().all()
-
         return {
             "assessments": assessments,
             "total": total,
@@ -72,7 +70,6 @@ class AssessmentRepository(AssessmentInterface):
         self.db.add(assessment)
         await self.db.commit()
         await self.db.refresh(assessment)
-
         return assessment
 
     async def update_assessment(
@@ -82,7 +79,6 @@ class AssessmentRepository(AssessmentInterface):
             setattr(assessment, key, value)
         await self.db.commit()
         await self.db.refresh(assessment)
-
         return assessment
 
     async def update_assessment_activation(
@@ -91,5 +87,4 @@ class AssessmentRepository(AssessmentInterface):
         assessment.is_active = status
         await self.db.commit()
         await self.db.refresh(assessment)
-
         return assessment
