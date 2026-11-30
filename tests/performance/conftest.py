@@ -22,7 +22,7 @@ from app.schemas.performance_evaluation_schema import (
 
 
 @pytest.fixture
-def make_user() -> Callable[..., User]:
+def make_user() -> User:
     def _make(
         user_id: int = 1,
         username: str = "testuser",
@@ -140,7 +140,9 @@ def sample_enrollment(sample_employee: EmployeeData, sample_batch: Batch) -> Enr
 
 
 @pytest.fixture
-def sample_performance_evaluation(sample_enrollment: Enrollment) -> PerformanceEvaluation:
+def sample_performance_evaluation(
+    sample_enrollment: Enrollment,
+) -> PerformanceEvaluation:
     evaluation = PerformanceEvaluation(
         id=301,
         enrollment_id=sample_enrollment.enrollment_id,

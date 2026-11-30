@@ -11,7 +11,6 @@ from app.schemas.performance_evaluation_schema import (
     PerformancePreviewResponse,
 )
 
-pytestmark = [pytest.mark.api, pytest.mark.asyncio]
 BASE_URL = "/api/performance"
 
 

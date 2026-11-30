@@ -18,6 +18,7 @@ from app.services.implementations.performance_evaluation_service import (
 from app.services.interfaces.performance_evaluation_service import (
     PerformanceEvaluationServiceInterface,
 )
+from app.utils.email_service import EmailService
 
 DB_Session = Annotated[AsyncSession, Depends(get_session)]
 
@@ -34,4 +35,8 @@ def get_performance_service(
     ),
     enrollment_repo: EnrollmentInterface = Depends(get_enrollment_repository),
 ) -> PerformanceEvaluationServiceInterface:
-    return PerformanceEvaluationService(perf_repo, enrollment_repo)
+    return PerformanceEvaluationService(
+        perf_repo=perf_repo,
+        enrollment_repo=enrollment_repo,
+        email_service=EmailService(),
+    )
