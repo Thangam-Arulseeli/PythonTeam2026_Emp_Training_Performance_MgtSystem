@@ -11,6 +11,8 @@ class TrainerResumeRepositoryImpl(TrainerResumeRepository):
     def __init__(self, db: AsyncSession):
         self.db = db
 
+
+    # Retrieves a trainer's resume using the trainer ID.
     async def get_resume_by_trainer_id(
         self,
         trainer_id: int,
@@ -20,6 +22,8 @@ class TrainerResumeRepositoryImpl(TrainerResumeRepository):
         )
         return result.scalar_one_or_none()
 
+
+    # Creates a new trainer resume and saves it to the database.
     async def create_trainer_resume(self, resume_data: dict) -> TrainerResume:
         resume = TrainerResume(**resume_data)
         self.db.add(resume)

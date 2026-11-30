@@ -20,6 +20,8 @@ class TrainerResumeServiceImpl(TrainerResumeService):
         self.trainer_repository = trainer_repository
         self.resume_repository = resume_repository
 
+
+    # Retrieves a trainer's resume
     async def get_trainer_resume(
         self,
         trainer_id: int,
@@ -30,16 +32,16 @@ class TrainerResumeServiceImpl(TrainerResumeService):
                 status_code=status.HTTP_404_NOT_FOUND,
                 detail="Trainer not found",
             )
-
         resume = await self.resume_repository.get_resume_by_trainer_id(trainer_id)
         if resume is None:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
                 detail="Resume not found",
             )
-
         return resume
 
+
+    # Validates and uploads a trainer's PDF resume, then saves its details in the database.
     async def upload_trainer_resume(
         self,
         trainer_id: int,
@@ -53,7 +55,6 @@ class TrainerResumeServiceImpl(TrainerResumeService):
                     status_code=status.HTTP_404_NOT_FOUND,
                     detail="Trainer not found",
                 )
-
             existing_resume = await self.resume_repository.get_resume_by_trainer_id(
                 trainer_id
             )
@@ -62,21 +63,17 @@ class TrainerResumeServiceImpl(TrainerResumeService):
                     status_code=status.HTTP_409_CONFLICT,
                     detail="Resume already exists",
                 )
-
             if not file.filename or not file.filename.lower().endswith(".pdf"):
                 raise HTTPException(
                     status_code=status.HTTP_400_BAD_REQUEST,
                     detail="Only PDF files are allowed",
                 )
-
             upload_dir = Path("uploads/trainer_resumes")
             upload_dir.mkdir(parents=True, exist_ok=True)
             file_path = upload_dir / f"{uuid4().hex}.pdf"
-
             try:
                 with file_path.open("xb") as buffer:
                     buffer.write(await file.read())
-
                 resume_data = {
                     "trainer_id": trainer_id,
                     "file_name": file.filename,

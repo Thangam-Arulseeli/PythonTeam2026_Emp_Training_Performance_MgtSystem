@@ -29,6 +29,7 @@ async def get_trainer_resume(
         Depends(get_trainer_resume_service),
     ],
 ) -> TrainerResumeResponse:
+    """Allows only admins to retrieve a trainer's uploaded resume."""
     return await service.get_trainer_resume(trainer_id)
 
 
@@ -46,4 +47,5 @@ async def upload_trainer_resume(
         Depends(get_trainer_resume_service),
     ],
 ) -> TrainerResumeResponse:
+    """Allows only admins to upload a PDF resume for a trainer."""
     return await service.upload_trainer_resume(trainer_id, file)
