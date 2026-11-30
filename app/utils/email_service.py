@@ -201,14 +201,12 @@ class EmailService:
         final_score: Decimal,
         grade: str,
         is_certified: bool,
-        
-        evaluated_at: datetime
+        evaluated_at: datetime,
         feedback: str | None = None,
     ) -> bool:
         subject = f"Performance Evaluation Result - {batch_name}"
 
         cert_status = "Certified" if is_certified else "Not Certified"
-        eval_date_str = f"{evaluated_at}" if evaluated_at else "N/A"
 
         body = (
             f"Dear {employee_name},\n\n"
@@ -229,7 +227,7 @@ class EmailService:
             f"Final Composite Score: {final_score}\n"
             f"Grade: {grade}\n"
             f"Certification Status: {cert_status}\n"
-            f"Evaluated Date: {eval_date_str}\n"
+            f"Evaluated Date: {evaluated_at}\n"
             f"Feedback: {feedback or 'No feedback provided.'}\n\n"
             "Regards,\n"
             "Training Management Team"
