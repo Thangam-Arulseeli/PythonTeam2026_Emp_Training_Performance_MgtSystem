@@ -28,9 +28,18 @@ class Trainer(Base):
             name="ck_trainers_experience_non_negative",
         ),
         CheckConstraint(
-            "dob <= CURRENT_DATE",
-            name="ck_trainers_dob_not_future",
+             "dob <= CURRENT_DATE - INTERVAL '21 years'",
+            name="ck_trainers_dob_minimum_age",
         ),
+        CheckConstraint(
+            "joining_date <= CURRENT_DATE",
+            name="ck_trainers_joining_date_not_future",
+        ),
+         CheckConstraint(
+            "phone_number ~ '^[6-9][0-9]{9}$'",
+            name="ck_trainers_phone_number_format",
+        ),
+
     )
 
     trainer_id: Mapped[int] = mapped_column(
@@ -62,8 +71,9 @@ class Trainer(Base):
     )
 
     specialization: Mapped[list[str]] = mapped_column(
-        ARRAY(String(10)),
+        ARRAY(String(50)),
         nullable=False,
+        index=True,
     )
 
     qualification: Mapped[str] = mapped_column(
