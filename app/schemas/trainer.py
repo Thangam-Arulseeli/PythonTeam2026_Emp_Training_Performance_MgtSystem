@@ -14,7 +14,7 @@ from app.schemas.trainer_resume import TrainerResumeResponse
 
 SpecializationType = Annotated[
     str,
-    StringConstraints(min_length=1, max_length=10),
+    StringConstraints(min_length=1, max_length=50),
 ]
 
 
@@ -130,3 +130,13 @@ class TrainerResponse(BaseModel):
     updated_at: datetime
 
     resume: TrainerResumeResponse | None = None
+
+
+class TrainerPaginationResponse(BaseModel):
+    data: list[TrainerResponse]
+    total: int
+    offset: int
+    limit: int
+    current_page: int
+    total_pages: int
+
