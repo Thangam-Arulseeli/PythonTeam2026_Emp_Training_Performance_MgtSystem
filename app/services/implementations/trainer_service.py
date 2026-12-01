@@ -3,6 +3,7 @@ from fastapi import HTTPException, status
 from app.repositories.interfaces.trainer_repository import TrainerRepository
 from app.schemas.trainer import (
     TrainerCreate,
+    TrainerPaginationResponse,
     TrainerResponse,
     TrainerUpdate,
 )
@@ -46,8 +47,8 @@ class TrainerServiceImpl(TrainerService):
         min_experience: int | None = None,
         is_active: bool | None = None,
         search: str | None = None,
-    ) -> list[TrainerResponse]:
-        trainers = await self.repository.get_all_trainers(
+    ) -> TrainerPaginationResponse:
+        trainers, total = await self.repository.get_all_trainers(
             offset,
             limit,
             specialization,
@@ -55,8 +56,17 @@ class TrainerServiceImpl(TrainerService):
             is_active,
             search,
         )
-        return trainers
-
+        current_page = (offset // limit) + 1
+        total_pages = (total + limit - 1) // limit
+        return TrainerPaginationResponse(
+            total=total,
+            offset=offset,
+            limit=limit,
+            current_page=current_page,
+            total_pages=total_pages,
+            data=trainers,
+        )
+  
 
     # Retrieves a trainer by ID 
     async def get_trainer_by_id(

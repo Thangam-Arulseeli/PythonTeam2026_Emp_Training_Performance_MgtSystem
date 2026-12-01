@@ -6,6 +6,7 @@ from app.api.dependencies.auth import require_roles
 from app.api.dependencies.trainer_dependencies import get_trainer_service
 from app.schemas.trainer import (
     TrainerCreate,
+    TrainerPaginationResponse,
     TrainerResponse,
     TrainerUpdate,
 )
@@ -40,7 +41,7 @@ async def create_trainer(
     return trainer
 
 
-@router.get("/", response_model=list[TrainerResponse])
+@router.get("/", response_model=TrainerPaginationResponse)
 async def get_all_trainers(
     current_user: AdminUser,
     service: TrainerService,
@@ -50,7 +51,7 @@ async def get_all_trainers(
     min_experience: int | None = Query(default=None, ge=0),
     is_active: bool | None = None,
     search_by_trainer_name: str | None = None,
-) -> list[TrainerResponse]:
+) -> TrainerPaginationResponse:
     """Allows only admins to retrieve all trainers with optional filters, search, and pagination."""
     trainers = await service.get_all_trainers(
         offset,

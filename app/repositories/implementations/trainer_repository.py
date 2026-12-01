@@ -1,4 +1,4 @@
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -34,21 +34,30 @@ class TrainerRepositoryImpl(TrainerRepository):
         min_experience: int | None = None,
         is_active: bool | None = None,
         search: str | None = None,
-    ) -> list[Trainer]:
-        query = select(Trainer).options(selectinload(Trainer.resume))
+    ) -> tuple[list[Trainer], int]:
+        filters = []
         if specialization is not None:
-            query = query.where(Trainer.specialization.any(specialization))
+            filters.append(Trainer.specialization.any(specialization))
         if min_experience is not None:
-            query = query.where(Trainer.experience >= min_experience)
+            filters.append(Trainer.experience >= min_experience)
         if is_active is not None:
-            query = query.where(Trainer.is_active == is_active)
+            filters.append(Trainer.is_active == is_active)
         if search is not None:
-            query = query.where(Trainer.trainer_name.ilike(f"%{search}%"))
-        query = query.offset(offset).limit(limit)
+            filters.append(Trainer.trainer_name.ilike(f"%{search}%"))
+        query = (
+            select(Trainer)
+            .options(selectinload(Trainer.resume))
+            .where(*filters)
+            .offset(offset)
+            .limit(limit)
+        )
         result = await self.db.execute(query)
         trainers = list(result.scalars().all())
-        return trainers
-
+        count_query = select(func.count(Trainer.trainer_id)).where(*filters)
+        count_result = await self.db.execute(count_query)
+        total = count_result.scalar_one()
+        return trainers, total
+    
 
     # Retrieves a trainer by ID
     async def get_trainer_by_id(self, trainer_id: int) -> Trainer | None:

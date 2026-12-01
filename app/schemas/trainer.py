@@ -130,3 +130,13 @@ class TrainerResponse(BaseModel):
     updated_at: datetime
 
     resume: TrainerResumeResponse | None = None
+
+
+class TrainerPaginationResponse(BaseModel):
+    data: list[TrainerResponse]
+    total: int
+    offset: int
+    limit: int
+    current_page: int
+    total_pages: int
+
