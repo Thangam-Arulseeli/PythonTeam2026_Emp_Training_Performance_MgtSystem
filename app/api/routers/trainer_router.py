@@ -6,6 +6,7 @@ from app.api.dependencies.auth import require_roles
 from app.api.dependencies.trainer_dependencies import get_trainer_service
 from app.schemas.trainer import (
     TrainerCreate,
+    TrainerPaginationResponse,
     TrainerResponse,
     TrainerUpdate,
 )
@@ -35,12 +36,12 @@ async def create_trainer(
     current_user: AdminUser,
     service: TrainerService,
 ) -> TrainerResponse:
+    """Allows only admins to create a new trainer."""
     trainer = await service.create_trainer(trainer_data)
-
     return trainer
 
 
-@router.get("/", response_model=list[TrainerResponse])
+@router.get("/", response_model=TrainerPaginationResponse)
 async def get_all_trainers(
     current_user: AdminUser,
     service: TrainerService,
@@ -50,7 +51,8 @@ async def get_all_trainers(
     min_experience: int | None = Query(default=None, ge=0),
     is_active: bool | None = None,
     search_by_trainer_name: str | None = None,
-) -> list[TrainerResponse]:
+) -> TrainerPaginationResponse:
+    """Allows only admins to retrieve all trainers with optional filters, search, and pagination."""
     trainers = await service.get_all_trainers(
         offset,
         limit,
@@ -71,6 +73,7 @@ async def get_my_trainer_details(
     current_user: TrainerUser,
     service: TrainerService,
 ) -> TrainerResponse:
+    """Allows trainers to retrieve their own profile details."""
     trainer = await service.get_my_trainer_details(current_user.email)
 
     return trainer
@@ -85,8 +88,8 @@ async def get_trainer_by_id(
     current_user: AdminUser,
     service: TrainerService,
 ) -> TrainerResponse:
+    """Allows only admins to retrieve a trainer's details using their ID."""
     trainer = await service.get_trainer_by_id(trainer_id)
-
     return trainer
 
 
@@ -100,6 +103,7 @@ async def update_trainer(
     current_user: AdminUser,
     service: TrainerService,
 ) -> TrainerResponse:
+    """Allows only admins to update a trainer's details."""
     trainer = await service.update_trainer(
         trainer_id,
         trainer_data,
@@ -117,6 +121,7 @@ async def deactivate_trainer(
     current_user: AdminUser,
     service: TrainerService,
 ) -> TrainerResponse:
+    """Allows only admins to deactivate a trainer."""
     trainer = await service.update_trainer_status(
         trainer_id,
         False,
@@ -134,9 +139,9 @@ async def activate_trainer(
     current_user: AdminUser,
     service: TrainerService,
 ) -> TrainerResponse:
+    """Allows only admins to activate a trainer."""
     trainer = await service.update_trainer_status(
         trainer_id,
         True,
     )
-
     return trainer

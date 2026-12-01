@@ -14,7 +14,7 @@ from app.schemas.trainer_resume import TrainerResumeResponse
 
 SpecializationType = Annotated[
     str,
-    StringConstraints(min_length=1, max_length=10),
+    StringConstraints(min_length=1, max_length=50),
 ]
 
 
@@ -46,8 +46,18 @@ class TrainerCreate(BaseModel):
         if not value.isdigit():
             raise ValueError("Phone number must contain only digits")
 
+        if value[0] not in "6789":
+            raise ValueError("Phone number must start with 6, 7, 8, or 9")
+
         return value
 
+    @field_validator("joining_date")
+    @classmethod
+    def validate_joining_date(cls, value: date) -> date:
+        if value > date.today():
+            raise ValueError("Joining date cannot be in the future")
+
+        return value
 
 class TrainerUpdate(BaseModel):
     trainer_name: str | None = Field(default=None, min_length=2, max_length=100)
@@ -88,6 +98,17 @@ class TrainerUpdate(BaseModel):
         if not value.isdigit():
             raise ValueError("Phone number must contain only digits")
 
+        if value[0] not in "6789":
+            raise ValueError("Phone number must start with 6, 7, 8, or 9")
+
+        return value
+
+    @field_validator("joining_date")
+    @classmethod
+    def validate_joining_date(cls, value: date) -> date:
+        if value > date.today():
+            raise ValueError("Joining date cannot be in the future")
+
         return value
 
 
@@ -109,3 +130,13 @@ class TrainerResponse(BaseModel):
     updated_at: datetime
 
     resume: TrainerResumeResponse | None = None
+
+
+class TrainerPaginationResponse(BaseModel):
+    data: list[TrainerResponse]
+    total: int
+    offset: int
+    limit: int
+    current_page: int
+    total_pages: int
+

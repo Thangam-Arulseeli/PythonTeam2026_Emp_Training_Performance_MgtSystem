@@ -4,7 +4,9 @@ from sqlalchemy import ARRAY, CheckConstraint, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
+from app.utils.duration import DurationUnit
 
+_DURATION_UNIT_VALUES = ", ".join(f"'{unit.value}'" for unit in DurationUnit)
 if TYPE_CHECKING:
     from app.models.batch import Batch
     from app.models.course_content import CourseContent
@@ -15,7 +17,7 @@ class Course(Base):
     __table_args__ = (
         CheckConstraint("duration_value > 0", name="ck_course_duration_value_positive"),
         CheckConstraint(
-            "duration_unit IN ('hours', 'days', 'weeks', 'months', 'years')",
+            f"duration_unit IN ({_DURATION_UNIT_VALUES})",
             name="ck_course_duration_unit",
         ),
     )
