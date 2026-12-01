@@ -3,6 +3,7 @@ from typing import Annotated
 
 from pydantic import (
     BaseModel,
+    BeforeValidator,
     ConfigDict,
     EmailStr,
     Field,
@@ -35,6 +36,23 @@ def validate_phone(value: object, handler: ValidatorFunctionWrapHandler) -> str:
 EmployeePhone = Annotated[
     str, Field(pattern=r"^6[0-9]{9}$"), WrapValidator(validate_phone)
 ]
+
+
+def normalize_employee_name(value: object) -> object:
+    if isinstance(value, str):
+        name = value.strip()
+        return name[:1].upper() + name[1:]
+    return value
+
+
+def normalize_employee_department(value: object) -> object:
+    if isinstance(value, str):
+        return value.strip().lower()
+    return value
+
+
+EmployeeNameInput = Annotated[str, BeforeValidator(normalize_employee_name)]
+EmployeeDepartmentInput = Annotated[str, BeforeValidator(normalize_employee_department)]
 
 
 def validate_employee_age(value: date | None) -> date | None:
@@ -93,6 +111,8 @@ class EmployeeBase(BaseModel):
 
 
 class EmployeeCreate(EmployeeBase):
+    full_name: EmployeeNameInput = Field(**FULL_NAME)
+    department: EmployeeDepartmentInput = Field(default="unassigned", **DEPARTMENT)
     phone: EmployeePhone | None = None
 
     @field_validator("date_of_birth")
@@ -112,13 +132,13 @@ class EmployeeCreate(EmployeeBase):
 class EmployeeUpdate(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    full_name: str | None = Field(default=None, **FULL_NAME)
+    full_name: EmployeeNameInput | None = Field(default=None, **FULL_NAME)
 
     email: EmailStr | None = Field(default=None, **EMAIL)
 
     phone: EmployeePhone | None = None
 
-    department: str | None = Field(default=None, **DEPARTMENT)
+    department: EmployeeDepartmentInput | None = Field(default=None, **DEPARTMENT)
 
     date_of_birth: date | None = None
 
@@ -166,3 +186,17 @@ class EmployeeResponse(EmployeeBase):
             raise ValueError("Role must be employee")
 
         return "employee"
+
+
+class EmployeeSearch(BaseModel):
+    employee_id: int | None = Field(default=None, gt=0)
+    name: str | None = Field(default=None, **FULL_NAME)
+    department: str | None = Field(default=None, **DEPARTMENT)
+    email: str | None = Field(default=None, min_length=1, **EMAIL)
+
+
+class EmployeeListResponse(BaseModel):
+    items: list[EmployeeResponse]
+    total: int
+    skip: int
+    limit: int
