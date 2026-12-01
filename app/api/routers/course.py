@@ -43,16 +43,16 @@ async def create_course(
     summary="Get paginated list of courses",
 )
 async def list_courses(
-    page: int = Query(1, ge=1, description="Page number"),
-    size: int = Query(10, ge=1, le=100, description="Items per page"),
+    skip: int = Query(0, ge=0, description="Number of courses to skip"),
+    limit: int = Query(10, ge=1, le=100, description="Maximum courses to return"),
     search: str | None = Query(
         None, description="Search term for course name or description"
     ),
     current_user=Depends(get_current_user),
     service: CourseService = Depends(get_course_service),
 ) -> CourseListResponse:
-    """Return a page of courses, optionally filtered by a search term."""
-    return await service.list_courses(page=page, size=size, search=search)
+    """Return courses after skipping the requested number, optionally filtered."""
+    return await service.list_courses(skip=skip, limit=limit, search=search)
 
 
 @router.get(

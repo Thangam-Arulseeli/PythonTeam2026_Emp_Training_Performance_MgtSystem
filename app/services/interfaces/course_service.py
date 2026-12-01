@@ -17,7 +17,7 @@ class CourseService(ABC):
 
     @abstractmethod
     async def list_courses(
-        self, page: int, size: int, search: str | None = None
+        self, skip: int, limit: int, search: str | None = None
     ) -> CourseListResponse: ...
 
     @abstractmethod

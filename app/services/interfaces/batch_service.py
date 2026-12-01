@@ -15,8 +15,8 @@ class BatchService(ABC):
     @abstractmethod
     async def list_batches(
         self,
-        page: int = 1,
-        size: int = 10,
+        skip: int = 0,
+        limit: int = 10,
         status: BatchStatus | None = None,
         is_active: bool = True,
     ) -> BatchListResponse: ...

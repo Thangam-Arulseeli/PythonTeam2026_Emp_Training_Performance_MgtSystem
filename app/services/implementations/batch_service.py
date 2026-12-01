@@ -97,8 +97,8 @@ class BatchServiceImpl(BatchService):
 
     async def list_batches(
         self,
-        page: int = 1,
-        size: int = 10,
+        skip: int = 0,
+        limit: int = 10,
         status: BatchStatus | None = None,
         is_active: bool = True,
         start_date: date | None = None,
@@ -117,16 +117,18 @@ class BatchServiceImpl(BatchService):
                     "Search start_date and end_date cannot be after today"
                 )
 
-        skip = max(0, (page - 1) * size)
+        skip = max(0, skip)
+        limit = max(1, limit)
         if start_date is None and end_date is None:
             items, total = await self.batch_repo.get_all(
-                skip, size, status, is_active
+                skip, limit, status, is_active
             )
         else:
             items, total = await self.batch_repo.get_all(
-                skip, size, status, is_active, start_date, end_date
+                skip, limit, status, is_active, start_date, end_date
             )
-        return self.format_batch_list(items, total=total, page=page, size=size)
+        page = skip // limit + 1
+        return self.format_batch_list(items, total=total, page=page, size=limit)
 
     async def create_batch(self, payload: BatchCreate) -> BatchResponse:
         """Validate relationships and dates, then create and return a batch."""
