@@ -10,6 +10,7 @@ from app.exceptions.exceptions import (
 )
 from app.models.employee import EmployeeData
 from app.models.user import User
+from app.repositories.implementations.enrollment_repository import EnrollmentRepository
 from app.repositories.interfaces.employee_repository_interface import (
     EmployeeRepositoryInterface,
 )
@@ -167,6 +168,11 @@ class EmployeeServiceImpl(EmployeeServiceInterface):
         """soft-delete an employee by changing the employee's status to inactive"""
 
         employee = await self.get_employee_by_id(employee_id)
+
+        active_enrollments = await EnrollmentRepository(self.db).count_active_by_employee(employee_id)
+        
+        if active_enrollments:
+            raise InvalidEmployeeDataException("Cannot deactivate an employee with enrolled or paused training enrollments")
 
         try:
             # Find matching user table using email and role
