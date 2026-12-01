@@ -24,10 +24,8 @@ class BatchCreate(BaseModel):
     @classmethod
     def validate_batch_name(cls, value: str) -> str:
         value = value.strip()
-
         if not value:
             raise ValueError("Batch name cannot be empty")
-
         return value
 
 

@@ -41,13 +41,13 @@ async def test_create_duplicate(client, service):
 
 async def test_list_success_and_search(client, service, course):
     service.list_courses.return_value = CourseListResponse(items=[course], total=1, page=2, size=5)
-    r = await client.get(ROOT + '/?page=2&size=5&search=fast')
+    r = await client.get(ROOT + '/?skip=5&limit=5&search=fast')
     assert r.status_code == 200 and r.json()['items'][0]['id'] == 3
-    service.list_courses.assert_awaited_once_with(page=2, size=5, search='fast')
+    service.list_courses.assert_awaited_once_with(skip=5, limit=5, search='fast')
 
 
 async def test_list_invalid_pagination(client, service):
-    assert (await client.get(ROOT + '/?page=0')).status_code == 422
+    assert (await client.get(ROOT + '/?skip=-1')).status_code == 422
     service.list_courses.assert_not_awaited()
 
 

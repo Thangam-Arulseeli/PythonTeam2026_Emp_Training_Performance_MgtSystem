@@ -45,15 +45,15 @@ async def test_create_invalid_payload(client, service):
 
 async def test_list_success_and_filters(client, service, batch):
     service.list_batches.return_value = listing(batch)
-    r = await client.get(ROOT + '/?page=2&size=5&status=Completed&is_active=false')
+    r = await client.get(ROOT + '/?skip=5&limit=5&status=Completed&is_active=false')
     assert r.status_code == 200 and r.json()['total'] == 1
     service.list_batches.assert_awaited_once()
-    assert service.list_batches.await_args.kwargs['page'] == 2
+    assert service.list_batches.await_args.kwargs['skip'] == 5
     assert service.list_batches.await_args.kwargs['is_active'] is False
 
 
 async def test_list_invalid_pagination(client, service):
-    assert (await client.get(ROOT + '/?size=101')).status_code == 422
+    assert (await client.get(ROOT + '/?limit=101')).status_code == 422
     service.list_batches.assert_not_awaited()
 
 
