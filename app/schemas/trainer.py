@@ -14,7 +14,7 @@ from app.schemas.trainer_resume import TrainerResumeResponse
 
 SpecializationType = Annotated[
     str,
-    StringConstraints(min_length=1, max_length=10),
+    StringConstraints(min_length=1, max_length=50),
 ]
 
 
