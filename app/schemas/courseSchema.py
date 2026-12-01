@@ -23,10 +23,8 @@ class CourseCreate(BaseModel):
     @classmethod
     def validate_course_name(cls, value: str) -> str:
         value = value.strip()
-
         if not value:
             raise ValueError("Course name cannot be empty")
-
         return value
 
     @model_validator(mode="after")
