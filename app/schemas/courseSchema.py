@@ -9,7 +9,7 @@ from pydantic import (
 
 from app.utils.duration import DurationUnit, duration_to_standard_units
 
-MAX_DURATION_STANDARD_UNITS = 24_000
+MAX_DURATION_STANDARD_UNITS = 26_280
 
 
 class CourseCreate(BaseModel):
@@ -63,7 +63,6 @@ class CourseUpdate(BaseModel):
             raise ValueError("duration_value cannot be null")
         if "duration_unit" in self.model_fields_set and self.duration_unit is None:
             raise ValueError("duration_unit cannot be null")
-
         if self.duration_value is not None and self.duration_unit is not None:
             if (
                 duration_to_standard_units(self.duration_value, self.duration_unit)
