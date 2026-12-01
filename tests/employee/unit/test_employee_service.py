@@ -115,10 +115,12 @@ async def test_delete_rejects_employee_with_active_training_enrollment():
     db.execute.return_value = MagicMock()
     db.execute.return_value.scalar_one.return_value = 1
 
-    with pytest.raises(InvalidEmployeeDataException, match="enrolled or paused"):
+    with pytest.raises(InvalidEmployeeDataException, match="Enrolled or Paused"):
         await svc.delete_employee(100)
 
     db.execute.assert_awaited_once()
+    enrollment_query = db.execute.await_args.args[0]
+    assert ["Enrolled", "Paused"] in enrollment_query.compile().params.values()
     repo.soft_delete_employee.assert_not_awaited()
     db.commit.assert_not_awaited()
 

@@ -172,7 +172,9 @@ class EmployeeServiceImpl(EmployeeServiceInterface):
         active_enrollments = await EnrollmentRepository(self.db).count_active_by_employee(employee_id)
         
         if active_enrollments:
-            raise InvalidEmployeeDataException("Cannot deactivate an employee with enrolled or paused training enrollments")
+            raise InvalidEmployeeDataException(
+                "Cannot deactivate an employee with Enrolled or Paused training enrollments"
+            )
 
         try:
             # Find matching user table using email and role

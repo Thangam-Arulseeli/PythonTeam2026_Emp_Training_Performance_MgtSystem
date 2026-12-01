@@ -132,7 +132,7 @@ def sample_enrollment(sample_employee: EmployeeData, sample_batch: Batch) -> Enr
         enrollment_id=201,
         employee_id=sample_employee.employee_id,
         batch_id=sample_batch.id,
-        status="enrolled",
+        status="Enrolled",
     )
     enrollment.employee = sample_employee
     enrollment.batch = sample_batch
