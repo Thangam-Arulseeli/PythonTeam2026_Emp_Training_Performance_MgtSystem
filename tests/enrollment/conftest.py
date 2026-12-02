@@ -1,20 +1,20 @@
 
 import os
 import sys
-from pathlib import Path
+from collections.abc import AsyncGenerator
 from datetime import date, timedelta
-
-from sqlalchemy.ext.asyncio import (
-    create_async_engine,
-    async_sessionmaker,
-)
-from sqlalchemy.pool import NullPool
+from pathlib import Path
 
 import pytest
 import pytest_asyncio
-
 from httpx import ASGITransport, AsyncClient
-
+from sqlalchemy.ext.asyncio import (
+    AsyncEngine,
+    AsyncSession,
+    async_sessionmaker,
+    create_async_engine,
+)
+from sqlalchemy.pool import NullPool
 
 # Add project root to Python path
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -27,22 +27,18 @@ os.environ["DB_NAME"] = "employee_training_test"
 
 # import app.models
 
+from app.api.dependencies.auth import get_current_user
 from app.core.config import get_settings
 from app.database.base import Base
 from app.database.session import get_session
 from app.main import app
-
-from app.api.dependencies.auth import get_current_user
-
-from app.models.user import User
-from app.models.employee import EmployeeData
-from app.models.course import Course
-from app.models.trainer import Trainer
 from app.models.batch import Batch
+from app.models.course import Course
+from app.models.employee import EmployeeData
 from app.models.enrollment import Enrollment
-
+from app.models.trainer import Trainer
+from app.models.user import User
 from app.utils.email_service import EmailService
-
 
 # Check test database
 if get_settings().db_name != "employee_training_test":
@@ -51,7 +47,7 @@ if get_settings().db_name != "employee_training_test":
 
 # TEST DATABASE ENGINE
 @pytest_asyncio.fixture(loop_scope="function")
-async def test_engine():
+async def test_engine() -> AsyncGenerator[AsyncEngine, None]:
     test_engine = create_async_engine(
         get_settings().database_url,
         echo=False,
@@ -63,7 +59,7 @@ async def test_engine():
 
 # DATABASE FIXTURE
 @pytest_asyncio.fixture(loop_scope="function")
-async def db_session(test_engine):
+async def db_session(test_engine : AsyncEngine)  -> AsyncGenerator[AsyncSession, None]:
     async with test_engine.begin() as connection:
         await connection.run_sync(Base.metadata.drop_all)
         await connection.run_sync(Base.metadata.create_all)
@@ -81,7 +77,7 @@ async def db_session(test_engine):
 
 # ADMIN USER FIXTURE
 @pytest.fixture
-def admin_user():
+def admin_user()->User:
     return User(
         user_id=1,
         username="test_admin",
@@ -94,7 +90,7 @@ def admin_user():
 
 # EMPLOYEE FIXTURE
 @pytest_asyncio.fixture(loop_scope="function")
-async def employee(db_session):
+async def employee(db_session: AsyncSession) -> AsyncGenerator[EmployeeData, None]:
     employee = EmployeeData(
         full_name="Test Employee",
         email="employee@gmail.com",
@@ -113,7 +109,7 @@ async def employee(db_session):
 
 # COURSE FIXTURE
 @pytest_asyncio.fixture(loop_scope="function")
-async def course(db_session):
+async def course(db_session: AsyncSession)-> AsyncGenerator[Course, None]:
     course = Course(
         course_name="Python Testing",
         description="Python testing course",
@@ -129,7 +125,7 @@ async def course(db_session):
 
 # TRAINER FIXTURE
 @pytest_asyncio.fixture(loop_scope="function")
-async def trainer(db_session):
+async def trainer(db_session: AsyncSession) -> AsyncGenerator[Trainer, None]:
     trainer = Trainer(
         trainer_name="Test Trainer",
         dob=date(1995, 1, 1),
@@ -151,7 +147,10 @@ async def trainer(db_session):
 
 # BATCH FIXTURE
 @pytest_asyncio.fixture(loop_scope="function")
-async def batch(db_session, course, trainer):
+async def batch( db_session: AsyncSession,
+    course: Course,
+    trainer: Trainer
+) -> AsyncGenerator[Batch, None]:
     batch = Batch(
         batch_name="Python Batch 01",
         course_id=course.id,
@@ -170,7 +169,10 @@ async def batch(db_session, course, trainer):
 
 # ENROLLMENT FIXTURE
 @pytest_asyncio.fixture(loop_scope="function")
-async def enrollment(db_session, employee, batch):
+async def enrollment( db_session: AsyncSession,
+    employee: EmployeeData,
+    batch: Batch,
+) -> AsyncGenerator[Enrollment, None]:
     enrollment = Enrollment(
         employee_id=employee.employee_id,
         batch_id=batch.id,
@@ -185,7 +187,7 @@ async def enrollment(db_session, employee, batch):
 
 # EMAIL MOCK FIXTURE
 @pytest.fixture
-def disable_email(monkeypatch):
+def disable_email(monkeypatch: pytest.MonkeyPatch) -> None:
     async def fake_email(self, *args, **kwargs):
         return True
     monkeypatch.setattr(
@@ -202,7 +204,11 @@ def disable_email(monkeypatch):
 
 # API CLIENT FIXTURE
 @pytest_asyncio.fixture(loop_scope="function")
-async def client(db_session, admin_user, disable_email):
+async def client(
+    db_session: AsyncSession,
+    admin_user: User,
+    disable_email: None,
+) -> AsyncGenerator[AsyncClient, None]:
 
     async def override_get_session():
         yield db_session

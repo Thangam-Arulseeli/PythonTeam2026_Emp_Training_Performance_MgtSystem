@@ -1,5 +1,9 @@
 import pytest
-from app.repositories.implementations.course_content_repository import CourseContentRepository
+
+from app.repositories.implementations.course_content_repository import (
+    CourseContentRepository,
+)
+
 
 @pytest.mark.asyncio
 async def test_content_create_read_list_delete(test_session,sample_course,tmp_path):

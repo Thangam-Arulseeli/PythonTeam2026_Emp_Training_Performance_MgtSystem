@@ -1,7 +1,9 @@
+from unittest.mock import AsyncMock
+
 import pytest
 from pydantic import ValidationError
-from unittest.mock import AsyncMock
-from app.exceptions import ConflictException, NotFoundException
+
+from app.exceptions import ConflictException
 from app.models.course import Course
 from app.schemas.courseSchema import CourseCreate, CourseUpdate
 from app.services.implementations.course_service import CourseServiceImpl
@@ -37,7 +39,7 @@ async def test_create_duplicate(service, repo):
 @pytest.mark.asyncio
 async def test_list_pagination(service, repo):
     repo.get_all.return_value = ([course_model()], 15)
-    result = await service.list_courses(page=2, size=5, search='py')
+    result = await service.list_courses(skip=5, limit=5, search='py')
     repo.get_all.assert_awaited_once_with(5, 5, 'py')
     assert result.total == 15 and len(result.items) == 1
 

@@ -1,5 +1,6 @@
-from fastapi import APIRouter, Depends, Query, status
 from datetime import date
+
+from fastapi import APIRouter, Depends, Query, status
 
 from app.api.dependencies.auth import get_current_user, require_roles
 from app.api.dependencies.batch_dependencies import get_batch_service
@@ -42,8 +43,8 @@ async def create_batch(
     summary="Get paginated list of all batches",
 )
 async def list_batches(
-    page: int = Query(1, ge=1, description="Page number"),
-    size: int = Query(10, ge=1, le=100, description="Items per page"),
+    skip: int = Query(0, ge=0, description="Number of batches to skip"),
+    limit: int = Query(10, ge=1, le=100, description="Maximum batches to return"),
     status: BatchStatus | None = Query(None, description="Filter batches by status"),
     is_active: bool = Query(True, description="Filter batches by active state"),
     start_date: date | None = Query(
@@ -65,10 +66,10 @@ async def list_batches(
     current_user: User = Depends(get_current_user),
     service: BatchService = Depends(get_batch_service),
 ) -> BatchListResponse:
-    """Return paginated batches filtered by date range, status, and active state."""
+    """Return batches after skipping the requested number, with optional filters."""
     return await service.list_batches(
-        page=page,
-        size=size,
+        skip=skip,
+        limit=limit,
         status=status,
         is_active=is_active,
         start_date=start_date,

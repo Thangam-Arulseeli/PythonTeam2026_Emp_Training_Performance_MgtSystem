@@ -3,6 +3,7 @@ from typing import TYPE_CHECKING
 
 from sqlalchemy import (
     Boolean,
+    CheckConstraint,
     Date,
     DateTime,
     Identity,
@@ -26,9 +27,18 @@ class EmployeeData(Base):
     __tablename__ = "employee"
 
     __table_args__ = (
+        CheckConstraint(
+            "date_of_birth <= CURRENT_DATE - INTERVAL '18 years'",
+            name="ck_employee_date_of_birth_min_age",
+        ),
+        CheckConstraint(
+            "joining_date >= DATE '2000-01-01'AND joining_date <= CURRENT_DATE ", 
+            name="ck_employee_joining_date_min"
+        ),
         UniqueConstraint("email", name="unique_email"),
         UniqueConstraint("phone", name="unique_phone_number"),
-        Index("ix_employee_dept_email", "department", "email"),
+        Index("ix_employee_dept_name", "department", "full_name"),
+        Index("ix_employee_email", "email"),
         Index("ix_employee_is_active", "is_active"),
     )
 

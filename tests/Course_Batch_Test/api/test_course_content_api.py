@@ -1,11 +1,20 @@
 """Every Course Content route: upload, list, download and delete."""
 from pathlib import Path
 from unittest.mock import AsyncMock
+
 import pytest
+
 from app.api.dependencies.course_content_dependencies import get_course_content_service
-from app.exceptions import BadRequestException, NotFoundException, PayloadTooLargeException
+from app.exceptions import (
+    BadRequestException,
+    NotFoundException,
+    PayloadTooLargeException,
+)
 from app.main import app
-from app.schemas.course_content_schema import CourseContentListResponse, CourseContentResponse
+from app.schemas.course_content_schema import (
+    CourseContentListResponse,
+    CourseContentResponse,
+)
 
 pytestmark = [pytest.mark.api, pytest.mark.asyncio]
 

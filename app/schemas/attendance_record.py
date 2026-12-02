@@ -3,6 +3,7 @@ from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.core import AttendanceStatus
+from app.schemas.pagination import PaginationSummary
 
 
 class AttendanceRecordBase(BaseModel):
@@ -26,3 +27,8 @@ class AttendanceRecordResponse(AttendanceRecordBase):
     marked_by: int
     marked_at: datetime
     updated_at: datetime
+
+
+class AttendanceRecordListResponse(BaseModel):
+    results: list[AttendanceRecordResponse]
+    summary: PaginationSummary

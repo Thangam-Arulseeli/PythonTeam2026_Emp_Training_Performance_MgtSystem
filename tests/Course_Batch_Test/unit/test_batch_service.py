@@ -1,11 +1,14 @@
 from datetime import date
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
+
 import pytest
+
 from app.exceptions import NotFoundException, UnprocessableEntityException
 from app.models.batch import Batch
-from app.schemas.batchSchema import BatchCreate, BatchUpdate, BatchStatusUpdate
+from app.schemas.batchSchema import BatchCreate, BatchStatusUpdate, BatchUpdate
 from app.services.implementations.batch_service import BatchServiceImpl
+
 
 def batch_model():
     return Batch(id=1, batch_name='Morning', course_id=2, trainer_id=3,
@@ -52,7 +55,7 @@ async def test_create_missing_course_or_trainer(service, repos):
 @pytest.mark.asyncio
 async def test_list_pagination_filters(service, repos):
     repos[0].get_all.return_value = ([batch_model()], 8)
-    response = await service.list_batches(page=2, size=3, status='Completed', is_active=False)
+    response = await service.list_batches(skip=3, limit=3, status='Completed', is_active=False)
     repos[0].get_all.assert_awaited_once_with(3, 3, 'Completed', False)
     assert response.total == 8
 

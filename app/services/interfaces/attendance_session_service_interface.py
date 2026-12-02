@@ -31,7 +31,7 @@ class AttendanceSessionServiceInterface(ABC):
     @abstractmethod
     async def get_all_sessions(
         self, user: User, filters: AttendanceSessionFilter
-    ) -> AttendanceSession:
+    ) -> dict:
         pass
 
     @abstractmethod

@@ -10,11 +10,13 @@ from app.exceptions.exceptions import (
 )
 from app.models.employee import EmployeeData
 from app.models.user import User
+from app.repositories.implementations.enrollment_repository import EnrollmentRepository
 from app.repositories.interfaces.employee_repository_interface import (
     EmployeeRepositoryInterface,
 )
 from app.schemas.employee import (
     EmployeeCreate,
+    EmployeeSearch,
     EmployeeUpdate,
 )
 from app.services.interfaces.employee_service import EmployeeServiceInterface
@@ -34,7 +36,7 @@ class EmployeeServiceImpl(EmployeeServiceInterface):
         self,
         data: EmployeeCreate,
     ) -> EmployeeData:
-        """create a new employee"""
+        """Create a new employee"""
 
         employee = EmployeeData(**data.model_dump(), role="employee")
 
@@ -60,7 +62,7 @@ class EmployeeServiceImpl(EmployeeServiceInterface):
         skip: int = 0,
         limit: int = 10,
     ) -> list[EmployeeData]:
-        """display all the active employee using pagination"""
+        """Display all the active employee using pagination"""
 
         return await self.repository.get_all_employees(
             skip=skip,
@@ -80,12 +82,36 @@ class EmployeeServiceImpl(EmployeeServiceInterface):
             limit=limit,
         )
 
+    async def count_employees(self, *, is_active: bool) -> int:
+        return await self.repository.count_employees(is_active=is_active)
+
+    async def get_employee(
+        self, search: EmployeeSearch
+    ) -> EmployeeData | list[EmployeeData]:
+        filters = EmployeeSearch(
+            employee_id=search.employee_id,
+            name=(search.name or "").strip() or None,
+            department=(search.department or "").strip() or None,
+            email=(search.email or "").strip() or None,
+        )
+        if not filters.model_dump(exclude_none=True):
+            raise InvalidEmployeeDataException(
+                "Provide at least one search filter: employee_id, name, department, or email"
+            )
+
+        employees = await self.repository.search_active_employees(filters)
+        if not employees:
+            raise EmployeeNotFoundException()
+        if len(employees) == 1:
+            return employees[0]
+        return employees
+
     # DISPLAY EMPLOYEE BY ID
     async def get_employee_by_id(
         self,
         employee_id: int,
     ) -> EmployeeData:
-        """display all the active employee using employee id"""
+        """Find an active employee by ID."""
 
         employee = await self.repository.get_employee_by_id(employee_id)
 
@@ -142,6 +168,13 @@ class EmployeeServiceImpl(EmployeeServiceInterface):
         """soft-delete an employee by changing the employee's status to inactive"""
 
         employee = await self.get_employee_by_id(employee_id)
+
+        active_enrollments = await EnrollmentRepository(self.db).count_active_by_employee(employee_id)
+        
+        if active_enrollments:
+            raise InvalidEmployeeDataException(
+                "Cannot deactivate an employee with Enrolled or Paused training enrollments"
+            )
 
         try:
             # Find matching user table using email and role

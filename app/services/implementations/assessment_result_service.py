@@ -23,8 +23,8 @@ from app.repositories.interfaces.employee_repository_interface import (
 from app.schemas.assessment_result_schema import (
     AssessmentAssignResponse,
     AssessmentCancelRequest,
-    AssessmentGradeRequest,
     AssessmentDetailResponse,
+    AssessmentGradeRequest,
     TraineeAssessmentDetailResponse,
 )
 from app.services.interfaces.assessment_result_service import (

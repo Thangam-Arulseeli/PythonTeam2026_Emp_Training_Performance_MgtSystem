@@ -16,6 +16,7 @@ def session_dependencies():
     db = AsyncMock()
 
     repository = AsyncMock()
+    repository.has_time_conflict.return_value = False
     batch_repository = AsyncMock()
     trainer_repository = AsyncMock()
     employee_repository = AsyncMock()

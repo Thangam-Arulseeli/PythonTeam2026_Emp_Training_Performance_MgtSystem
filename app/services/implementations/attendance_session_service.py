@@ -38,6 +38,7 @@ class AttendanceSessionService(AttendanceSessionServiceInterface):
         self.enrollment_repository = enrollment_repository
         self.record_repository = record_repository
 
+    # create session
     async def create(
         self, data: AttendanceSessionCreate, user: User
     ) -> AttendanceSession:
@@ -61,6 +62,15 @@ class AttendanceSessionService(AttendanceSessionServiceInterface):
 
         attendance_session = AttendanceSession(**data.model_dump())
         try:
+            if await self.repository.has_time_conflict(
+                batch_id=data.batch_id,
+                session_date=data.session_date,
+                start_time=data.start_time,
+                end_time=data.end_time,
+            ):
+                raise ConflictException(
+                    "This session overlaps another session in the same batch and day"
+                )
             result = await self.repository.create(attendance_session)
             await self.db.commit()
             return result
@@ -68,6 +78,7 @@ class AttendanceSessionService(AttendanceSessionServiceInterface):
             await self.db.rollback()
             raise
 
+    # update session
     async def update_session(
         self,
         session_id: int,
@@ -105,9 +116,20 @@ class AttendanceSessionService(AttendanceSessionServiceInterface):
 
         new_start = fields.get("start_time", attendance_session.start_time)
         new_end = fields.get("end_time", attendance_session.end_time)
+        new_date = fields.get("session_date", attendance_session.session_date)
         if new_end <= new_start:
             raise ConflictException("End time must be later than start time")
         try:
+            if await self.repository.has_time_conflict(
+                batch_id=attendance_session.batch_id,
+                session_date=new_date,
+                start_time=new_start,
+                end_time=new_end,
+                exclude_session_id=attendance_session.id,
+            ):
+                raise ConflictException(
+                    "This session overlaps another session in the same batch and day"
+                )
             result = await self.repository.update(attendance_session, fields)
             await self.db.commit()
             return result
@@ -115,6 +137,7 @@ class AttendanceSessionService(AttendanceSessionServiceInterface):
             await self.db.rollback()
             raise
 
+    #get session by id 
     async def get_session_by_id(
         self,
         session_id: int,
@@ -157,6 +180,7 @@ class AttendanceSessionService(AttendanceSessionServiceInterface):
 
         return attendance_session
 
+    #get all sessions 
     async def get_all_sessions(
         self, user: User, filters: AttendanceSessionFilter
     ) -> AttendanceSession:
@@ -178,15 +202,20 @@ class AttendanceSessionService(AttendanceSessionServiceInterface):
                 raise NotFoundException("Employee profile attached to user not found")
             new_filters["employee_id"] = employee.employee_id
 
-        result = await self.repository.get_all(new_filters)
-
-        return result
+        sessions, total = await self.repository.get_all(new_filters)
+        limit = filters.limit
+        offset = filters.offset
+        return {
+            "results": sessions,
+            "summary": {"total": total, "limit": limit, "offset": offset},
+        }
 
     async def get_by_trainer_id(self, trainer_id: int) -> list[AttendanceSession]:
         result = await self.repository.get_by_trainer_id(trainer_id)
 
         return result
 
+    #get current user's sessions 
     async def get_current_user_sessions(self, user: User) -> list[AttendanceSession]:
         if user.role == "trainer":
             trainer = await self.trainer_repository.get_trainer_by_email(user.email)
@@ -204,6 +233,7 @@ class AttendanceSessionService(AttendanceSessionServiceInterface):
         result = await self.repository.get_by_employee_id(employee.employee_id)
         return result
 
+    #mark session as complete 
     async def complete_session(self, session_id: int, user: User) -> AttendanceSession:
         attendance_session = await self.repository.get_by_id(session_id)
 
@@ -237,6 +267,7 @@ class AttendanceSessionService(AttendanceSessionServiceInterface):
             await self.db.rollback()
             raise
 
+    #get summary of session 
     async def get_session_summary(self, session_id: int, user: User):
         attendance_session = await self.repository.get_by_id(session_id)
 
@@ -258,6 +289,16 @@ class AttendanceSessionService(AttendanceSessionServiceInterface):
                 )
 
         statistics = await self.repository.get_session_attendance_summary(session_id)
+        attendance_percentage = None
+        if attendance_session.status != AttendanceSessionStatus.CANCELLED:
+            attendance_percentage = (
+                round(
+                    (statistics["present"] / statistics["total_records"]) * 100,
+                    2,
+                )
+                if statistics["total_records"] > 0
+                else 0.0
+            )
 
         result = {
             "session": attendance_session.id,
@@ -268,15 +309,10 @@ class AttendanceSessionService(AttendanceSessionServiceInterface):
             "unmarked": statistics["total_records"]
             - statistics["present"]
             - statistics["absent"],
-            "attendance_percentage": round(
-                (statistics["present"] / statistics["total_records"]) * 100, 2
-            )
-            if attendance_session.status != AttendanceSessionStatus.CANCELLED
-            else None,
+            "attendance_percentage": attendance_percentage,
             "status": attendance_session.status,
             "is_finalized": attendance_session.status
             == AttendanceSessionStatus.COMPLETED,
         }
 
         return result
-    

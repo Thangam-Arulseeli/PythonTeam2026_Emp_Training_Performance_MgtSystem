@@ -1,12 +1,13 @@
 from typing import Any
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.employee import EmployeeData
 from app.repositories.interfaces.employee_repository_interface import (
     EmployeeRepositoryInterface,
 )
+from app.schemas.employee import EmployeeSearch
 
 
 class EmployeeRepositoryImpl(EmployeeRepositoryInterface):
@@ -23,7 +24,9 @@ class EmployeeRepositoryImpl(EmployeeRepositoryInterface):
 
     # GET ALL ACTIVE EMPLOYEES
     async def get_all_employees(
-        self, skip: int = 0, limit: int = 10
+        self,
+        skip: int = 0,
+        limit: int = 10,
     ) -> list[EmployeeData]:
 
         statement = (
@@ -40,7 +43,9 @@ class EmployeeRepositoryImpl(EmployeeRepositoryInterface):
 
     # GET ALL INACTIVE EMPLOYEES
     async def get_all_employees_inactive(
-        self, skip: int = 0, limit: int = 10
+        self,
+        skip: int = 0,
+        limit: int = 10,
     ) -> list[EmployeeData]:
 
         statement = (
@@ -55,15 +60,46 @@ class EmployeeRepositoryImpl(EmployeeRepositoryInterface):
 
         return list(result.scalars().all())
 
+    async def count_employees(self, *, is_active: bool) -> int:
+        statement = (
+            select(func.count())
+            .select_from(EmployeeData)
+            .where(EmployeeData.is_active.is_(is_active))
+        )
+        result = await self.db.execute(statement)
+        return result.scalar_one()
+
+    async def search_active_employees(self, search: EmployeeSearch) -> list[EmployeeData]:
+
+        statement = select(EmployeeData).where(EmployeeData.is_active.is_(True))
+        
+        if search.employee_id is not None:
+            statement = statement.where(EmployeeData.employee_id == search.employee_id)
+
+        for column, value in (
+            (EmployeeData.full_name, search.name),
+            (EmployeeData.department, search.department),
+            (EmployeeData.email, search.email),
+        ):
+            if value is not None:
+                statement = statement.where(column.icontains(value, autoescape=True))
+
+        statement = statement.order_by(EmployeeData.employee_id)
+        
+        result = await self.db.execute(statement)
+        return list(result.scalars().all())
+
     # GET EMPLOYEE BY ID
-    async def get_employee_by_id(self, employee_id: int) -> EmployeeData | None:
+    async def get_employee_by_id(
+        self,
+        employee_id: int,
+    ) -> EmployeeData | None:
 
         statement = select(EmployeeData).where(
-            EmployeeData.employee_id == employee_id, EmployeeData.is_active.is_(True)
+            EmployeeData.employee_id == employee_id,
+            EmployeeData.is_active.is_(True),
         )
-
         result = await self.db.execute(statement)
-
         return result.scalar_one_or_none()
 
     # PATCH EMPLOYEE

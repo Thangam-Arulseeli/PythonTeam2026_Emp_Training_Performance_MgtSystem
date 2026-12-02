@@ -1,5 +1,6 @@
+from collections.abc import Generator
 from unittest.mock import AsyncMock
-from typing import Generator
+
 import pytest
 from httpx import AsyncClient
 

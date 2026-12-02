@@ -56,16 +56,18 @@ class CourseServiceImpl(CourseService):
         return CourseResponse.model_validate(course)
 
     async def list_courses(
-        self, page: int, size: int, search: str | None = None
+        self, skip: int, limit: int, search: str | None = None
     ) -> CourseListResponse:
-        """Fetch a page of courses and include the total matching result count."""
-        skip = max(0, (page - 1) * size)
-        items, total = await self.course_repo.get_all(skip, size, search)
+        """Fetch courses using offset and maximum result count."""
+        skip = max(0, skip)
+        limit = max(1, limit)
+        items, total = await self.course_repo.get_all(skip, limit, search)
+        page = skip // limit + 1
         return CourseListResponse(
             items=[CourseResponse.model_validate(c) for c in items],
             total=total,
             page=page,
-            size=size,
+            size=limit,
         )
 
     async def update_course(

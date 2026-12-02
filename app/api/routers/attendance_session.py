@@ -7,6 +7,7 @@ from app.models import User
 from app.schemas import (
     AttendanceSessionCreate,
     AttendanceSessionFilter,
+    AttendanceSessionListResponse,
     AttendanceSessionResponse,
     AttendanceSessionUpdate,
 )
@@ -47,7 +48,8 @@ async def update_session(
 
 @router.get(
     "/",
-    response_model=list[AttendanceSessionResponse],
+    summary="Get attendance sessions",
+    response_model=AttendanceSessionListResponse,
 )
 async def get_all_sessions(
     user: Annotated[User, Depends(require_roles("employee", "trainer", "admin"))],

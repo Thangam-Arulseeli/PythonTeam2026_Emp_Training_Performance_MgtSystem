@@ -54,7 +54,14 @@ class StubAttendanceSessionService:
         return session
 
     async def get_all_sessions(self, user, filters):
-        return list(self.sessions.values())
+        return {
+            "results": list(self.sessions.values()),
+            "summary": {
+                "total": len(self.sessions),
+                "limit": filters.limit,
+                "offset": filters.offset,
+            },
+        }
 
     async def get_current_user_sessions(self, user):
         return list(self.sessions.values())

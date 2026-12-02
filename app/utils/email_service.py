@@ -1,7 +1,7 @@
 import asyncio
+import smtplib
 from datetime import date, datetime
 from decimal import Decimal
-import smtplib
 from email.message import EmailMessage
 from email.utils import formatdate
 

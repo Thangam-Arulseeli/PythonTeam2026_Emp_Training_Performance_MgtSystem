@@ -14,10 +14,15 @@ from sqlalchemy import (
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database.base import Base
+from app.enums.enrollment_status import EnrollmentStatus
 
 if TYPE_CHECKING:
     from app.models.batch import Batch
     from app.models.employee import EmployeeData
+
+
+# get allowed status value from enum
+status_values = ",".join(f"'{status.value}'" for status in EnrollmentStatus)
 
 
 class Enrollment(Base):
@@ -30,7 +35,7 @@ class Enrollment(Base):
             name="uq_enrollment_employee_batch",
         ),
         CheckConstraint(
-            "status IN ('Enrolled', 'Cancelled', 'Paused', 'Completed')",
+            f"status IN ({status_values})",
             name="ck_enrollment_status",
         ),
     )
@@ -38,32 +43,40 @@ class Enrollment(Base):
     enrollment_id: Mapped[int] = mapped_column(Integer, primary_key=True)
     employee_id: Mapped[int] = mapped_column(
         Integer,
-        ForeignKey("employee.employee_id", ondelete="RESTRICT"),
+        ForeignKey("employee.employee_id"),
         nullable=False,
         index=True,
     )
 
     batch_id: Mapped[int] = mapped_column(
         Integer,
-        ForeignKey("batches.id", ondelete="RESTRICT"),
+        ForeignKey("batches.id"),
         nullable=False,
         index=True,
     )
     enrollment_date: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), server_default=func.now(), nullable=False
+        DateTime(timezone=True), 
+        server_default=func.now(), 
+        nullable=False
     )
     status : Mapped[str] = mapped_column(
         String(15),
-        default="Enrolled",
-        server_default="Enrolled",
+        default=EnrollmentStatus.ENROLLED,
+        server_default=EnrollmentStatus.ENROLLED,
         nullable=False
     )
     status_update_date: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), nullable=True
+        DateTime(timezone=True), 
+        nullable=True
     )
-    remarks: Mapped[str | None] = mapped_column(Text, nullable=True)
+    remarks: Mapped[str | None] = mapped_column(
+        Text, 
+        nullable=True
+    )
     created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), server_default=func.now(), nullable=False
+        DateTime(timezone=True), 
+        server_default=func.now(), 
+        nullable=False
     )
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),

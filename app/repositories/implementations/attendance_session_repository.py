@@ -11,6 +11,7 @@ class AttendanceSessionRepository(AttendanceSessionRepositoryInterface):
     def __init__(self, db: AsyncSession):
         self.db = db
 
+    #create attendance session 
     async def create(self, attendance_session: AttendanceSession) -> AttendanceSession:
         self.db.add(attendance_session)
         await self.db.flush()
@@ -18,6 +19,7 @@ class AttendanceSessionRepository(AttendanceSessionRepositoryInterface):
 
         return attendance_session
 
+    #get attendance session by id 
     async def get_by_id(self, id: int) -> AttendanceSession | None:
         query = (
             select(AttendanceSession)
@@ -29,6 +31,30 @@ class AttendanceSessionRepository(AttendanceSessionRepositoryInterface):
         )
         return await self.db.scalar(query)
 
+    async def has_time_conflict(
+        self,
+        batch_id: int,
+        session_date,
+        start_time,
+        end_time,
+        exclude_session_id: int | None = None,
+    ) -> bool:
+        # Locking the batch serializes concurrent session creation for that batch.
+        await self.db.execute(
+            select(Batch.id).where(Batch.id == batch_id).with_for_update()
+        )
+        query = select(AttendanceSession.id).where(
+            AttendanceSession.batch_id == batch_id,
+            AttendanceSession.session_date == session_date,
+            AttendanceSession.start_time < end_time,
+            AttendanceSession.end_time > start_time,
+        )
+        if exclude_session_id is not None:
+            query = query.where(AttendanceSession.id != exclude_session_id)
+        result = await self.db.execute(query.limit(1))
+        return result.scalar_one_or_none() is not None
+
+    #update session 
     async def update(
         self, attendance_session: AttendanceSession, fields: dict
     ) -> AttendanceSession:
@@ -39,6 +65,7 @@ class AttendanceSessionRepository(AttendanceSessionRepositoryInterface):
         await self.db.refresh(attendance_session)
         return attendance_session
 
+    #get all attendance session 
     async def get_all(
         self,
         filters: dict,
@@ -105,6 +132,11 @@ class AttendanceSessionRepository(AttendanceSessionRepositoryInterface):
         offset = query_filters.get("offset", 0)
         limit = query_filters.get("limit", 20)
 
+        total_result = await self.db.execute(
+            select(func.count()).select_from(query.order_by(None).subquery())
+        )
+        total = total_result.scalar_one()
+
         query = (
             query.order_by(
                 AttendanceSession.session_date.desc(),
@@ -118,8 +150,9 @@ class AttendanceSessionRepository(AttendanceSessionRepositoryInterface):
 
         sessions = list(result.scalars().all())
 
-        return sessions
+        return sessions, total
 
+    #get sessions by trainer id     
     async def get_by_trainer_id(self, id: int) -> list[AttendanceSession]:
         query = (
             select(AttendanceSession)
@@ -135,6 +168,7 @@ class AttendanceSessionRepository(AttendanceSessionRepositoryInterface):
         result = await self.db.scalars(query)
         return list(result.all())
 
+    #get sessions by employee id 
     async def get_by_employee_id(self, employee_id: int) -> list[AttendanceSession]:
         query = (
             select(AttendanceSession)
@@ -148,6 +182,7 @@ class AttendanceSessionRepository(AttendanceSessionRepositoryInterface):
         result = await self.db.scalars(query)
         return list(result.all())
 
+    #mark session as completed
     async def complete(
         self, attendance_session: AttendanceSession
     ) -> AttendanceSession:

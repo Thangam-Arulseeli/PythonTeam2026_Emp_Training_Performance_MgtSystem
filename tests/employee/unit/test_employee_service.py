@@ -1,4 +1,3 @@
-from datetime import date
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock
 
@@ -6,8 +5,10 @@ import pytest
 from pydantic import ValidationError
 from sqlalchemy.exc import IntegrityError
 
-from app.exceptions.exceptions import (EmployeeAlreadyExistsException,
-    EmployeeNotFoundException, InvalidEmployeeDataException)
+from app.exceptions.exceptions import (
+    EmployeeAlreadyExistsException,
+    InvalidEmployeeDataException,
+)
 from app.models.employee import EmployeeData
 from app.schemas.employee import EmployeeCreate, EmployeeUpdate
 from app.services.implementations.employee_service import EmployeeServiceImpl
@@ -97,6 +98,7 @@ async def test_delete_deactivates_employee_and_optional_user(linked):
     item = employee()
     user = SimpleNamespace(is_active=True) if linked else None
     db.execute.return_value = MagicMock()
+    db.execute.return_value.scalar_one.return_value = 0
     db.execute.return_value.scalar_one_or_none.return_value = user
     repo.get_employee_by_id.return_value = item
     result = await svc.delete_employee(100)
@@ -106,6 +108,22 @@ async def test_delete_deactivates_employee_and_optional_user(linked):
     repo.soft_delete_employee.assert_awaited_once_with(item)
     db.commit.assert_awaited_once()
 
+
+@pytest.mark.asyncio
+async def test_delete_rejects_employee_with_active_training_enrollment():
+    svc, db, repo = service()
+    repo.get_employee_by_id.return_value = employee()
+    db.execute.return_value = MagicMock()
+    db.execute.return_value.scalar_one.return_value = 1
+
+    with pytest.raises(InvalidEmployeeDataException, match="Enrolled or Paused"):
+        await svc.delete_employee(100)
+
+    db.execute.assert_awaited_once()
+    enrollment_query = db.execute.await_args.args[0]
+    assert ["Enrolled", "Paused"] in enrollment_query.compile().params.values()
+    repo.soft_delete_employee.assert_not_awaited()
+    db.commit.assert_not_awaited()
 
 
 

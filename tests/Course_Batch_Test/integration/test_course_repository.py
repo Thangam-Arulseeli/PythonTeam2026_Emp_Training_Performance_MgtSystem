@@ -1,6 +1,9 @@
-import pytest
 from uuid import uuid4
+
+import pytest
+
 from app.repositories.implementations.course_repository import CourseRepository
+
 
 @pytest.mark.asyncio
 async def test_create_read_list_search_update_delete(test_session):
