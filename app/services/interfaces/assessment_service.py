@@ -36,4 +36,3 @@ class AssessmentServiceInterface(ABC):
         self, filter_params: AssessmentFilterParams
     ) -> dict[str, Any]:
         """Gets all the Assessements with optional filters"""
-        pass

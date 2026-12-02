@@ -1,4 +1,3 @@
-from datetime import date
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock
 
@@ -6,8 +5,10 @@ import pytest
 from pydantic import ValidationError
 from sqlalchemy.exc import IntegrityError
 
-from app.exceptions.exceptions import (EmployeeAlreadyExistsException,
-    EmployeeNotFoundException, InvalidEmployeeDataException)
+from app.exceptions.exceptions import (
+    EmployeeAlreadyExistsException,
+    InvalidEmployeeDataException,
+)
 from app.models.employee import EmployeeData
 from app.schemas.employee import EmployeeCreate, EmployeeUpdate
 from app.services.implementations.employee_service import EmployeeServiceImpl

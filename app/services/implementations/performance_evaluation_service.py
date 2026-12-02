@@ -49,7 +49,7 @@ class PerformanceEvaluationService(PerformanceEvaluationServiceInterface):
         )
         attendance_pct = (
             round(
-                Decimal(present_sessions) / Decimal(total_sessions) * Decimal("100"),
+                Decimal(present_sessions) / Decimal(total_sessions) * Decimal(100),
                 2,
             )
             if total_sessions > 0
@@ -60,7 +60,7 @@ class PerformanceEvaluationService(PerformanceEvaluationServiceInterface):
             await self.perf_repo.get_assessment_stats_for_enrollment(enrollment_id)
         )
         assessment_pct = (
-            round(total_obtained / total_max * Decimal("100"), 2)
+            round(total_obtained / total_max * Decimal(100), 2)
             if total_max > Decimal("0.00")
             else Decimal("0.00")
         )
@@ -107,7 +107,7 @@ class PerformanceEvaluationService(PerformanceEvaluationServiceInterface):
         )
         attendance_pct = (
             round(
-                Decimal(present_sessions) / Decimal(total_sessions) * Decimal("100"),
+                Decimal(present_sessions) / Decimal(total_sessions) * Decimal(100),
                 2,
             )
             if total_sessions > 0
@@ -120,7 +120,7 @@ class PerformanceEvaluationService(PerformanceEvaluationServiceInterface):
             )
         )
         assessment_pct = (
-            round(total_obtained / total_max * Decimal("100"), 2)
+            round(total_obtained / total_max * Decimal(100), 2)
             if total_max > Decimal("0.00")
             else Decimal("0.00")
         )
@@ -206,7 +206,7 @@ class PerformanceEvaluationService(PerformanceEvaluationServiceInterface):
         )
         attendance_pct = (
             round(
-                Decimal(present_sessions) / Decimal(total_sessions) * Decimal("100"),
+                Decimal(present_sessions) / Decimal(total_sessions) * Decimal(100),
                 2,
             )
             if total_sessions > 0
@@ -219,7 +219,7 @@ class PerformanceEvaluationService(PerformanceEvaluationServiceInterface):
             )
         )
         assessment_pct = (
-            round(total_obtained / total_max * Decimal("100"), 2)
+            round(total_obtained / total_max * Decimal(100), 2)
             if total_max > Decimal("0.00")
             else Decimal("0.00")
         )

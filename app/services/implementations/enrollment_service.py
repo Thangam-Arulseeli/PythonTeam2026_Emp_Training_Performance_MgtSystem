@@ -1,12 +1,13 @@
 
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 
-from fastapi import HTTPException, status 
+from fastapi import HTTPException, status
 
+from app.enums.enrollment_status import EnrollmentStatus
 from app.exceptions import (
+    ConflictException,
     NotFoundException,
     UnprocessableEntityException,
-    ConflictException
 )
 from app.models.batch import Batch
 from app.models.user import User
@@ -17,19 +18,17 @@ from app.repositories.interfaces.employee_repository_interface import (
 from app.repositories.interfaces.enrollment_interface import EnrollmentInterface
 from app.repositories.interfaces.trainer_repository import TrainerRepository
 from app.schemas.enrollment_schema import (
+    BatchEnrollmentItem,
+    BatchEnrollmentListResponse,
     EnrollmentCreate,
-    EnrollmentResponse,
     EnrollmentListResponse,
+    EnrollmentResponse,
     EnrollmentStatus,
     EnrollmentStatusUpdate,
-    BatchEnrollmentListResponse,
-    BatchEnrollmentItem
 )
 from app.services.interfaces.enrollment_service import EnrollmentServiceInterface
-from app.utils.logger import logger
 from app.utils.email_service import EmailService
-
-from app.enums.enrollment_status import EnrollmentStatus
+from app.utils.logger import logger
 
 
 class EnrollmentService(EnrollmentServiceInterface):
@@ -310,8 +309,8 @@ class EnrollmentService(EnrollmentServiceInterface):
 
         # Update enrollment
         enrollment.status = payload.status.value
-        enrollment.status_update_date = datetime.now(timezone.utc)
-        enrollment.updated_at = datetime.now(timezone.utc)
+        enrollment.status_update_date = datetime.now(UTC)
+        enrollment.updated_at = datetime.now(UTC)
         enrollment.remarks = payload.remarks
 
         # Save changes

@@ -1,22 +1,20 @@
 
-import pytest
+from datetime import date, timedelta
+from unittest.mock import AsyncMock, MagicMock
 
+import pytest
 from pydantic import ValidationError
 
+from app.exceptions import (
+    ConflictException,
+    NotFoundException,
+    UnprocessableEntityException,
+)
 from app.schemas.enrollment_schema import (
     EnrollmentCreate,
     EnrollmentStatusUpdate,
 )
-from unittest.mock import AsyncMock, MagicMock
-
 from app.services.implementations.enrollment_service import EnrollmentService
-from app.exceptions import (
-    NotFoundException,
-    ConflictException,
-    UnprocessableEntityException,
-)
-from datetime import date, timedelta
-
 
 #test enrollment schema
 

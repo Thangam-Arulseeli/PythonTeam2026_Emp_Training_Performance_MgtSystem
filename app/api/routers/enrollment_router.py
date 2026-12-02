@@ -6,12 +6,12 @@ from app.api.dependencies.auth import require_roles
 from app.api.dependencies.enrollment_dependencies import get_enrollment_service
 from app.models.user import User
 from app.schemas.enrollment_schema import (
+    BatchEnrollmentListResponse,
     EnrollmentCreate,
     EnrollmentListResponse,
     EnrollmentResponse,
     EnrollmentStatus,
     EnrollmentStatusUpdate,
-    BatchEnrollmentListResponse
 )
 from app.services.interfaces.enrollment_service import EnrollmentServiceInterface
 

@@ -1,11 +1,10 @@
 
 import pytest
-
 from httpx import AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models.employee import EmployeeData
 from app.models.batch import Batch
+from app.models.employee import EmployeeData
 from app.models.enrollment import Enrollment
 
 

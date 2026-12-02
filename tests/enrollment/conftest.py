@@ -1,22 +1,20 @@
 
 import os
 import sys
-from pathlib import Path
-from datetime import date, timedelta    
 from collections.abc import AsyncGenerator
-from sqlalchemy.ext.asyncio import (
-    AsyncEngine,
-    AsyncSession,
-    create_async_engine,
-    async_sessionmaker,
-)
-from sqlalchemy.pool import NullPool
+from datetime import date, timedelta
+from pathlib import Path
 
 import pytest
 import pytest_asyncio
-
 from httpx import ASGITransport, AsyncClient
-
+from sqlalchemy.ext.asyncio import (
+    AsyncEngine,
+    AsyncSession,
+    async_sessionmaker,
+    create_async_engine,
+)
+from sqlalchemy.pool import NullPool
 
 # Add project root to Python path
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -29,22 +27,18 @@ os.environ["DB_NAME"] = "employee_training_test"
 
 # import app.models
 
+from app.api.dependencies.auth import get_current_user
 from app.core.config import get_settings
 from app.database.base import Base
 from app.database.session import get_session
 from app.main import app
-
-from app.api.dependencies.auth import get_current_user
-
-from app.models.user import User
-from app.models.employee import EmployeeData
-from app.models.course import Course
-from app.models.trainer import Trainer
 from app.models.batch import Batch
+from app.models.course import Course
+from app.models.employee import EmployeeData
 from app.models.enrollment import Enrollment
-
+from app.models.trainer import Trainer
+from app.models.user import User
 from app.utils.email_service import EmailService
-
 
 # Check test database
 if get_settings().db_name != "employee_training_test":

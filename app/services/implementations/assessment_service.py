@@ -36,9 +36,9 @@ class AssessmentService(AssessmentServiceInterface):
         batch = await self.batch_repository.get_by_id(assessment_data.batch_id)
 
         if not batch:
-            raise NotFoundException(f"Batch not found")
+            raise NotFoundException("Batch not found")
         if batch.is_active == False:
-            raise BadRequestException(f"Batch is inactive.")
+            raise BadRequestException("Batch is inactive.")
 
         if batch.status == "completed":
             raise BadRequestException("The was already completed.")
@@ -90,9 +90,9 @@ class AssessmentService(AssessmentServiceInterface):
             batch = await self.batch_repository.get_by_id(batch_id)
 
             if not batch:
-                raise NotFoundException(f"Batch not found")
+                raise NotFoundException("Batch not found")
             if batch.is_active == False:
-                raise BadRequestException(f"Batch is inactive.")
+                raise BadRequestException("Batch is inactive.")
 
             if batch.status == "completed":
                 raise BadRequestException("The batch was already completed.")
@@ -126,9 +126,9 @@ class AssessmentService(AssessmentServiceInterface):
             batch = await self.batch_repository.get_by_id(existing_assessment.batch_id)
 
             if not batch:
-                raise NotFoundException(f"Batch not found")
+                raise NotFoundException("Batch not found")
             if batch.is_active == False:
-                raise BadRequestException(f"Coressponding Batch is inactive.")
+                raise BadRequestException("Coressponding Batch is inactive.")
 
             if batch.status == "completed":
                 raise BadRequestException("The batch was already completed.")

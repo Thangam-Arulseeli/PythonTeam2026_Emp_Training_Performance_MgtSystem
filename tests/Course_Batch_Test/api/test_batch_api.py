@@ -1,11 +1,13 @@
 """Every one of the nine Batch routes: success + representative negative paths."""
 from datetime import date
 from unittest.mock import AsyncMock
+
 import pytest
+
 from app.api.dependencies.batch_dependencies import get_batch_service
-from app.exceptions import NotFoundException, ConflictException
+from app.exceptions import NotFoundException
 from app.main import app
-from app.schemas.batchSchema import BatchResponse, BatchListResponse
+from app.schemas.batchSchema import BatchListResponse, BatchResponse
 
 pytestmark = [pytest.mark.api, pytest.mark.asyncio]
 ROOT = '/batches'

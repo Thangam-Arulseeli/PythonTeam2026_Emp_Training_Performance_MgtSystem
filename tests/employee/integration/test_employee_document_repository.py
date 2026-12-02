@@ -1,7 +1,10 @@
 import pytest
 from sqlalchemy.exc import IntegrityError
+
 from app.models.employee_document import EmployeeDocument
-from app.repositories.implementations.employee_document_repository import EmployeeDocumentRepositoryImpl
+from app.repositories.implementations.employee_document_repository import (
+    EmployeeDocumentRepositoryImpl,
+)
 
 pytestmark = pytest.mark.integration
 

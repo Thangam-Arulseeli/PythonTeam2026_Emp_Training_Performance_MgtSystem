@@ -3,12 +3,12 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
+from app.enums.enrollment_status import EnrollmentStatus
 from app.exceptions import ConflictException
-from app.models.enrollment import Enrollment
 from app.models.batch import Batch
+from app.models.enrollment import Enrollment
 from app.repositories.interfaces.enrollment_interface import EnrollmentInterface
 
-from app.enums.enrollment_status import EnrollmentStatus
 
 class EnrollmentRepository(EnrollmentInterface):
     def __init__(self, db:AsyncSession)-> None:

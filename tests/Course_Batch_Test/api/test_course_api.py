@@ -1,6 +1,8 @@
 """Every Course route, with positive, negative and role checks."""
 from unittest.mock import AsyncMock
+
 import pytest
+
 from app.api.dependencies.course_dependencies import get_course_service
 from app.exceptions import ConflictException, NotFoundException
 from app.main import app

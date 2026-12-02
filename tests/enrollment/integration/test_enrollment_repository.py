@@ -1,14 +1,13 @@
 
 import pytest
+from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.models.batch import Batch
+from app.models.employee import EmployeeData
+from app.models.enrollment import Enrollment
 from app.repositories.implementations.enrollment_repository import (
     EnrollmentRepository,
 )
-from sqlalchemy.ext.asyncio import AsyncSession
-
-from app.models.employee import EmployeeData
-from app.models.batch import Batch
-from app.models.enrollment import Enrollment
 
 
 @pytest.mark.asyncio

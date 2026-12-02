@@ -1,7 +1,9 @@
+from unittest.mock import AsyncMock
+
 import pytest
 from pydantic import ValidationError
-from unittest.mock import AsyncMock
-from app.exceptions import ConflictException, NotFoundException
+
+from app.exceptions import ConflictException
 from app.models.course import Course
 from app.schemas.courseSchema import CourseCreate, CourseUpdate
 from app.services.implementations.course_service import CourseServiceImpl

@@ -1,8 +1,7 @@
+from datetime import date, datetime
 from decimal import Decimal
-from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
-from datetime import datetime, date
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from app.models.assessment import AssessmentType
 
