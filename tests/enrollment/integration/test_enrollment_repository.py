@@ -4,12 +4,21 @@ import pytest
 from app.repositories.implementations.enrollment_repository import (
     EnrollmentRepository,
 )
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.models.employee import EmployeeData
+from app.models.batch import Batch
+from app.models.enrollment import Enrollment
 
 
 @pytest.mark.asyncio
-async def test_create_enrollment(db_session,employee,batch):
-    repo = EnrollmentRepository(db_session)
-    enrollment = await repo.create({
+async def test_create_enrollment(
+    db_session: AsyncSession,
+    employee: EmployeeData,
+    batch: Batch
+) -> None:
+    repo: EnrollmentRepository = EnrollmentRepository(db_session)
+    enrollment: Enrollment = await repo.create({
         "employee_id": employee.employee_id,
         "batch_id": batch.id,
         "status": "Enrolled",
@@ -22,7 +31,10 @@ async def test_create_enrollment(db_session,employee,batch):
 
 
 @pytest.mark.asyncio
-async def test_get_enrollment_by_id(db_session, enrollment):
+async def test_get_enrollment_by_id(
+    db_session: AsyncSession,
+    enrollment: Enrollment
+) -> None:
     repo = EnrollmentRepository(db_session)
     result = await repo.get_by_id(enrollment.enrollment_id)
 
@@ -31,7 +43,7 @@ async def test_get_enrollment_by_id(db_session, enrollment):
 
 
 @pytest.mark.asyncio
-async def test_get_enrollment_not_found(db_session):
+async def test_get_enrollment_not_found(db_session: AsyncSession)-> None:
     repo = EnrollmentRepository(db_session)
     result = await repo.get_by_id(99999)
 
@@ -39,7 +51,9 @@ async def test_get_enrollment_not_found(db_session):
 
 
 @pytest.mark.asyncio
-async def test_get_all_enrollments(db_session,enrollment):
+async def test_get_all_enrollments(db_session: AsyncSession,
+    enrollment: Enrollment
+) -> None:
     repo = EnrollmentRepository(db_session)
     results, total = await repo.get_all(skip=0, limit=10)
 
@@ -48,7 +62,10 @@ async def test_get_all_enrollments(db_session,enrollment):
 
 
 @pytest.mark.asyncio
-async def test_filter_enrollments_by_status(db_session,enrollment):
+async def test_filter_enrollments_by_status(
+     db_session: AsyncSession,
+    enrollment: Enrollment
+) -> None:
     repo = EnrollmentRepository(db_session)
     results, total = await repo.get_all(
         skip=0,
@@ -62,10 +79,10 @@ async def test_filter_enrollments_by_status(db_session,enrollment):
 
 @pytest.mark.asyncio
 async def test_count_active_enrollments(
-    db_session,
-    enrollment,
-    employee,
-):
+    db_session: AsyncSession,
+    enrollment: Enrollment,
+    employee: EmployeeData
+) -> None:
     repo = EnrollmentRepository(db_session)
     count = await repo.count_active_by_employee(employee.employee_id)
     assert count == 1
@@ -73,10 +90,10 @@ async def test_count_active_enrollments(
 
 @pytest.mark.asyncio
 async def test_get_enrollments_by_employee(
-    db_session,
-    enrollment,
-    employee
-):
+    db_session: AsyncSession,
+    enrollment: Enrollment,
+    employee: EmployeeData
+) -> None:
     repo = EnrollmentRepository(db_session)
     results = await repo.get_by_employee_id(employee.employee_id)
 
@@ -86,10 +103,10 @@ async def test_get_enrollments_by_employee(
 
 @pytest.mark.asyncio
 async def test_get_enrollments_by_batch(
-    db_session,
-    enrollment,
-    batch
-):
+    db_session: AsyncSession,
+    enrollment: Enrollment,
+    batch: Batch
+) -> None:
     repo = EnrollmentRepository(db_session)
     results = await repo.get_by_batch_id(batch.id)
 
@@ -98,7 +115,10 @@ async def test_get_enrollments_by_batch(
 
 
 @pytest.mark.asyncio
-async def test_update_enrollment_status(db_session,enrollment):
+async def test_update_enrollment_status(
+    db_session: AsyncSession,
+    enrollment: Enrollment
+) -> None:
     repo = EnrollmentRepository(db_session)
     enrollment.status = "Paused"
     enrollment.remarks = "Training postponed"
@@ -109,7 +129,11 @@ async def test_update_enrollment_status(db_session,enrollment):
 
 
 @pytest.mark.asyncio
-async def test_count_paused_enrollment(db_session,enrollment,employee):
+async def test_count_paused_enrollment(
+    db_session: AsyncSession,
+    enrollment: Enrollment,
+    employee: EmployeeData
+) -> None:
     repo = EnrollmentRepository(db_session)
     enrollment.status = "Paused"
     await db_session.commit()

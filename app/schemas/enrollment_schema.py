@@ -1,26 +1,16 @@
 from datetime import date, datetime
-from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator, field_serializer
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-EnrollmentStatus = Literal[
-    "Enrolled",
-    "Paused",
-    "Cancelled",
-    "Completed"
-]
+from app.enums.enrollment_status import EnrollmentStatus
+
 
 class EnrollmentCreate(BaseModel):
     employee_id : int = Field(gt=0)
     batch_id : int = Field(gt=0)
 
 class EnrollmentStatusUpdate(BaseModel):
-    status : Literal[
-        "Enrolled",
-        "Paused",
-        "Cancelled",
-        "Completed"
-    ]
+    status : EnrollmentStatus
     remarks : str | None = Field(
         default= None,
         max_length=1500
@@ -78,8 +68,12 @@ class EnrollmentResponse(BaseModel):
 class EnrollmentListResponse(BaseModel):
     items: list[EnrollmentResponse]
     total: int
+    skipped: int
     page: int
     size: int
+    previous_page: int | None = None
+    next_page: int | None = None
+
 
 class BatchEnrollmentItem(BaseModel):
     model_config = ConfigDict(from_attributes=True)
@@ -96,6 +90,11 @@ class BatchEnrollmentListResponse(BaseModel):
     batch: BatchDetails
     items: list[BatchEnrollmentItem]
     total: int
+    skipped: int
     page: int
     size: int
+    previous_page: int | None = None    
+    next_page: int | None = None
+    message : str|None = None
+    
 

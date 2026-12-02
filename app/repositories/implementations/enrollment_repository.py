@@ -8,12 +8,15 @@ from app.models.enrollment import Enrollment
 from app.models.batch import Batch
 from app.repositories.interfaces.enrollment_interface import EnrollmentInterface
 
+from app.enums.enrollment_status import EnrollmentStatus
 
 class EnrollmentRepository(EnrollmentInterface):
     def __init__(self, db:AsyncSession)-> None:
+        """Initialize the enrollment repository with the database session."""
         self.db = db
 
     def load_details(self):
+        """Load employee, batch, course and trainer details for enrollments."""
         return(
             selectinload(Enrollment.employee),
             selectinload(Enrollment.batch).selectinload(Batch.course),
@@ -22,10 +25,14 @@ class EnrollmentRepository(EnrollmentInterface):
 
     # Method to find is the employee already enrolled in a batch or not
     async def count_active_by_employee(self, employee_id:int)-> int:    
+        """Count active enrollments of an employee."""
         query = select(
             func.count(Enrollment.enrollment_id)).where(
                 Enrollment.employee_id ==employee_id,
-                Enrollment.status.in_(["Enrolled","Paused"])
+                Enrollment.status.in_([
+                    EnrollmentStatus.ENROLLED.value,
+                    EnrollmentStatus.PAUSED.value
+                ])
             )
         result = await self.db.execute(query)
         return result.scalar_one()
@@ -33,6 +40,7 @@ class EnrollmentRepository(EnrollmentInterface):
 
     # Method to create enrollment
     async def create(self, data: dict[str, object]) -> Enrollment:
+        """Create a new enrollment and return its details."""
         enrollment = Enrollment(**data)
         self.db.add(enrollment)
 
@@ -53,6 +61,7 @@ class EnrollmentRepository(EnrollmentInterface):
 
     # To get by the enrollment_id
     async def get_by_id(self, enrollment_id : int) -> Enrollment | None:
+        """Retrieve an enrollment using its ID."""
         query = (
             select(Enrollment)
             .options(*self.load_details())
@@ -68,15 +77,19 @@ class EnrollmentRepository(EnrollmentInterface):
         self,
         skip:int ,
         limit:int,
-        status:str|None=None,
+        status:EnrollmentStatus|None=None,
         trainer_id: int |None=None
     )-> tuple[list[Enrollment],int]:
+        '''
+        Retrieve enrollments with pagination and optional filters.
+        '''
+
         query = select(Enrollment).options(*self.load_details())
         count_query = select(func.count(Enrollment.enrollment_id))
 
         if status:
-            query = query.where(Enrollment.status == status)
-            count_query = count_query.where(Enrollment.status == status)
+            query = query.where(Enrollment.status == status.value)
+            count_query = count_query.where(Enrollment.status == status.value)
 
         if trainer_id is not None:
             query = query.join(
@@ -104,6 +117,7 @@ class EnrollmentRepository(EnrollmentInterface):
 
     # to get the enrollments by employee_id
     async def get_by_employee_id(self, employee_id : int, trainer_id :int | None= None)->list[Enrollment]:
+        """Retrieve enrollments belonging to an employee."""
         query = (select(Enrollment)
                  .options(*self.load_details())
                  .where(Enrollment.employee_id==employee_id)
@@ -122,6 +136,7 @@ class EnrollmentRepository(EnrollmentInterface):
 
     # to update the status
     async def update(self,enrollment: Enrollment)-> Enrollment:
+        """Update an enrollment record and return the updated details."""
         self.db.add(enrollment)
         await self.db.commit()
         await self.db.refresh(enrollment)
@@ -135,8 +150,13 @@ class EnrollmentRepository(EnrollmentInterface):
         batch_id : int ,
         skip : int,
         limit : int, 
-        trainer_id : int | None = None
+        trainer_id : int | None = None,
+        status : EnrollmentStatus | None = None
     )->tuple[list[Enrollment],int]:
+        '''
+        Retrieve enrollments belonging to a batch with pagination and an optional status filter.
+        '''
+
         query = (select(Enrollment)
                  .options(*self.load_details())
                  .where(Enrollment.batch_id==batch_id)
@@ -146,6 +166,10 @@ class EnrollmentRepository(EnrollmentInterface):
             select(func.count(Enrollment.enrollment_id))
             .where(Enrollment.batch_id == batch_id)
         )
+
+        if status is not None:
+            query = query.where(Enrollment.status == status.value)
+            count_query = count_query.where(Enrollment.status == status.value)
 
         if trainer_id is not None:
             query = query.join(Batch,Enrollment.batch_id == Batch.id).where(
@@ -169,7 +193,20 @@ class EnrollmentRepository(EnrollmentInterface):
         result = await self.db.execute(query)
         enrollments=list(result.scalars().all())
         return enrollments,total
-    
+
+    async def get_batch_with_details(self, batch_id: int) -> Batch | None:
+        query = (
+            select(Batch)
+            .options(
+                selectinload(Batch.course),
+                selectinload(Batch.trainer),
+            )
+            .where(Batch.id == batch_id)
+        )
+
+        result = await self.db.execute(query)
+
+        return result.scalar_one_or_none()
 
 
-    
+        

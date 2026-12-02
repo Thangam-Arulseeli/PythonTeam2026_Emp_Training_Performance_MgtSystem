@@ -20,18 +20,18 @@ from datetime import date, timedelta
 
 #test enrollment schema
 
-def test_valid_enrollment_create():
+def test_valid_enrollment_create() -> None:
     data = EnrollmentCreate(employee_id=100, batch_id=1)
     assert data.employee_id == 100
     assert data.batch_id == 1
 
 
-def test_invalid_employee_id():
+def test_invalid_employee_id() -> None:
     with pytest.raises(ValidationError):
         EnrollmentCreate(employee_id=0,batch_id=1)
 
 
-def test_invalid_batch_id():
+def test_invalid_batch_id() -> None:
     with pytest.raises(ValidationError):
         EnrollmentCreate(employee_id=100, batch_id=-1)
 
@@ -40,17 +40,17 @@ def test_invalid_batch_id():
     "status",
     ["Enrolled", "Paused", "Cancelled", "Completed"],
 )
-def test_valid_enrollment_status(status):
+def test_valid_enrollment_status(status :str) -> None:
     data = EnrollmentStatusUpdate(status=status)
     assert data.status == status
 
 
-def test_invalid_enrollment_status():
+def test_invalid_enrollment_status() -> None:
     with pytest.raises(ValidationError):
         EnrollmentStatusUpdate(status="Pending")
 
 
-def test_empty_remarks_become_none():
+def test_empty_remarks_become_none() -> None:
     data = EnrollmentStatusUpdate(status="Enrolled",remarks="   ")
     assert data.remarks is None
     
@@ -58,7 +58,7 @@ def test_empty_remarks_become_none():
 # test enrollment services 
 
 @pytest.fixture
-def service():
+def service()-> EnrollmentService:
 
     enrollment_repo = AsyncMock()
     employee_repo = AsyncMock()
@@ -76,7 +76,7 @@ def service():
 
 
 @pytest.fixture
-def admin_user():
+def admin_user() -> MagicMock:
     user = MagicMock()
     user.role = "admin"
     user.email = "admin@gmail.com"
@@ -85,12 +85,12 @@ def admin_user():
 
 
 @pytest.mark.asyncio
-async def test_employee_not_found(service, admin_user):
+async def test_employee_not_found(service:EnrollmentService, admin_user: MagicMock) -> None:
     batch = MagicMock()
     batch.is_active = True
     batch.status = "not_completed"
-    batch.start_date = __import__("datetime").date.today()
-    batch.end_date = __import__("datetime").date.today()
+    batch.start_date = date.today()
+    batch.end_date =date.today()
 
     service.batch_repo.get_by_id.return_value = batch
     service.employee_repo.get_employee_by_id.return_value = None
@@ -102,7 +102,7 @@ async def test_employee_not_found(service, admin_user):
 
 
 @pytest.mark.asyncio
-async def test_inactive_batch(service, admin_user):
+async def test_inactive_batch(service : EnrollmentService, admin_user:MagicMock) -> None:
     batch = MagicMock()
     batch.is_active = False
     batch.status = "not_completed"
@@ -119,7 +119,7 @@ async def test_inactive_batch(service, admin_user):
 
 
 @pytest.mark.asyncio
-async def test_employee_already_enrolled(service, admin_user):
+async def test_employee_already_enrolled(service : EnrollmentService, admin_user : MagicMock) -> None:
     batch = MagicMock()
     batch.is_active = True
     batch.status = "not_completed"
