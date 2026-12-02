@@ -20,17 +20,18 @@ class PerformanceEvaluationRepository(PerformanceEvaluationInterface):
     def __init__(self, db: AsyncSession):
         self.db = db
 
-    async def create(
-        self, evaluation: PerformanceEvaluation
-    ) -> PerformanceEvaluation:
+    # Save a new performance evaluation to database
+    async def create(self, evaluation: PerformanceEvaluation) -> PerformanceEvaluation:
         self.db.add(evaluation)
         await self.db.commit()
         await self.db.refresh(evaluation)
         return evaluation
 
+    # Get a performance evaluation by id
     async def get_by_id(self, evaluation_id: int) -> PerformanceEvaluation | None:
         return await self.db.get(PerformanceEvaluation, evaluation_id)
 
+    # Get a performance evaluation by enrollment id
     async def get_by_enrollment_id(
         self, enrollment_id: int
     ) -> PerformanceEvaluation | None:
@@ -40,6 +41,7 @@ class PerformanceEvaluationRepository(PerformanceEvaluationInterface):
         res = await self.db.execute(stmt)
         return res.scalar_one_or_none()
 
+    # Get performance evaluation with employee and batch details
     async def get_by_enrollment_with_details(
         self, enrollment_id: int
     ) -> PerformanceEvaluation | None:
@@ -58,6 +60,7 @@ class PerformanceEvaluationRepository(PerformanceEvaluationInterface):
         res = await self.db.execute(stmt)
         return res.scalar_one_or_none()
 
+    # Get enrollment with employee and batch details
     async def get_enrollment_with_details(
         self, enrollment_id: int
     ) -> Enrollment | None:
@@ -72,6 +75,7 @@ class PerformanceEvaluationRepository(PerformanceEvaluationInterface):
         res = await self.db.execute(stmt)
         return res.scalar_one_or_none()
 
+    # Count total and present attendance sessions for an enrollment
     async def get_attendance_stats_for_enrollment(
         self, enrollment_id: int
     ) -> tuple[int, int]:
@@ -86,6 +90,7 @@ class PerformanceEvaluationRepository(PerformanceEvaluationInterface):
         )
         return total_sessions, present_sessions
 
+    # Get assessment counts and mark totals for an enrollment
     async def get_assessment_stats_for_enrollment(
         self, enrollment_id: int
     ) -> tuple[int, int, Decimal, Decimal]:
@@ -117,9 +122,9 @@ class PerformanceEvaluationRepository(PerformanceEvaluationInterface):
             )
             for r in results
         )
-
         return total_assigned, total_completed, total_obtained, total_max
 
+    # Update a performance evaluation in database
     async def update(
         self, evaluation: PerformanceEvaluation, data: dict[str, Any]
     ) -> PerformanceEvaluation:

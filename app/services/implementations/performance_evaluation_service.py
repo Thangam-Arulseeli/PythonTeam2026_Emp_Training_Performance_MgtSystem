@@ -1,6 +1,7 @@
 from datetime import datetime
 from decimal import Decimal
 
+from app.enums.enrollment_status import EnrollmentStatus
 from app.exceptions.custom_exceptions import (
     BadRequestException,
     ConflictException,
@@ -37,6 +38,7 @@ class PerformanceEvaluationService(PerformanceEvaluationServiceInterface):
         self.enrollment_repo = enrollment_repo
         self.email_service = email_service or EmailService()
 
+    # Calculate attendance and assessment percentages for preview
     async def get_preview(
         self, enrollment_id: int, current_user: User
     ) -> PerformancePreviewResponse:
@@ -64,7 +66,6 @@ class PerformanceEvaluationService(PerformanceEvaluationServiceInterface):
             if total_max > Decimal("0.00")
             else Decimal("0.00")
         )
-
         return PerformancePreviewResponse(
             enrollment_id=enrollment.enrollment_id,
             employee_id=enrollment.employee.employee_id,
@@ -80,6 +81,7 @@ class PerformanceEvaluationService(PerformanceEvaluationServiceInterface):
             total_sessions_attended=present_sessions,
         )
 
+    # Create performance evaluation, compute final score, and send email
     async def evaluate_trainee(
         self, payload: PerformanceEvaluationCreate, current_user: User
     ) -> PerformanceEvaluationDetailResponse:
@@ -89,7 +91,10 @@ class PerformanceEvaluationService(PerformanceEvaluationServiceInterface):
         if not enrollment:
             raise NotFoundException("Enrollment not found.")
 
-        if enrollment.status not in ["enrolled", "completed"]:
+        if enrollment.status not in [
+            EnrollmentStatus.ENROLLED,
+            EnrollmentStatus.COMPLETED,
+        ]:
             raise BadRequestException(
                 f"Cannot evaluate an enrollment with status '{enrollment.status}'."
             )
@@ -186,9 +191,9 @@ class PerformanceEvaluationService(PerformanceEvaluationServiceInterface):
             feedback=detail.feedback,
             evaluated_at=detail.evaluated_at,
         )
-
         return detail
 
+    # Update evaluation scores or feedback and recalculate final score
     async def update_evaluation(
         self,
         evaluation_id: int,
@@ -282,6 +287,7 @@ class PerformanceEvaluationService(PerformanceEvaluationServiceInterface):
             evaluation.enrollment_id, current_user
         )
 
+    # Get performance evaluation details by enrollment id
     async def get_evaluation_by_enrollment_id(
         self, enrollment_id: int, current_user: User
     ) -> PerformanceEvaluationDetailResponse:
@@ -296,7 +302,6 @@ class PerformanceEvaluationService(PerformanceEvaluationServiceInterface):
                 raise ForbiddenException(
                     "You are not authorized to view this performance evaluation."
                 )
-
         return PerformanceEvaluationDetailResponse(
             id=eval_record.id,
             enrollment_id=eval_record.enrollment_id,

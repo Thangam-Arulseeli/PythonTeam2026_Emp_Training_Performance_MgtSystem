@@ -15,11 +15,12 @@ class AssessmentRepository(AssessmentInterface):
     def __init__(self, db: AsyncSession):
         self.db = db
 
+    # Get an assessment by id
     async def get_assessment_by_id(self, id: int) -> Assessment | None:
         assessment = await self.db.get(Assessment, id)
-
         return assessment
 
+    # Get all assessments with filters and pagination
     async def get_all_assessments(
         self, filter_params: AssessmentFilterParams
     ) -> dict[str, Any]:
@@ -58,7 +59,6 @@ class AssessmentRepository(AssessmentInterface):
         rows = await self.db.execute(stmnt)
 
         assessments = rows.scalars().all()
-
         return {
             "assessments": assessments,
             "total": total,
@@ -66,15 +66,16 @@ class AssessmentRepository(AssessmentInterface):
             "limit": filter_params.limit,
         }
 
+    # Save a new assessment to database
     async def insert_assessment(self, assessment_data: AssessmentCreate) -> Assessment:
 
         assessment = Assessment(**assessment_data.model_dump())
         self.db.add(assessment)
         await self.db.commit()
         await self.db.refresh(assessment)
-
         return assessment
 
+    # Update an assessment in database
     async def update_assessment(
         self, assessment: Assessment, assessment_data: dict[str, Any]
     ) -> Assessment:
@@ -82,14 +83,13 @@ class AssessmentRepository(AssessmentInterface):
             setattr(assessment, key, value)
         await self.db.commit()
         await self.db.refresh(assessment)
-
         return assessment
 
+    # Turn assessment active or inactive
     async def update_assessment_activation(
         self, assessment: Assessment, status: bool
     ) -> Assessment:
         assessment.is_active = status
         await self.db.commit()
         await self.db.refresh(assessment)
-
         return assessment

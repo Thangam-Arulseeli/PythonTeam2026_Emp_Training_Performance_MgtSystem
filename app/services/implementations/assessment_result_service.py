@@ -4,6 +4,7 @@ from uuid import uuid4
 
 from fastapi import UploadFile
 
+from app.enums.enrollment_status import EnrollmentStatus
 from app.exceptions.custom_exceptions import (
     BadRequestException,
     ConflictException,
@@ -45,6 +46,7 @@ class AssessmentResultService(AssessmentResultServiceInterface):
         self.batch_repo = batch_repo
         self.employee_repo = employee_repo
 
+    # Assign an active assessment to all enrolled trainees in the batch
     async def assign_assessment_to_batch(
         self, assessment_id: int
     ) -> AssessmentAssignResponse:
@@ -62,7 +64,7 @@ class AssessmentResultService(AssessmentResultServiceInterface):
         if not batch.is_active:
             raise BadRequestException("Associated batch is inactive.")
 
-        if batch.status == "completed":
+        if batch.status == "Completed":
             raise BadRequestException(
                 "Cannot assign an assessment to an already completed batch."
             )
@@ -108,7 +110,6 @@ class AssessmentResultService(AssessmentResultServiceInterface):
         ]
 
         created_results = await self.result_repo.bulk_create(new_results)
-
         return AssessmentAssignResponse(
             assessment_id=assessment.id,
             batch_id=batch.id,
@@ -118,6 +119,7 @@ class AssessmentResultService(AssessmentResultServiceInterface):
             assigned_enrollment_ids=[r.enrollment_id for r in created_results],
         )
 
+    # Get all assessments assigned to the logged in trainee
     async def get_my_assessments(
         self, current_user: User
     ) -> list[TraineeAssessmentDetailResponse]:
@@ -128,7 +130,6 @@ class AssessmentResultService(AssessmentResultServiceInterface):
         results = await self.result_repo.get_results_by_employee_id(
             employee.employee_id
         )
-
         return [
             TraineeAssessmentDetailResponse(
                 result_id=r.id,
@@ -152,6 +153,7 @@ class AssessmentResultService(AssessmentResultServiceInterface):
             for r in results
         ]
 
+    # Get one assessment result by id with role check
     async def get_result_by_id(
         self, result_id: int, current_user: User
     ) -> TraineeAssessmentDetailResponse:
@@ -167,7 +169,6 @@ class AssessmentResultService(AssessmentResultServiceInterface):
                 raise ForbiddenException(
                     "You are not authorized to view this assessment result."
                 )
-
         return TraineeAssessmentDetailResponse(
             result_id=result.id,
             enrollment_id=result.enrollment_id,
@@ -188,6 +189,7 @@ class AssessmentResultService(AssessmentResultServiceInterface):
             pass_mark=result.assessment.pass_mark,
         )
 
+    # Get all trainee results for a given assessment
     async def get_results_by_assessment_id(
         self, assessment_id: int
     ) -> list[AssessmentDetailResponse]:
@@ -196,7 +198,6 @@ class AssessmentResultService(AssessmentResultServiceInterface):
             raise NotFoundException("Assessment not found.")
 
         results = await self.result_repo.get_results_by_assessment_id(assessment_id)
-
         return [
             AssessmentDetailResponse(
                 result_id=r.id,
@@ -216,6 +217,7 @@ class AssessmentResultService(AssessmentResultServiceInterface):
             for r in results
         ]
 
+    # Submit an assessment attempt with an optional file
     async def submit_assessment(
         self,
         result_id: int,
@@ -234,7 +236,7 @@ class AssessmentResultService(AssessmentResultServiceInterface):
         if not result.assessment.is_active:
             raise BadRequestException("Cannot submit for an inactive assessment.")
 
-        if result.enrollment.status != "enrolled":
+        if result.enrollment.status != EnrollmentStatus.ENROLLED:
             raise BadRequestException("Trainee enrollment is not active.")
 
         if not result.enrollment.employee.is_active:
@@ -285,9 +287,9 @@ class AssessmentResultService(AssessmentResultServiceInterface):
             "file_name": file_name_str,
             "file_path": file_path_str,
         }
-
         return await self.result_repo.update(result, update_data)
 
+    # Grade a submitted assessment and set pass or fail
     async def grade_assessment(
         self,
         result_id: int,
@@ -321,9 +323,9 @@ class AssessmentResultService(AssessmentResultServiceInterface):
             "status": AssessmentResultStatus.GRADED,
             "evaluated_date_time": datetime.now(),
         }
-
         return await self.result_repo.update(result, update_data)
 
+    # Cancel a pending assessment attempt with a reason
     async def cancel_assessment_result(
         self,
         result_id: int,
@@ -350,5 +352,4 @@ class AssessmentResultService(AssessmentResultServiceInterface):
             "mark": None,
             "grade": None,
         }
-
         return await self.result_repo.update(result, update_data)

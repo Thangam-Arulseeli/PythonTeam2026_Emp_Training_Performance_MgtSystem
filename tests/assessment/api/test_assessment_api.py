@@ -7,7 +7,7 @@ from httpx import AsyncClient
 from app.api.dependencies.assessment_dependencies import get_assessment_service
 from app.exceptions.custom_exceptions import NotFoundException
 from app.main import app
-from app.models.assessment import Assessment
+from app.models.assessment import Assessment, AssessmentType
 from app.schemas.assessment_schema import AssessmentListResponse, AssessmentResponse
 
 BASE_URL = "/api/assessment"
@@ -34,7 +34,7 @@ async def test_create_assessment_success(
         "batch_id": 1,
         "title": "Python Midterm Exam",
         "description": "Comprehensive midterm test covering OOP and FastAPI",
-        "assessment_type": "exam",
+        "assessment_type": AssessmentType.EXAM,
         "scheduled_date_time": "2026-06-15T10:00:00",
         "total_mark": 100.0,
         "pass_mark": 50.0,
@@ -59,7 +59,7 @@ async def test_create_assessment_employee_forbidden(
     payload = {
         "batch_id": 1,
         "title": "Python Midterm Exam",
-        "assessment_type": "exam",
+        "assessment_type": AssessmentType.EXAM,
         "scheduled_date_time": "2026-06-15T10:00:00",
         "total_mark": 100.0,
         "pass_mark": 50.0,
@@ -81,7 +81,7 @@ async def test_create_assessment_invalid_payload(
     # Invalid marks and missing required title
     payload = {
         "batch_id": 1,
-        "assessment_type": "exam",
+        "assessment_type": AssessmentType.EXAM,
         "total_mark": -10,
     }
 

@@ -24,10 +24,10 @@ if TYPE_CHECKING:
 
 
 class AssessmentResultStatus(StrEnum):
-    PENDING = "pending"
-    SUBMITTED = "submitted"
-    GRADED = "graded"
-    CANCELLED = "cancelled"
+    PENDING = "Pending"
+    SUBMITTED = "Submitted"
+    GRADED = "Graded"
+    CANCELLED = "Cancelled"
 
 
 class AssessmentResult(Base):
