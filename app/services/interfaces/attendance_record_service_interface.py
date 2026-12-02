@@ -30,5 +30,5 @@ class AttendanceRecordServiceInterface(ABC):
     @abstractmethod
     async def get_user_attendance_records(
         self, user: User, limit: int, offset: int
-    ) -> list[AttendanceRecord]:
+    ) -> dict:
         pass

@@ -1,4 +1,4 @@
-from sqlalchemy import literal, select
+from sqlalchemy import func, literal, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import selectinload
 
@@ -10,13 +10,14 @@ from app.repositories.interfaces import AttendanceRecordRepositoryInterface
 class AttendanceRecordRepository(AttendanceRecordRepositoryInterface):
     def __init__(self, db):
         self.db = db
-
+    #create attendance record
     async def create(self, attendance_record: AttendanceRecord) -> AttendanceRecord:
         self.db.add(attendance_record)
         await self.db.flush()
         await self.db.refresh(attendance_record)
         return attendance_record
 
+    #fetch record by id 
     async def get_by_id(self, id: int) -> AttendanceRecord | None:
         query = (
             select(AttendanceRecord)
@@ -32,6 +33,7 @@ class AttendanceRecordRepository(AttendanceRecordRepositoryInterface):
 
         return await self.db.scalar(query)
 
+    #update record status
     async def update_status(
         self, attendance_record: AttendanceRecord, status: AttendanceStatus
     ) -> AttendanceRecord:
@@ -40,6 +42,7 @@ class AttendanceRecordRepository(AttendanceRecordRepositoryInterface):
         await self.db.refresh(attendance_record)
         return attendance_record
 
+    #get all records of a session 
     async def get_by_session_id(self, session_id: int) -> list[AttendanceRecord]:
         query = (
             select(AttendanceRecord)
@@ -54,6 +57,7 @@ class AttendanceRecordRepository(AttendanceRecordRepositoryInterface):
         result = await self.db.scalars(query)
         return result.all()
 
+    #mark session as completed 
     async def finalize_session_attendance(
         self,
         session_id: int,
@@ -81,9 +85,20 @@ class AttendanceRecordRepository(AttendanceRecordRepositoryInterface):
 
         return result.rowcount
 
+    #get records of a employee 
     async def get_by_employee_id(
         self, employee_id: int, limit: int, offset: int
-    ) -> list[AttendanceRecord | None]:
+    ) -> tuple[list[AttendanceRecord | None], int]:
+        base_query = (
+            select(AttendanceRecord.id)
+            .join(AttendanceRecord.enrollment)
+            .join(AttendanceRecord.session)
+            .where(Enrollment.employee_id == employee_id)
+        )
+        total_query = select(func.count()).select_from(base_query.subquery())
+        total_result = await self.db.execute(total_query)
+        total = total_result.scalar_one()
+
         query = (
             select(AttendanceRecord)
             .join(AttendanceRecord.enrollment)
@@ -96,4 +111,4 @@ class AttendanceRecordRepository(AttendanceRecordRepositoryInterface):
         )
 
         result = await self.db.scalars(query)
-        return result.all()
+        return result.all(), total

@@ -12,13 +12,24 @@ class AttendanceSessionRepositoryInterface(ABC):
         pass
 
     @abstractmethod
+    async def has_time_conflict(
+        self,
+        batch_id: int,
+        session_date,
+        start_time,
+        end_time,
+        exclude_session_id: int | None = None,
+    ) -> bool:
+        pass
+
+    @abstractmethod
     async def update(
         self, attendance_session: AttendanceSession, fields: dict
     ) -> AttendanceSession:
         pass
 
     @abstractmethod
-    async def get_all(self, filters):
+    async def get_all(self, filters) -> tuple[list[AttendanceSession], int]:
         pass
 
     @abstractmethod

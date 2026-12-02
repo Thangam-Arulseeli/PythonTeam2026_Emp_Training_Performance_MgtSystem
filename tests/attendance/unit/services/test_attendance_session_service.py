@@ -62,6 +62,19 @@ async def test_create_success(session_dependencies, session_data):
 
 
 @pytest.mark.asyncio
+async def test_create_rejects_overlapping_session(session_dependencies, session_data):
+    d = session_dependencies
+    d.batch_repository.get_by_id.return_value = SimpleNamespace(id=10)
+    d.repository.has_time_conflict.return_value = True
+
+    with pytest.raises(ConflictException, match="overlaps another session"):
+        await d.service.create(session_data, make_user())
+
+    d.repository.create.assert_not_awaited()
+    d.db.rollback.assert_awaited_once()
+
+
+@pytest.mark.asyncio
 async def test_create_batch_not_found(session_dependencies, session_data):
     d = session_dependencies
     d.batch_repository.get_by_id.return_value = None
@@ -296,7 +309,7 @@ async def test_get_session_inactive_trainer(session_dependencies):
 @pytest.mark.asyncio
 async def test_get_all_admin(session_dependencies):
     d = session_dependencies
-    d.repository.get_all.return_value = []
+    d.repository.get_all.return_value = ([], 0)
 
     await d.service.get_all_sessions(
         make_user(), MagicMock(model_dump=MagicMock(return_value={}))
@@ -311,7 +324,7 @@ async def test_get_all_trainer(session_dependencies):
     d.trainer_repository.get_trainer_by_email.return_value = SimpleNamespace(
         trainer_id=5
     )
-    d.repository.get_all.return_value = []
+    d.repository.get_all.return_value = ([], 0)
 
     filters = MagicMock(model_dump=MagicMock(return_value={"limit": 20}))
 
@@ -328,7 +341,7 @@ async def test_get_all_employee(session_dependencies):
     d.employee_repository.get_employee_by_email.return_value = SimpleNamespace(
         employee_id=20
     )
-    d.repository.get_all.return_value = []
+    d.repository.get_all.return_value = ([], 0)
 
     filters = MagicMock(model_dump=MagicMock(return_value={}))
 
@@ -482,5 +495,6 @@ async def test_session_summary_zero_records(session_dependencies):
         "absent": 0,
     }
 
-    with pytest.raises(ZeroDivisionError):
-        await d.service.get_session_summary(1, make_user())
+    result = await d.service.get_session_summary(1, make_user())
+
+    assert result["attendance_percentage"] == 0.0

@@ -25,6 +25,7 @@ from app.schemas.courseSchema import (
 
 from .attendance_record import (
     AttendanceRecordCreate,
+    AttendanceRecordListResponse,
     AttendanceRecordResponse,
     AttendanceRecordUpdate,
 )
@@ -32,6 +33,7 @@ from .attendance_session import (
     AttendanceSessionBase,
     AttendanceSessionCreate,
     AttendanceSessionFilter,
+    AttendanceSessionListResponse,
     AttendanceSessionResponse,
     AttendanceSessionUpdate,
     AttendanceSummaryResponse,
@@ -69,11 +71,13 @@ __all__ = [
     "AttendanceSessionBase",
     "AttendanceSessionCreate",
     "AttendanceSessionResponse",
+    "AttendanceSessionListResponse",
     "AttendanceSessionUpdate",
     "AttendanceSessionFilter",
     "AttendanceRecordCreate",
     "AttendanceRecordUpdate",
     "AttendanceRecordResponse",
+    "AttendanceRecordListResponse",
     "AttendanceSummaryResponse",
     # Performance Evaluation schemas
     "PerformancePreviewResponse",

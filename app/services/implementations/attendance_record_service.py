@@ -73,6 +73,8 @@ class AttendanceRecordService(AttendanceRecordServiceInterface):
             await self.db.rollback()
             raise
 
+
+    #update record status
     async def update_record_status(
         self, record_id: int, status: AttendanceStatus, user: User
     ) -> AttendanceRecord:
@@ -98,6 +100,7 @@ class AttendanceRecordService(AttendanceRecordServiceInterface):
             await self.db.rollback()
             raise
 
+    #get all records of a session 
     async def get_records_by_session_id(
         self, session_id: int, user: User
     ) -> list[AttendanceRecord | None]:
@@ -121,6 +124,7 @@ class AttendanceRecordService(AttendanceRecordServiceInterface):
         result = await self.repository.get_by_session_id(session_id)
         return result
 
+    #get record by id 
     async def get_record_by_id(self, record_id: int, user: User) -> AttendanceRecord:
         attendance_record = await self.repository.get_by_id(record_id)
 
@@ -139,6 +143,7 @@ class AttendanceRecordService(AttendanceRecordServiceInterface):
                 )
         return attendance_record
 
+    #get users attendance records 
     async def get_user_attendance_records(
         self, user: User, limit: int, offset: int
     ) -> list[AttendanceRecord]:
@@ -146,7 +151,10 @@ class AttendanceRecordService(AttendanceRecordServiceInterface):
 
         if employee is None:
             raise NotFoundException("Employee profile attached with user not found")
-        result = await self.repository.get_by_employee_id(
+        records, total = await self.repository.get_by_employee_id(
             employee.employee_id, limit, offset
         )
-        return result
+        return {
+            "results": records,
+            "summary": {"total": total, "limit": limit, "offset": offset},
+        }
