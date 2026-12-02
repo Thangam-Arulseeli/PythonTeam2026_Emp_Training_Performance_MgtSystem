@@ -1,6 +1,6 @@
+from collections.abc import Generator
 from datetime import datetime
 from decimal import Decimal
-from typing import Generator
 from unittest.mock import AsyncMock
 
 import pytest

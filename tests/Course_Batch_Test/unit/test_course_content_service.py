@@ -1,12 +1,19 @@
 import io
 from pathlib import Path
 from unittest.mock import AsyncMock
+
 import pytest
 from fastapi import UploadFile
-from app.exceptions import BadRequestException, NotFoundException, PayloadTooLargeException
+
+from app.exceptions import (
+    BadRequestException,
+    NotFoundException,
+    PayloadTooLargeException,
+)
 from app.models.course_content import CourseContent
 from app.services.implementations import course_content_service as content_module
 from app.services.implementations.course_content_service import CourseContentServiceImpl
+
 
 @pytest.fixture
 def repos():

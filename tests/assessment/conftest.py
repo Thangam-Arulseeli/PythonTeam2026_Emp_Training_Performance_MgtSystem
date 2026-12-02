@@ -1,16 +1,11 @@
 from collections.abc import AsyncIterator, Callable
 from datetime import date, datetime
 from decimal import Decimal
-from unittest.mock import AsyncMock
 
 import pytest
 import pytest_asyncio
 from httpx import ASGITransport, AsyncClient
 
-from app.api.dependencies.assessment_dependencies import (
-    get_assessment_result_service,
-    get_assessment_service,
-)
 from app.api.dependencies.auth import get_current_user
 from app.main import app
 from app.models.assessment import Assessment, AssessmentType

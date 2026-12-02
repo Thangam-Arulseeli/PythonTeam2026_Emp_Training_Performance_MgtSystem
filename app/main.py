@@ -2,6 +2,7 @@ from fastapi import FastAPI
 
 from app.api.routers import (
     assessment_router,
+    attendance_record_router,
     attendance_session_router,
     auth_router,
     batch_router,
@@ -9,7 +10,6 @@ from app.api.routers import (
     course_router,
     enrollment_router,
     health_router,
-    attendance_record_router,
     performance_router,
 )
 from app.api.routers.employee import router as employee_router

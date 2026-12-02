@@ -1,12 +1,13 @@
 
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 
-from fastapi import HTTPException, status 
+from fastapi import HTTPException, status
 
+from app.enums.enrollment_status import EnrollmentStatus
 from app.exceptions import (
+    ConflictException,
     NotFoundException,
     UnprocessableEntityException,
-    ConflictException
 )
 from app.models.batch import Batch
 from app.models.user import User
@@ -17,17 +18,17 @@ from app.repositories.interfaces.employee_repository_interface import (
 from app.repositories.interfaces.enrollment_interface import EnrollmentInterface
 from app.repositories.interfaces.trainer_repository import TrainerRepository
 from app.schemas.enrollment_schema import (
+    BatchEnrollmentItem,
+    BatchEnrollmentListResponse,
     EnrollmentCreate,
-    EnrollmentResponse,
     EnrollmentListResponse,
+    EnrollmentResponse,
     EnrollmentStatus,
     EnrollmentStatusUpdate,
-    BatchEnrollmentListResponse,
-    BatchEnrollmentItem
 )
 from app.services.interfaces.enrollment_service import EnrollmentServiceInterface
-from app.utils.logger import logger
 from app.utils.email_service import EmailService
+from app.utils.logger import logger
 
 
 class EnrollmentService(EnrollmentServiceInterface):
@@ -40,6 +41,7 @@ class EnrollmentService(EnrollmentServiceInterface):
         trainer_repo: TrainerRepository,
         email_service : EmailService
     ) -> None:
+        """Initialize the enrollment service with required repositories and email service."""
 
         self.enrollment_repo = enrollment_repo
         self.employee_repo = employee_repo
@@ -50,7 +52,8 @@ class EnrollmentService(EnrollmentServiceInterface):
 
     # GET BATCH OR RAISE ERROR
     async def get_batch(self, batch_id: int) -> Batch:
-        batch = await self.batch_repo.get_by_id(batch_id)
+        """Retrieve a batch by ID or raise an error if it does not exist."""
+        batch = await self.enrollment_repo.get_batch_with_details(batch_id)
         if batch is None:
             raise NotFoundException("Batch not found")
 
@@ -63,6 +66,7 @@ class EnrollmentService(EnrollmentServiceInterface):
         batch_id: int,
         current_user: User
     ) -> Batch:
+        """Validate whether the current user can access the requested batch."""
 
         batch = await self.get_batch(batch_id)
 
@@ -102,6 +106,7 @@ class EnrollmentService(EnrollmentServiceInterface):
         payload: EnrollmentCreate,
         current_user: User,
     ) -> EnrollmentResponse:
+        """Create an enrollment after validating employee, batch and access details."""
 
         # Validate batch access
         batch = await self.validate_batch_access(payload.batch_id, current_user)
@@ -117,7 +122,7 @@ class EnrollmentService(EnrollmentServiceInterface):
                 "Cannot enroll employees in an inactive batch"
             )
 
-        if batch.status == "completed":
+        if batch.status == "Completed":
             raise UnprocessableEntityException(
                 "Cannot enroll employees in a completed batch"
             )
@@ -149,7 +154,7 @@ class EnrollmentService(EnrollmentServiceInterface):
             {
                 "employee_id": payload.employee_id,
                 "batch_id": payload.batch_id,
-                "status": "Enrolled",
+                "status": EnrollmentStatus.ENROLLED.value
             }
         )
 
@@ -184,6 +189,7 @@ class EnrollmentService(EnrollmentServiceInterface):
         enrollment_id: int,
         current_user: User,
     ) -> EnrollmentResponse:
+        """Retrieve an enrollment by ID after validating batch access."""
 
         enrollment = await self.enrollment_repo.get_by_id(enrollment_id)
 
@@ -201,10 +207,13 @@ class EnrollmentService(EnrollmentServiceInterface):
         page: int = 1,
         size: int = 10,
         status: EnrollmentStatus | None = None,
-        current_user=None,
+        current_user: User =None,
     ) -> EnrollmentListResponse:
+        '''
+        Retrieve all enrollments with pagination and optional status filtering.
+        '''
 
-        skip = (page - 1) * size
+        skipped = (page - 1) * size
         trainer_id = None
 
         # Trainers can view only their assigned batches
@@ -217,7 +226,7 @@ class EnrollmentService(EnrollmentServiceInterface):
             trainer_id = trainer.trainer_id
 
         enrollments, total = await self.enrollment_repo.get_all(
-            skip=skip,
+            skip=skipped,
             limit=size,
             status=status,
             trainer_id=trainer_id,
@@ -228,12 +237,19 @@ class EnrollmentService(EnrollmentServiceInterface):
             for enrollment in enrollments
         ]
 
+        previous_page = page-1 if page > 1 else None
+
+        next_page = (page+1 if skipped+len(enrollments)<total else None)
+
 
         return EnrollmentListResponse(
             items=enrollment_responses,
             total=total,
+            skipped=skipped,
             page=page,
             size=size,
+            previous_page=previous_page,
+            next_page=next_page
         )
 
 
@@ -243,6 +259,7 @@ class EnrollmentService(EnrollmentServiceInterface):
         payload: EnrollmentStatusUpdate,
         current_user,
     ):
+        """Update enrollment status after validating permissions."""
         # Get enrollment
         enrollment = await self.enrollment_repo.get_by_id(enrollment_id)
         if not enrollment:
@@ -269,31 +286,31 @@ class EnrollmentService(EnrollmentServiceInterface):
                 )
 
         # Prevent updating terminal statuses
-        if enrollment.status in ["Cancelled", "Completed"]:
+        if enrollment.status in [EnrollmentStatus.CANCELLED, EnrollmentStatus.COMPLETED]:
             raise ConflictException(f"Cannot update an enrollment with status '{enrollment.status}'" )
 
         # Validate remarks
-        if payload.status in ["Paused", "Cancelled"]:
+        if payload.status in [EnrollmentStatus.PAUSED, EnrollmentStatus.CANCELLED]:
             if not payload.remarks:
                 raise ConflictException(
                     "Remarks are required when pausing or cancelling enrollment"
                 )
 
         # Validate completion
-        if payload.status == "Completed":
-            if batch.status != "completed":
+        if payload.status == EnrollmentStatus.COMPLETED:
+            if batch.status != "Completed":
                 raise ConflictException("Enrollment can be completed only after batch completion")
 
         # prevent duplicate status change
-        if old_status == payload.status:
+        if old_status == payload.status.value:
             raise ConflictException(
                 f"Enrollment is already in '{old_status}' status"
             )
 
         # Update enrollment
-        enrollment.status = payload.status
-        enrollment.status_update_date = datetime.now(timezone.utc)
-        enrollment.updated_at = datetime.now(timezone.utc)
+        enrollment.status = payload.status.value
+        enrollment.status_update_date = datetime.now(UTC)
+        enrollment.updated_at = datetime.now(UTC)
         enrollment.remarks = payload.remarks
 
         # Save changes
@@ -322,6 +339,7 @@ class EnrollmentService(EnrollmentServiceInterface):
         employee_id: int,
         current_user: User
     ) -> list[EnrollmentResponse]:
+        """Retrieve all enrollments belonging to an employee."""
 
         trainer_id = None
         # Trainer can view only enrollments from assigned batches
@@ -348,28 +366,48 @@ class EnrollmentService(EnrollmentServiceInterface):
         batch_id: int,
         page: int,
         size: int,
+        status : EnrollmentStatus | None,
         current_user: User,
     ) -> BatchEnrollmentListResponse:
+        '''
+        Retrieve enrollments belonging to a specific batch.
+        '''
 
         batch = await self.validate_batch_access(batch_id,current_user)
-        skip = (page - 1) * size
+        skipped = (page - 1) * size
         enrollments, total = await self.enrollment_repo.get_by_batch_id(
             batch_id=batch_id,
-            skip=skip,
+            skip=skipped,
             limit=size,
+            status=status
         )
 
         enrollment_items = [
             BatchEnrollmentItem.model_validate(enrollment)
             for enrollment in enrollments
         ]
+        message = None
+        if not enrollment_items:
+            message = "No enrollment data available for the selected filter."
+
+        previous_page = page - 1 if page > 1 else None
+
+        next_page = (
+            page + 1
+            if skipped + len(enrollments) < total
+            else None
+        )
 
         return BatchEnrollmentListResponse(
             batch=batch,
             items=enrollment_items,
             total=total,
+            skipped=skipped,
             page=page,
             size=size,
+            previous_page=previous_page,
+            next_page=next_page,
+            message=message
         )
 
 

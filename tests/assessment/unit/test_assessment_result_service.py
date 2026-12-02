@@ -8,7 +8,6 @@ from app.exceptions.custom_exceptions import (
     BadRequestException,
     ConflictException,
     ForbiddenException,
-    NotFoundException,
 )
 from app.models.assessment import Assessment
 from app.models.assessment_result import AssessmentResult, AssessmentResultStatus

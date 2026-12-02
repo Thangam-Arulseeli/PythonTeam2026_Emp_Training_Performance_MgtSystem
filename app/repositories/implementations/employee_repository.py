@@ -4,10 +4,10 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.employee import EmployeeData
-from app.schemas.employee import EmployeeSearch
 from app.repositories.interfaces.employee_repository_interface import (
     EmployeeRepositoryInterface,
 )
+from app.schemas.employee import EmployeeSearch
 
 
 class EmployeeRepositoryImpl(EmployeeRepositoryInterface):

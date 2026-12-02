@@ -1,7 +1,10 @@
 from datetime import date
 from uuid import uuid4
+
 import pytest
+
 from app.repositories.implementations.batch_repository import BatchRepository
+
 
 @pytest.mark.asyncio
 async def test_batch_repository_lifecycle(test_session, sample_course, sample_trainer):

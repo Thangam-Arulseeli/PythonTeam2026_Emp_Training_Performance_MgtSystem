@@ -1,7 +1,9 @@
 from datetime import date
 from uuid import uuid4
+
 import pytest
 from sqlalchemy.exc import IntegrityError
+
 from app.models.employee import EmployeeData
 from app.repositories.implementations.employee_repository import EmployeeRepositoryImpl
 

@@ -2,6 +2,7 @@ from abc import ABC, abstractmethod
 
 from app.models import AttendanceSession
 
+
 class AttendanceSessionRepositoryInterface(ABC):
     @abstractmethod
     async def create(self, attendance_session: AttendanceSession) -> AttendanceSession:

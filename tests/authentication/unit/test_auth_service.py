@@ -10,6 +10,7 @@ from app.schemas.auth_schema import RegisterRequest
 from app.services.implementations import auth_service as auth_module
 from app.services.implementations.auth_service import AuthService
 
+
 # register success
 @pytest.mark.asyncio
 async def test_register_success(auth_service:AuthService,db_session:AsyncMock)->None:

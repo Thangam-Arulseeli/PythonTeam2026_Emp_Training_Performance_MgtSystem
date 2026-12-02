@@ -1,4 +1,5 @@
 from typing import Annotated
+
 from fastapi import Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -17,14 +18,14 @@ from app.repositories.interfaces.batch_interface import BatchInterface
 from app.repositories.interfaces.employee_repository_interface import (
     EmployeeRepositoryInterface,
 )
-from app.services.implementations.assessment_service import AssessmentService
 from app.services.implementations.assessment_result_service import (
     AssessmentResultService,
 )
-from app.services.interfaces.assessment_service import AssessmentServiceInterface
+from app.services.implementations.assessment_service import AssessmentService
 from app.services.interfaces.assessment_result_service import (
     AssessmentResultServiceInterface,
 )
+from app.services.interfaces.assessment_service import AssessmentServiceInterface
 
 DB_Session = Annotated[AsyncSession, Depends(get_session)]
 

@@ -1,11 +1,14 @@
 from datetime import date
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
+
 import pytest
+
 from app.exceptions import NotFoundException, UnprocessableEntityException
 from app.models.batch import Batch
-from app.schemas.batchSchema import BatchCreate, BatchUpdate, BatchStatusUpdate
+from app.schemas.batchSchema import BatchCreate, BatchStatusUpdate, BatchUpdate
 from app.services.implementations.batch_service import BatchServiceImpl
+
 
 def batch_model():
     return Batch(id=1, batch_name='Morning', course_id=2, trainer_id=3,

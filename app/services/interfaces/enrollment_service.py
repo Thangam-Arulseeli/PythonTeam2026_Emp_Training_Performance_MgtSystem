@@ -2,12 +2,11 @@ from abc import ABC, abstractmethod
 
 from app.models.user import User
 from app.schemas.enrollment_schema import (
+    BatchEnrollmentListResponse,
     EnrollmentCreate,
-    EnrollmentResponse,
-    EnrollmentStatusUpdate,
-    EnrollmentStatus,
     EnrollmentListResponse,
-    BatchEnrollmentListResponse
+    EnrollmentResponse,
+    EnrollmentStatus,
 )
 
 

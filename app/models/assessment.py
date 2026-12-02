@@ -1,3 +1,4 @@
+from datetime import datetime
 from decimal import Decimal
 from enum import StrEnum
 
@@ -11,10 +12,9 @@ from sqlalchemy import (
     String,
     func,
 )
+from sqlalchemy.orm import Mapped, mapped_column
 
 from app.database.base import Base
-from sqlalchemy.orm import Mapped, mapped_column
-from datetime import datetime
 
 
 class AssessmentType(StrEnum):

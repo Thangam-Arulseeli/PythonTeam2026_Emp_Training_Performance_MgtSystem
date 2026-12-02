@@ -1,8 +1,19 @@
 
 import pytest
+from httpx import AsyncClient
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.models.batch import Batch
+from app.models.employee import EmployeeData
+from app.models.enrollment import Enrollment
+
 
 @pytest.mark.asyncio
-async def test_create_enrollment(client,employee,batch):
+async def test_create_enrollment(
+    client: AsyncClient,
+    employee: EmployeeData,
+    batch: Batch
+) -> None:
     response = await client.post(
         "/api/enrollments/",
         json={
@@ -21,7 +32,10 @@ async def test_create_enrollment(client,employee,batch):
 
 
 @pytest.mark.asyncio
-async def test_create_enrollment_invalid_employee(client,batch):
+async def test_create_enrollment_invalid_employee(
+    client: AsyncClient,
+    batch: Batch
+) -> None:
     response = await client.post(
         "/api/enrollments/",
         json={
@@ -35,11 +49,11 @@ async def test_create_enrollment_invalid_employee(client,batch):
 
 @pytest.mark.asyncio
 async def test_create_enrollment_duplicate(
-    client,
-    employee,
-    batch,
-    enrollment,
-):
+    client: AsyncClient,
+    employee: EmployeeData,
+    batch: Batch,
+    enrollment: Enrollment
+) -> None:
     response = await client.post(
         "/api/enrollments/",
         json={
@@ -52,7 +66,10 @@ async def test_create_enrollment_duplicate(
 
 
 @pytest.mark.asyncio
-async def test_create_enrollment_invalid_input(client,batch):
+async def test_create_enrollment_invalid_input(
+    client: AsyncClient,
+    batch: Batch
+) -> None:
     response = await client.post(
         "/api/enrollments/",
         json={
@@ -65,11 +82,11 @@ async def test_create_enrollment_invalid_input(client,batch):
 
 @pytest.mark.asyncio
 async def test_create_enrollment_inactive_employee(
-    client,
-    db_session,
-    employee,
-    batch,
-):
+    client: AsyncClient,
+    db_session: AsyncSession,
+    employee: EmployeeData,
+    batch: Batch
+) -> None:
     employee.is_active = False
     await db_session.commit()
 
@@ -85,11 +102,11 @@ async def test_create_enrollment_inactive_employee(
 
 @pytest.mark.asyncio
 async def test_create_enrollment_inactive_batch(
-    client,
-    db_session,
-    employee,
-    batch,
-):
+    client: AsyncClient,
+    db_session: AsyncSession,
+    employee: EmployeeData,
+    batch: Batch
+) -> None:
     batch.is_active = False
     await db_session.commit()
 
@@ -106,7 +123,7 @@ async def test_create_enrollment_inactive_batch(
 # get enrollment by id
 
 @pytest.mark.asyncio
-async def test_get_enrollment(client,enrollment):
+async def test_get_enrollment(client: AsyncClient,enrollment: Enrollment) -> None:
     response = await client.get(
         f"/api/enrollments/{enrollment.enrollment_id}"
     )
@@ -116,7 +133,7 @@ async def test_get_enrollment(client,enrollment):
 
 
 @pytest.mark.asyncio
-async def test_get_enrollment_not_found(client):
+async def test_get_enrollment_not_found(client: AsyncClient)->None:
     response = await client.get("/api/enrollments/99999")
 
     assert response.status_code == 404
@@ -125,7 +142,7 @@ async def test_get_enrollment_not_found(client):
 # get all enrollments
 
 @pytest.mark.asyncio
-async def test_get_all_enrollments(client,enrollment):
+async def test_get_all_enrollments(client :AsyncClient,enrollment :Enrollment)-> None:
     response = await client.get("/api/enrollments/")
     assert response.status_code == 200
 
@@ -136,7 +153,7 @@ async def test_get_all_enrollments(client,enrollment):
 
 
 @pytest.mark.asyncio
-async def test_get_enrollments_with_status_filter(client,enrollment):
+async def test_get_enrollments_with_status_filter(client : AsyncClient,enrollment:Enrollment)-> None:
     response = await client.get(
         "/api/enrollments/?status=Enrolled"
     )
@@ -149,7 +166,7 @@ async def test_get_enrollments_with_status_filter(client,enrollment):
 
 
 @pytest.mark.asyncio
-async def test_get_enrollments_with_pagination(client, enrollment):
+async def test_get_enrollments_with_pagination(client : AsyncClient, enrollment: Enrollment)-> None:
     response = await client.get("/api/enrollments/?page=1&size=5")
     assert response.status_code == 200
     data = response.json()
@@ -160,13 +177,13 @@ async def test_get_enrollments_with_pagination(client, enrollment):
 
 
 @pytest.mark.asyncio
-async def test_get_enrollments_invalid_page(client):
+async def test_get_enrollments_invalid_page(client: AsyncClient)-> None :
     response = await client.get("/api/enrollments/?page=0")
     assert response.status_code == 422
 
 
 @pytest.mark.asyncio
-async def test_get_enrollments_invalid_size(client):
+async def test_get_enrollments_invalid_size(client: AsyncClient)-> None:
     response = await client.get("/api/enrollments/?size=101")
     assert response.status_code == 422
 
@@ -175,10 +192,10 @@ async def test_get_enrollments_invalid_size(client):
 
 @pytest.mark.asyncio
 async def test_get_enrollments_by_batch(
-    client,
-    enrollment,
-    batch,
-):
+    client: AsyncClient,
+    enrollment: Enrollment,
+    batch: Batch
+) -> None:
     response = await client.get(
         f"/api/enrollments/batch/{batch.id}"
     )
@@ -191,7 +208,7 @@ async def test_get_enrollments_by_batch(
 
 
 @pytest.mark.asyncio
-async def test_get_enrollments_by_invalid_batch(client):
+async def test_get_enrollments_by_invalid_batch(client: AsyncClient)->None:
     response = await client.get("/api/enrollments/batch/99999")
     assert response.status_code == 404
 
@@ -200,10 +217,10 @@ async def test_get_enrollments_by_invalid_batch(client):
 
 @pytest.mark.asyncio
 async def test_get_enrollments_by_employee(
-    client,
-    enrollment,
-    employee,
-):
+    client: AsyncClient,
+    enrollment: Enrollment,
+    employee: EmployeeData
+) -> None:
     response = await client.get(
         f"/api/enrollments/employee/{employee.employee_id}"
     )
@@ -216,7 +233,10 @@ async def test_get_enrollments_by_employee(
 
 
 @pytest.mark.asyncio
-async def test_get_enrollments_by_employee_without_enrollment(client,employee):
+async def test_get_enrollments_by_employee_without_enrollment(
+    client: AsyncClient,
+    employee : EmployeeData
+)-> None:
     response = await client.get(
         f"/api/enrollments/employee/{employee.employee_id}"
     )
@@ -229,9 +249,9 @@ async def test_get_enrollments_by_employee_without_enrollment(client,employee):
 
 @pytest.mark.asyncio
 async def test_pause_enrollment(
-    client,
-    enrollment,
-):
+    client: AsyncClient,
+    enrollment: Enrollment
+)-> None:
     response = await client.patch(
         f"/api/enrollments/{enrollment.enrollment_id}/status",
         json={
@@ -246,10 +266,10 @@ async def test_pause_enrollment(
 
 @pytest.mark.asyncio
 async def test_resume_enrollment(
-    client,
-    db_session,
-    enrollment,
-):
+    client: AsyncClient,
+    db_session: AsyncSession,
+    enrollment: Enrollment
+) -> None:
 
     enrollment.status = "Paused"
     enrollment.remarks = "Temporary break"
@@ -268,7 +288,7 @@ async def test_resume_enrollment(
 
 
 @pytest.mark.asyncio
-async def test_cancel_enrollment(client, enrollment):
+async def test_cancel_enrollment(client : AsyncClient, enrollment: Enrollment)-> None:
     response = await client.patch(
         f"/api/enrollments/{enrollment.enrollment_id}/status",
         json={
@@ -283,11 +303,11 @@ async def test_cancel_enrollment(client, enrollment):
 
 @pytest.mark.asyncio
 async def test_complete_enrollment(
-    client,
-    db_session,
-    enrollment,
-    batch,
-):
+    client: AsyncClient,
+    db_session: AsyncSession,
+    enrollment: Enrollment,
+    batch: Batch
+) -> None:
     batch.status = "completed"
     await db_session.commit()
 
@@ -304,7 +324,10 @@ async def test_complete_enrollment(
 
 
 @pytest.mark.asyncio
-async def test_pause_without_remarks(client, enrollment):
+async def test_pause_without_remarks(
+    client: AsyncClient,
+    enrollment: Enrollment
+) -> None:
     response = await client.patch(
         f"/api/enrollments/{enrollment.enrollment_id}/status",
         json={
@@ -315,7 +338,10 @@ async def test_pause_without_remarks(client, enrollment):
 
 
 @pytest.mark.asyncio
-async def test_cancel_without_remarks(client, enrollment):
+async def test_cancel_without_remarks(
+    client: AsyncClient,
+    enrollment: Enrollment,
+) -> None:
     response = await client.patch(
         f"/api/enrollments/{enrollment.enrollment_id}/status",
         json={
@@ -327,7 +353,7 @@ async def test_cancel_without_remarks(client, enrollment):
 
 
 @pytest.mark.asyncio
-async def test_complete_before_batch_completion(client,enrollment):
+async def test_complete_before_batch_completion(client: AsyncClient,enrollment: Enrollment)-> None:
     response = await client.patch(
         f"/api/enrollments/{enrollment.enrollment_id}/status",
         json={
@@ -339,7 +365,7 @@ async def test_complete_before_batch_completion(client,enrollment):
 
 
 @pytest.mark.asyncio
-async def test_update_same_status(client, enrollment):
+async def test_update_same_status(client: AsyncClient, enrollment: Enrollment)-> None:
     response = await client.patch(
         f"/api/enrollments/{enrollment.enrollment_id}/status",
         json={
@@ -351,7 +377,7 @@ async def test_update_same_status(client, enrollment):
 
 
 @pytest.mark.asyncio
-async def test_update_invalid_status(client,enrollment):
+async def test_update_invalid_status(client: AsyncClient,enrollment: Enrollment)-> None:
     response = await client.patch(
         f"/api/enrollments/{enrollment.enrollment_id}/status",
         json={
@@ -363,7 +389,7 @@ async def test_update_invalid_status(client,enrollment):
 
 
 @pytest.mark.asyncio
-async def test_update_nonexistent_enrollment(client):
+async def test_update_nonexistent_enrollment(client: AsyncClient)-> None:
     response = await client.patch(
         "/api/enrollments/99999/status",
         json={
@@ -377,10 +403,10 @@ async def test_update_nonexistent_enrollment(client):
 
 @pytest.mark.asyncio
 async def test_update_cancelled_enrollment(
-    client,
-    db_session,
-    enrollment
-):
+    client: AsyncClient,
+    db_session: AsyncSession,
+    enrollment: Enrollment
+) -> None:
     enrollment.status = "Cancelled"
     enrollment.remarks = "Already cancelled"
     await db_session.commit()

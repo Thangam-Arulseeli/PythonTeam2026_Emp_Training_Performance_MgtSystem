@@ -5,9 +5,13 @@ from unittest.mock import AsyncMock
 import pytest
 from fastapi import UploadFile
 
-from app.exceptions.exceptions import EmployeeNotFoundException, InvalidEmployeeDataException
+from app.exceptions.exceptions import (
+    InvalidEmployeeDataException,
+)
 from app.services.implementations import employee_document_service as module
-from app.services.implementations.employee_document_service import EmployeeDocumentServiceImpl
+from app.services.implementations.employee_document_service import (
+    EmployeeDocumentServiceImpl,
+)
 
 pytestmark = pytest.mark.unit
 
