@@ -4,6 +4,7 @@ from uuid import uuid4
 
 from fastapi import UploadFile
 
+from app.enums.enrollment_status import EnrollmentStatus
 from app.exceptions.custom_exceptions import (
     BadRequestException,
     ConflictException,
@@ -63,7 +64,7 @@ class AssessmentResultService(AssessmentResultServiceInterface):
         if not batch.is_active:
             raise BadRequestException("Associated batch is inactive.")
 
-        if batch.status == "completed":
+        if batch.status == "Completed":
             raise BadRequestException(
                 "Cannot assign an assessment to an already completed batch."
             )
@@ -235,7 +236,7 @@ class AssessmentResultService(AssessmentResultServiceInterface):
         if not result.assessment.is_active:
             raise BadRequestException("Cannot submit for an inactive assessment.")
 
-        if result.enrollment.status != "Enrolled":
+        if result.enrollment.status != EnrollmentStatus.ENROLLED:
             raise BadRequestException("Trainee enrollment is not active.")
 
         if not result.enrollment.employee.is_active:

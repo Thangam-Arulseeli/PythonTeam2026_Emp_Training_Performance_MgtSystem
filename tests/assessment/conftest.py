@@ -7,6 +7,7 @@ import pytest_asyncio
 from httpx import ASGITransport, AsyncClient
 
 from app.api.dependencies.auth import get_current_user
+from app.enums.enrollment_status import EnrollmentStatus
 from app.main import app
 from app.models.assessment import Assessment, AssessmentType
 from app.models.assessment_result import AssessmentResult, AssessmentResultStatus
@@ -144,7 +145,7 @@ def sample_enrollment(sample_employee: EmployeeData) -> Enrollment:
         enrollment_id=201,
         employee_id=sample_employee.employee_id,
         batch_id=1,
-        status="Enrolled",
+        status=EnrollmentStatus.ENROLLED,
     )
     enrollment.employee = sample_employee
     return enrollment

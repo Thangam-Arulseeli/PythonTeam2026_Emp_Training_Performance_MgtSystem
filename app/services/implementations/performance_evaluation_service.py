@@ -1,6 +1,7 @@
 from datetime import datetime
 from decimal import Decimal
 
+from app.enums.enrollment_status import EnrollmentStatus
 from app.exceptions.custom_exceptions import (
     BadRequestException,
     ConflictException,
@@ -90,7 +91,10 @@ class PerformanceEvaluationService(PerformanceEvaluationServiceInterface):
         if not enrollment:
             raise NotFoundException("Enrollment not found.")
 
-        if enrollment.status not in ["Enrolled", "Completed"]:
+        if enrollment.status not in [
+            EnrollmentStatus.ENROLLED,
+            EnrollmentStatus.COMPLETED,
+        ]:
             raise BadRequestException(
                 f"Cannot evaluate an enrollment with status '{enrollment.status}'."
             )

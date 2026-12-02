@@ -4,6 +4,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
+from app.enums.enrollment_status import EnrollmentStatus
 from app.models.assessment_result import AssessmentResult
 from app.models.enrollment import Enrollment
 from app.repositories.interfaces.assessment_result_interface import (
@@ -20,7 +21,7 @@ class AssessmentResultRepository(AssessmentResultInterface):
 
         stmt = select(Enrollment).where(
             Enrollment.batch_id == batch_id,
-            Enrollment.status == "enrolled",
+            Enrollment.status == EnrollmentStatus.ENROLLED,
         )
         res = await self.db.execute(stmt)
         return list(res.scalars().all())

@@ -191,7 +191,7 @@ async def test_submit_assessment_success(
     )
 
     assert response.status_code == 200
-    assert response.json()["status"] == "submitted"
+    assert response.json()["status"] == AssessmentResultStatus.SUBMITTED
     mock_assessment_result_service.submit_assessment.assert_awaited_once()
 
 
@@ -223,7 +223,7 @@ async def test_grade_assessment_success(
 
     assert response.status_code == 200
     data = response.json()
-    assert data["status"] == "graded"
+    assert data["status"] == AssessmentResultStatus.GRADED
     assert float(data["mark"]) == 85.0
     mock_assessment_result_service.grade_assessment.assert_awaited_once()
 
@@ -249,5 +249,5 @@ async def test_cancel_assessment_result_success(
     )
 
     assert response.status_code == 200
-    assert response.json()["status"] == "cancelled"
+    assert response.json()["status"] == AssessmentResultStatus.CANCELLED
     mock_assessment_result_service.cancel_assessment_result.assert_awaited_once()

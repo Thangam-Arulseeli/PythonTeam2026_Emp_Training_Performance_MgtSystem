@@ -41,7 +41,7 @@ class AssessmentService(AssessmentServiceInterface):
         if batch.is_active == False:
             raise BadRequestException("Batch is inactive.")
 
-        if batch.status == "completed":
+        if batch.status == "Completed":
             raise BadRequestException("The was already completed.")
 
         assessment_date = assessment_data.scheduled_date_time.date()
@@ -95,7 +95,7 @@ class AssessmentService(AssessmentServiceInterface):
             if batch.is_active == False:
                 raise BadRequestException("Batch is inactive.")
 
-            if batch.status == "completed":
+            if batch.status == "Completed":
                 raise BadRequestException("The batch was already completed.")
 
             assessment_date = (
@@ -131,7 +131,7 @@ class AssessmentService(AssessmentServiceInterface):
             if batch.is_active == False:
                 raise BadRequestException("Coressponding Batch is inactive.")
 
-            if batch.status == "completed":
+            if batch.status == "Completed":
                 raise BadRequestException("The batch was already completed.")
 
         updated_assessment = (
