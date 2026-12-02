@@ -108,7 +108,8 @@ async def test_get_all_sessions_as_admin(client, admin_headers):
     )
 
     assert response.status_code == 200
-    assert isinstance(response.json(), list)
+    assert isinstance(response.json()["results"], list)
+    assert "summary" in response.json()
 
 
 @pytest.mark.asyncio
@@ -119,7 +120,8 @@ async def test_get_all_sessions_as_trainer(client, trainer_headers):
     )
 
     assert response.status_code == 200
-    assert isinstance(response.json(), list)
+    assert isinstance(response.json()["results"], list)
+    assert "summary" in response.json()
 
 
 @pytest.mark.asyncio
@@ -130,7 +132,8 @@ async def test_get_all_sessions_as_employee(client, employee_headers):
     )
 
     assert response.status_code == 200
-    assert isinstance(response.json(), list)
+    assert isinstance(response.json()["results"], list)
+    assert "summary" in response.json()
 
 
 @pytest.mark.asyncio

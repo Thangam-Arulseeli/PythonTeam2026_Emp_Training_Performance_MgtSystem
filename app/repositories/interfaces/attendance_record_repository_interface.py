@@ -35,5 +35,5 @@ class AttendanceRecordRepositoryInterface(ABC):
     @abstractmethod
     async def get_by_employee_id(
         self, employee_id: int, limit: int, offset: int
-    ) -> list[AttendanceRecord | None]:
+    ) -> tuple[list[AttendanceRecord | None], int]:
         pass

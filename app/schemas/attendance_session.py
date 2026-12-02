@@ -3,6 +3,7 @@ from datetime import date, datetime, time
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from app.core import AttendanceSessionStatus
+from app.schemas.pagination import PaginationSummary
 
 
 class AttendanceSessionBase(BaseModel):
@@ -60,6 +61,11 @@ class AttendanceSessionResponse(AttendanceSessionBase):
     status: AttendanceSessionStatus
     created_at: datetime
     updated_at: datetime
+
+
+class AttendanceSessionListResponse(BaseModel):
+    results: list[AttendanceSessionResponse]
+    summary: PaginationSummary
 
 
 class AttendanceSessionFilter(BaseModel):

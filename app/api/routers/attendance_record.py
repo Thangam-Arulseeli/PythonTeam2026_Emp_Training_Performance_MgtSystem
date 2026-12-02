@@ -6,6 +6,7 @@ from app.api.dependencies import get_attendance_record_service, require_roles
 from app.models import User
 from app.schemas import (
     AttendanceRecordCreate,
+    AttendanceRecordListResponse,
     AttendanceRecordResponse,
     AttendanceRecordUpdate,
 )
@@ -27,7 +28,11 @@ async def create_record(
     return await service.create_record(data, user)
 
 
-@router.get("/my-attendance", response_model=list[AttendanceRecordResponse])
+@router.get(
+    "/my-attendance",
+    summary="Get your attendance records",
+    response_model=AttendanceRecordListResponse,
+)
 async def get_user_attendance(
     user: Annotated[User, Depends(require_roles("employee"))],
     service: Annotated[
