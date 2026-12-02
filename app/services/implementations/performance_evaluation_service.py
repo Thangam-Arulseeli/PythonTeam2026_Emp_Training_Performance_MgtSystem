@@ -37,6 +37,7 @@ class PerformanceEvaluationService(PerformanceEvaluationServiceInterface):
         self.enrollment_repo = enrollment_repo
         self.email_service = email_service or EmailService()
 
+    # Calculate attendance and assessment percentages for preview
     async def get_preview(
         self, enrollment_id: int, current_user: User
     ) -> PerformancePreviewResponse:
@@ -79,6 +80,7 @@ class PerformanceEvaluationService(PerformanceEvaluationServiceInterface):
             total_sessions_attended=present_sessions,
         )
 
+    # Create performance evaluation, compute final score, and send email
     async def evaluate_trainee(
         self, payload: PerformanceEvaluationCreate, current_user: User
     ) -> PerformanceEvaluationDetailResponse:
@@ -187,6 +189,7 @@ class PerformanceEvaluationService(PerformanceEvaluationServiceInterface):
         )
         return detail
 
+    # Update evaluation scores or feedback and recalculate final score
     async def update_evaluation(
         self,
         evaluation_id: int,
@@ -280,6 +283,7 @@ class PerformanceEvaluationService(PerformanceEvaluationServiceInterface):
             evaluation.enrollment_id, current_user
         )
 
+    # Get performance evaluation details by enrollment id
     async def get_evaluation_by_enrollment_id(
         self, enrollment_id: int, current_user: User
     ) -> PerformanceEvaluationDetailResponse:

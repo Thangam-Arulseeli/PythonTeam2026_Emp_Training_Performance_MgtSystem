@@ -276,6 +276,6 @@ class EmailService:
             final_score,
             grade,
             is_certified,
-            feedback,
             evaluated_at,
+            feedback,
         )

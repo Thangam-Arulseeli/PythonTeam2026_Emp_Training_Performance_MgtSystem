@@ -22,6 +22,7 @@ class AssessmentService(AssessmentServiceInterface):
         self.assessment_repository = assessment_repository
         self.batch_repository = batch_repository
 
+    # Get an assessment by id or raise not found error
     async def get_assessment_by_id(self, assessment_id: int) -> Assessment:
 
         assessment = await self.assessment_repository.get_assessment_by_id(
@@ -31,6 +32,7 @@ class AssessmentService(AssessmentServiceInterface):
             raise NotFoundException("Assessment not found.")
         return assessment
 
+    # Validate batch and create a new assessment
     async def create_assessment(self, assessment_data: AssessmentCreate) -> Assessment:
         batch = await self.batch_repository.get_by_id(assessment_data.batch_id)
 
@@ -52,6 +54,7 @@ class AssessmentService(AssessmentServiceInterface):
         assessment = await self.assessment_repository.insert_assessment(assessment_data)
         return assessment
 
+    # Update assessment fields after checking marks and batch dates
     async def patch_assessment(
         self, assessment_id: int, assessment_data: AssessmentPatch
     ) -> Assessment:
@@ -111,6 +114,7 @@ class AssessmentService(AssessmentServiceInterface):
         )
         return assessment
 
+    # Activate or deactivate an assessment
     async def update_assessment_activation(
         self, assessment_id: int, status: bool
     ) -> Assessment:
@@ -137,6 +141,7 @@ class AssessmentService(AssessmentServiceInterface):
         )
         return updated_assessment
 
+    # Get all assessments matching the filters
     async def get_all_assessments(
         self, filter_params: AssessmentFilterParams
     ) -> dict[str, Any]:

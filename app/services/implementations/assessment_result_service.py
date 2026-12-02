@@ -45,6 +45,7 @@ class AssessmentResultService(AssessmentResultServiceInterface):
         self.batch_repo = batch_repo
         self.employee_repo = employee_repo
 
+    # Assign an active assessment to all enrolled trainees in the batch
     async def assign_assessment_to_batch(
         self, assessment_id: int
     ) -> AssessmentAssignResponse:
@@ -117,6 +118,7 @@ class AssessmentResultService(AssessmentResultServiceInterface):
             assigned_enrollment_ids=[r.enrollment_id for r in created_results],
         )
 
+    # Get all assessments assigned to the logged in trainee
     async def get_my_assessments(
         self, current_user: User
     ) -> list[TraineeAssessmentDetailResponse]:
@@ -150,6 +152,7 @@ class AssessmentResultService(AssessmentResultServiceInterface):
             for r in results
         ]
 
+    # Get one assessment result by id with role check
     async def get_result_by_id(
         self, result_id: int, current_user: User
     ) -> TraineeAssessmentDetailResponse:
@@ -185,6 +188,7 @@ class AssessmentResultService(AssessmentResultServiceInterface):
             pass_mark=result.assessment.pass_mark,
         )
 
+    # Get all trainee results for a given assessment
     async def get_results_by_assessment_id(
         self, assessment_id: int
     ) -> list[AssessmentDetailResponse]:
@@ -212,6 +216,7 @@ class AssessmentResultService(AssessmentResultServiceInterface):
             for r in results
         ]
 
+    # Submit an assessment attempt with an optional file
     async def submit_assessment(
         self,
         result_id: int,
@@ -283,6 +288,7 @@ class AssessmentResultService(AssessmentResultServiceInterface):
         }
         return await self.result_repo.update(result, update_data)
 
+    # Grade a submitted assessment and set pass or fail
     async def grade_assessment(
         self,
         result_id: int,
@@ -318,6 +324,7 @@ class AssessmentResultService(AssessmentResultServiceInterface):
         }
         return await self.result_repo.update(result, update_data)
 
+    # Cancel a pending assessment attempt with a reason
     async def cancel_assessment_result(
         self,
         result_id: int,
