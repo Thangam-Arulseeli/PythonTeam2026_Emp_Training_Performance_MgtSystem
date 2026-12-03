@@ -3,7 +3,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from app.enums.enrollment_status import EnrollmentStatus
+from app.core.enums import EnrollmentStatus
 from app.exceptions import ConflictException
 from app.models.batch import Batch
 from app.models.enrollment import Enrollment

@@ -4,7 +4,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from app.enums.enrollment_status import EnrollmentStatus
+from app.core.enums import EnrollmentStatus
 from app.models.assessment_result import AssessmentResult
 from app.models.enrollment import Enrollment
 from app.repositories.interfaces.assessment_result_interface import (

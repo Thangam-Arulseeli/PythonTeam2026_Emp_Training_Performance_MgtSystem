@@ -1,7 +1,7 @@
 from datetime import datetime
 from decimal import Decimal
 
-from app.enums.enrollment_status import EnrollmentStatus
+from app.core.enums import EnrollmentStatus
 from app.exceptions.custom_exceptions import (
     BadRequestException,
     ConflictException,
