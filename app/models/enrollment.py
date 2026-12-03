@@ -14,7 +14,7 @@ from sqlalchemy import (
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database.base import Base
-from app.enums.enrollment_status import EnrollmentStatus
+from app.core.enums import EnrollmentStatus
 
 if TYPE_CHECKING:
     from app.models.batch import Batch
