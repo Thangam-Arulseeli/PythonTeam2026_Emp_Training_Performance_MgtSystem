@@ -4,7 +4,7 @@ from uuid import uuid4
 
 from fastapi import UploadFile
 
-from app.enums.enrollment_status import EnrollmentStatus
+from app.core.enums import EnrollmentStatus
 from app.exceptions.custom_exceptions import (
     BadRequestException,
     ConflictException,

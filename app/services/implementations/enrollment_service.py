@@ -3,7 +3,7 @@ from datetime import UTC, date, datetime
 
 from fastapi import HTTPException, status
 
-from app.enums.enrollment_status import EnrollmentStatus
+from app.core.enums import EnrollmentStatus
 from app.exceptions import (
     ConflictException,
     NotFoundException,
