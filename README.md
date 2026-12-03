@@ -13,10 +13,29 @@ The application should provide the following functionalities:
 8. Performance Evaluation
 9. Authentication and Authorization
  
+Technology Stack
+==================
+
+| Category | Technologies |
+|---|---|
+| Programming Language | Python |
+| Backend Framework | FastAPI |
+| Database | PostgreSQL |
+| ORM | SQLAlchemy |
+| Database Migrations | Alembic |
+| Data Validation | Pydantic |
+| Authentication | JWT |
+| Password Hashing | Argon2 |
+| ASGI Server | Uvicorn |
+| Testing | Pytest, Pytest-Asyncio, HTTPX |
+| Code Quality | Ruff |
+
  
 Commands for creating the environment/execution:
 =================================================
- 
+
+Create a Virtual Environment
+
 > python -m venv .venv
  
 Activate it:
@@ -27,6 +46,8 @@ You should see:
  
 (.venv) PS D:\...\..>
  
+Install Dependencies
+
 > python -m pip install -r requirements.txt
  
 Database migrations
@@ -66,3 +87,87 @@ http://127.0.0.1:8000/docs
  
 -- Open the browser for ReDoc [API Documentation]
 http://127.0.0.1:8000/redoc  
+
+
+Testing
+=====================
+
+The project uses Pytest for unit, integration, and API testing.
+
+-- Run All Tests
+
+```bash
+python -m pytest
+```
+
+-- Run Tests with Verbose Output
+
+```bash
+python -m pytest -v
+```
+
+-- Run a Specific Test Module
+
+```bash
+python -m pytest tests/authentication/
+```
+
+-- Run Tests with Detailed Output
+
+```bash
+python -m pytest -v -s
+```
+
+Code Quality and Formatting – Ruff
+===================================
+
+**Ruff** is a fast Python linter and formatter used to maintain code quality, consistency, and readability.
+
+It helps identify common coding mistakes, unused imports, style violations, and formatting inconsistencies.
+
+-- Install Ruff
+
+```bash
+python -m pip install ruff
+```
+
+-- Check Code for Linting Issues
+
+```bash
+ruff check .
+```
+
+-- Automatically Fix Linting Issues
+
+```bash
+ruff check . --fix
+```
+
+-- Format Python Files
+
+```bash
+ruff format .
+```
+
+-- Check Formatting Without Making Changes
+
+```bash
+ruff format --check .
+```
+
+-- Recommended Ruff Workflow
+
+Run the following commands before committing code:
+
+```bash
+ruff check .
+ruff format --check .
+python -m pytest
+```
+
+If linting or formatting issues are found, use:
+
+```bash
+ruff check . --fix
+ruff format .
+```
