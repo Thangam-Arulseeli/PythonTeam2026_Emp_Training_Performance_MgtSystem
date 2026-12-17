@@ -1,6 +1,6 @@
 //creates one shared object, apiClient, that sends all your AJAX requests
 
-import { API_BASE_URL } from "./config.js";
+import { API_BASE_URL } from "../config.js";
 
 const JSON_CONTENT_TYPE = "application/json";
 const FORM_CONTENT_TYPE = "application/x-www-form-urlencoded";

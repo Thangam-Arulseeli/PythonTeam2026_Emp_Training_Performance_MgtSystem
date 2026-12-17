@@ -1,0 +1,115 @@
+:root {
+  --bs-primary: #723e31;
+  --bs-primary-rgb: 114, 62, 49;
+  --bs-body-bg: #fbf7f4;
+  --bs-body-color: #33231e;
+  --bs-link-color: #723e31;
+  --bs-link-hover-color: #a67564;
+  --bs-border-color: #d9b18e;
+  --skilltrack-light: #d9b18e;
+  --skilltrack-medium: #a67564;
+  --skilltrack-dark: #723e31;
+  --skilltrack-background: #fbf7f4;
+  --skilltrack-text: #33231e;
+}
+
+body {
+  background-color: var(--skilltrack-background);
+  color: var(--skilltrack-text);
+}
+
+.navbar-brand,
+.navbar-brand:hover,
+.navbar .nav-link {
+  color: var(--skilltrack-dark);
+}
+
+.btn-primary {
+  --bs-btn-color: #fff;
+  --bs-btn-bg: var(--skilltrack-dark);
+  --bs-btn-border-color: var(--skilltrack-dark);
+  --bs-btn-hover-color: var(--skilltrack-text);
+  --bs-btn-hover-bg: var(--skilltrack-light);
+  --bs-btn-hover-border-color: var(--skilltrack-light);
+  --bs-btn-active-color: var(--skilltrack-text);
+  --bs-btn-active-bg: var(--skilltrack-light);
+  --bs-btn-active-border-color: var(--skilltrack-light);
+  transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease;
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--skilltrack-dark);
+  --bs-btn-border-color: var(--skilltrack-dark);
+  --bs-btn-hover-color: var(--skilltrack-text);
+  --bs-btn-hover-bg: var(--skilltrack-light);
+  --bs-btn-hover-border-color: var(--skilltrack-light);
+  --bs-btn-active-color: var(--skilltrack-text);
+  --bs-btn-active-bg: var(--skilltrack-light);
+  --bs-btn-active-border-color: var(--skilltrack-light);
+  transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease;
+}
+
+.text-primary,
+.text-uppercase {
+  color: var(--skilltrack-medium) !important;
+}
+
+.hero-card {
+  background-color: var(--skilltrack-light);
+  color: var(--skilltrack-text);
+}
+
+.feature-card {
+  border: 0;
+  border-top: 4px solid var(--skilltrack-light);
+  background-color: #fff;
+  box-shadow: 0 0.25rem 0.75rem rgb(51 35 30 / 8%);
+  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+}
+
+.feature-card:hover {
+  border-top-color: var(--skilltrack-dark);
+  box-shadow: 0 0.75rem 1.5rem rgb(51 35 30 / 16%);
+  transform: translateY(-6px);
+}
+
+.step-number {
+  color: var(--skilltrack-medium);
+}
+
+footer {
+  background-color: var(--skilltrack-dark);
+  color: #fff;
+}
+
+.modal-content {
+  background-color: var(--skilltrack-background);
+}
+
+.modal-header,
+.modal-footer {
+  border-color: var(--skilltrack-light);
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--skilltrack-medium);
+  box-shadow: 0 0 0 0.25rem rgb(166 117 100 / 20%);
+}
+
+.invalid-feedback {
+  color: #b02a37;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .feature-card:hover {
+    transform: none;
+  }
+}
