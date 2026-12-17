@@ -1,4 +1,5 @@
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.routers import (
     assessment_router,
@@ -32,6 +33,13 @@ app = FastAPI(
     title=settings.app_name,
     version="1.0.0",
     description="Employee Training and Performance Management System API",
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.cors_allowed_origins,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 # Register the routers

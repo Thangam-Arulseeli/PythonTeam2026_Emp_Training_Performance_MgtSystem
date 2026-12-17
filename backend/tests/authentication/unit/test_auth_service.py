@@ -120,6 +120,31 @@ async def test_login_unknown_username(auth_service:AuthService,db_session:AsyncM
         await auth_service.login(db_session,"unknown","password123")
 
     assert err.value.status_code == 401
+    assert err.value.detail == "User does not exist."
+
+
+# login with an incorrect password
+@pytest.mark.asyncio
+async def test_login_incorrect_password(
+    auth_service: AuthService,
+    db_session: AsyncMock,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    user = SimpleNamespace(
+        user_id=1,
+        username="ramesh",
+        hashed_password="hashed",
+        role="trainer",
+        is_active=True,
+    )
+    auth_service.user_repository.get_by_username.return_value = user
+    monkeypatch.setattr(auth_module, "verify_password", lambda password, hashed: False)
+
+    with pytest.raises(HTTPException) as err:
+        await auth_service.login(db_session, "ramesh", "wrong-password")
+
+    assert err.value.status_code == 401
+    assert err.value.detail == "Invalid username or password"
 
 
 # login with inactive user

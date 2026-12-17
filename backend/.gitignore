@@ -1,0 +1,37 @@
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Virtual environment
+.venv/
+venv/
+
+# Environment variables and secrets
+.env
+
+# Test cache
+.pytest_cache/
+pytest.ini
+
+# Coverage reports
+.coverage
+htmlcov/
+
+# IDE
+.vscode/
+.idea/
+
+# Logs
+*.log
+logs/
+
+# File uploads
+uploads/
+
+# Alembic configuration and migrations
+alembic.ini
+alembic/
+
+pyproject.toml
+.ruff_cache/
+.pytest-run-tmp/
