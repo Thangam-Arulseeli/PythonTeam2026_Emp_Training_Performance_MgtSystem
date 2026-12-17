@@ -178,6 +178,39 @@ def test_login_missing_password(client:TestClient)->None:
     assert response.status_code == 422
 
 
+def test_cors_preflight_allows_frontend(client: TestClient) -> None:
+    for origin in ("http://localhost:5500", "http://127.0.0.1:5500"):
+        response = client.options(
+            "/api/auth/login",
+            headers={
+                "Origin": origin,
+                "Access-Control-Request-Method": "POST",
+                "Access-Control-Request-Headers": "authorization,content-type",
+            },
+        )
+
+        assert response.status_code == 200
+        assert response.headers["access-control-allow-origin"] == origin
+        assert "POST" in response.headers["access-control-allow-methods"]
+        assert (
+            "authorization"
+            in response.headers["access-control-allow-headers"].lower()
+        )
+        assert (
+            "content-type"
+            in response.headers["access-control-allow-headers"].lower()
+        )
+
+    denied = client.options(
+        "/api/auth/login",
+        headers={
+            "Origin": "https://not-allowed.example",
+            "Access-Control-Request-Method": "POST",
+        },
+    )
+    assert denied.status_code == 400
+    assert "access-control-allow-origin" not in denied.headers
+
 
 
 # refresh token endpoint

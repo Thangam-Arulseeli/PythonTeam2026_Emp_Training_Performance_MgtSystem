@@ -88,6 +88,20 @@ http://127.0.0.1:8000/docs
 -- Open the browser for ReDoc [API Documentation]
 http://127.0.0.1:8000/redoc  
 
+Running the frontend
+====================
+
+With the backend running and its PostgreSQL database configured, open a second
+terminal from the repository root and serve the frontend:
+
+```powershell
+python -m http.server 5500 --directory frontend
+```
+
+Open `http://localhost:5500`. The backend's `CORS_ALLOWED_ORIGINS` setting
+defaults to `http://localhost:5500` and `http://127.0.0.1:5500`; provide a
+JSON array in the backend `.env` file to change the allowed origins.
+
 
 Testing
 =====================

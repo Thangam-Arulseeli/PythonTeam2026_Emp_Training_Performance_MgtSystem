@@ -32,6 +32,12 @@ class Settings(BaseSettings):
     access_token_expire_minutes: int
     refresh_token_expire_days: int
 
+    # Browser frontend origins allowed to call the API
+    cors_allowed_origins: list[str] = [
+        "http://localhost:5500",
+        "http://127.0.0.1:5500",
+    ]
+
     # Email Configuration
     email_sender: str | None = None
     email_password: str | None = None
