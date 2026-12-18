@@ -1,0 +1,588 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="SkillTrack Trainer Dashboard">
+    <title>SkillTrack | Trainer Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="../../styles/trainer/trainer.css" rel="stylesheet">
+  </head>
+  <body>
+    <!-- Top Navbar -->
+    <nav class="navbar bg-white border-bottom sticky-top trainer-navbar">
+      <div class="container-fluid px-3 px-lg-4">
+        <div class="d-flex align-items-center gap-2">
+          <button
+            class="btn btn-outline-primary d-lg-none"
+            type="button"
+            data-bs-toggle="offcanvas"
+            data-bs-target="#trainerSidebar"
+            aria-controls="trainerSidebar"
+            aria-label="Toggle navigation"
+          >
+            &#9776;
+          </button>
+          <a class="navbar-brand fw-bold mb-0" href="#overview">SkillTrack</a>
+        </div>
+
+        <div class="d-flex align-items-center gap-3">
+          <span class="fw-semibold text-truncate trainer-navbar-name" id="navbarTrainerName">Trainer</span>
+          <button class="btn btn-outline-primary btn-sm rounded-pill px-3" id="logoutButton" type="button">
+            <span class="logout-label">Logout</span>
+            <span class="spinner-border spinner-border-sm d-none ms-1" aria-hidden="true"></span>
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <div class="trainer-shell d-lg-flex">
+      <!-- Left Sidebar (collapses into offcanvas on mobile) -->
+      <aside
+        class="offcanvas-lg offcanvas-start trainer-sidebar"
+        tabindex="-1"
+        id="trainerSidebar"
+        aria-labelledby="trainerSidebarLabel"
+      >
+        <div class="offcanvas-header d-lg-none border-bottom border-light border-opacity-25">
+          <h2 class="offcanvas-title fs-5 fw-bold text-white" id="trainerSidebarLabel">Trainer Menu</h2>
+          <button
+            type="button"
+            class="btn-close btn-close-white"
+            data-bs-dismiss="offcanvas"
+            data-bs-target="#trainerSidebar"
+            aria-label="Close"
+          ></button>
+        </div>
+
+        <div class="offcanvas-body d-flex flex-column p-3">
+          <p class="sidebar-caption text-uppercase small fw-semibold mb-2 px-2">Trainer Portal</p>
+          <nav class="nav flex-column gap-1" id="sidebarNav" aria-label="Trainer navigation">
+            <button class="nav-link trainer-nav-link active" type="button" data-section-target="overview">
+              Overview
+            </button>
+            <button class="nav-link trainer-nav-link" type="button" data-section-target="batches">
+              My Batches
+            </button>
+            <button class="nav-link trainer-nav-link" type="button" data-section-target="trainees">
+              Trainees
+            </button>
+            <button class="nav-link trainer-nav-link" type="button" data-section-target="attendance">
+              Attendance
+            </button>
+            <button class="nav-link trainer-nav-link" type="button" data-section-target="assessments">
+              Assessments
+            </button>
+            <button class="nav-link trainer-nav-link" type="button" data-section-target="performance">
+              Performance
+            </button>
+            <button class="nav-link trainer-nav-link" type="button" data-section-target="profile">
+              My Profile
+            </button>
+          </nav>
+        </div>
+      </aside>
+
+      <!-- Main Content Area -->
+      <main class="trainer-main flex-grow-1 p-3 p-lg-4">
+        <!-- Overview Section -->
+        <section id="section-overview" data-section="overview">
+          <div class="mb-4">
+            <p class="section-eyebrow text-uppercase small fw-semibold mb-1">Dashboard</p>
+            <h1 class="h3 fw-bold mb-0">Overview</h1>
+          </div>
+
+          <div class="row g-3">
+            <div class="col-12 col-sm-6 col-xl-3">
+              <div class="card trainer-card h-100">
+                <div class="card-body">
+                  <p class="stat-label text-uppercase small fw-semibold mb-2">My Batches</p>
+                  <p class="stat-value display-6 fw-bold mb-0" id="statMyBatches">-</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-12 col-sm-6 col-xl-3">
+              <div class="card trainer-card h-100">
+                <div class="card-body">
+                  <p class="stat-label text-uppercase small fw-semibold mb-2">Active Batches</p>
+                  <p class="stat-value display-6 fw-bold mb-0" id="statActiveBatches">-</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-12 col-sm-6 col-xl-3">
+              <div class="card trainer-card h-100">
+                <div class="card-body">
+                  <p class="stat-label text-uppercase small fw-semibold mb-2">Total Trainees</p>
+                  <p class="stat-value display-6 fw-bold mb-0" id="statTotalTrainees">-</p>
+                </div>
+              </div>
+            </div>
+            <div class="col-12 col-sm-6 col-xl-3">
+              <div class="card trainer-card h-100">
+                <div class="card-body">
+                  <p class="stat-label text-uppercase small fw-semibold mb-2">Upcoming Sessions</p>
+                  <p class="stat-value display-6 fw-bold mb-0" id="statUpcomingSessions">-</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- My Batches Section -->
+        <section id="section-batches" data-section="batches" class="d-none">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+            <div>
+              <p class="section-eyebrow text-uppercase small fw-semibold mb-1">Training</p>
+              <h1 class="h3 fw-bold mb-0">My Batches</h1>
+            </div>
+          </div>
+
+          <div class="card trainer-card mb-4">
+            <div class="card-body">
+              <div class="row g-3">
+                <div class="col-12 col-md-7">
+                  <label for="batchSearchInput" class="form-label small fw-semibold mb-1">Search</label>
+                  <input
+                    type="search"
+                    class="form-control"
+                    id="batchSearchInput"
+                    placeholder="Search by batch name or course name..."
+                  >
+                </div>
+                <div class="col-12 col-md-5">
+                  <label for="batchStatusFilter" class="form-label small fw-semibold mb-1">Status</label>
+                  <select class="form-select" id="batchStatusFilter">
+                    <option value="">All Statuses</option>
+                    <option value="Not Completed">Not Completed</option>
+                    <option value="Completed">Completed</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="batchesLoading" class="text-center py-5 d-none">
+            <div class="spinner-border text-primary" role="status">
+              <span class="visually-hidden">Loading batches...</span>
+            </div>
+            <p class="text-muted small mt-2 mb-0">Loading your batches...</p>
+          </div>
+
+          <div id="batchesEmpty" class="card trainer-card d-none">
+            <div class="card-body p-4 text-center">
+              <p class="mb-0 text-muted" id="batchesEmptyText">No batches assigned yet</p>
+            </div>
+          </div>
+
+          <div class="row g-3" id="batchesGrid"></div>
+        </section>
+
+        <!-- Trainees Section -->
+        <section id="section-trainees" data-section="trainees" class="d-none">
+          <div class="mb-4">
+            <p class="section-eyebrow text-uppercase small fw-semibold mb-1">Participants</p>
+            <h1 class="h3 fw-bold mb-0">Trainees</h1>
+          </div>
+
+          <div class="card trainer-card mb-4">
+            <div class="card-body">
+              <div class="row g-3 align-items-end">
+                <div class="col-12 col-md-6">
+                  <label for="traineesBatchSelect" class="form-label small fw-semibold mb-1">Select Batch</label>
+                  <select class="form-select" id="traineesBatchSelect">
+                    <option value="">Select a batch...</option>
+                  </select>
+                </div>
+                <div class="col-12 col-md-6 text-md-end">
+                  <span class="small text-muted" id="traineesCountLabel"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="traineesLoading" class="text-center py-5 d-none">
+            <div class="spinner-border text-primary" role="status">
+              <span class="visually-hidden">Loading trainees...</span>
+            </div>
+            <p class="text-muted small mt-2 mb-0">Loading enrolled trainees...</p>
+          </div>
+
+          <div id="traineesEmpty" class="card trainer-card d-none">
+            <div class="card-body p-4 text-center">
+              <p class="mb-0 text-muted" id="traineesEmptyText">No batches assigned yet</p>
+            </div>
+          </div>
+
+          <div class="card trainer-card d-none" id="traineesTableCard">
+            <div class="table-responsive">
+              <table class="table table-hover trainer-table mb-0">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Employee Name</th>
+                    <th>Email</th>
+                    <th>Enrolled Date</th>
+                    <th>Status</th>
+                    <th>Remarks</th>
+                    <th class="text-end">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="traineesTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Attendance Section -->
+        <section id="section-attendance" data-section="attendance" class="d-none">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+            <div>
+              <p class="section-eyebrow text-uppercase small fw-semibold mb-1">Daily Tracking</p>
+              <h1 class="h3 fw-bold mb-0">Attendance</h1>
+            </div>
+            <button type="button" class="btn btn-primary px-4" id="newSessionBtn">New session</button>
+          </div>
+
+          <div class="card trainer-card mb-4">
+            <div class="card-body">
+              <div class="row g-3 align-items-end">
+                <div class="col-12 col-md-6">
+                  <label for="attendanceBatchSelect" class="form-label small fw-semibold mb-1">Select Batch</label>
+                  <select class="form-select" id="attendanceBatchSelect">
+                    <option value="">Select a batch...</option>
+                  </select>
+                </div>
+                <div class="col-12 col-md-4">
+                  <label for="attendanceStatusFilter" class="form-label small fw-semibold mb-1">Session Status</label>
+                  <select class="form-select" id="attendanceStatusFilter">
+                    <option value="">All Statuses</option>
+                    <option value="scheduled">Scheduled</option>
+                    <option value="completed">Completed</option>
+                    <option value="cancelled">Cancelled</option>
+                  </select>
+                </div>
+                <div class="col-12 col-md-2 text-md-end">
+                  <span class="small text-muted" id="attendanceCountLabel"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="attendanceLoading" class="text-center py-5 d-none">
+            <div class="spinner-border text-primary" role="status">
+              <span class="visually-hidden">Loading sessions...</span>
+            </div>
+            <p class="text-muted small mt-2 mb-0">Loading attendance sessions...</p>
+          </div>
+
+          <div id="attendanceEmpty" class="card trainer-card d-none">
+            <div class="card-body p-4 text-center">
+              <p class="mb-0 text-muted" id="attendanceEmptyText">No attendance sessions found</p>
+            </div>
+          </div>
+
+          <div class="card trainer-card d-none" id="attendanceSessionsTableCard">
+            <div class="table-responsive">
+              <table class="table table-hover trainer-table mb-0">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Time</th>
+                    <th>Topic</th>
+                    <th>Status</th>
+                    <th class="text-end">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="attendanceSessionsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Assessments Section -->
+        <section id="section-assessments" data-section="assessments" class="d-none">
+          <div class="mb-4">
+            <p class="section-eyebrow text-uppercase small fw-semibold mb-1">Evaluations</p>
+            <h1 class="h3 fw-bold mb-0">Assessments</h1>
+          </div>
+          <div class="card trainer-card">
+            <div class="card-body p-4 text-center">
+              <p class="mb-0 text-muted">Coming soon</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Performance Section -->
+        <section id="section-performance" data-section="performance" class="d-none">
+          <div class="mb-4">
+            <p class="section-eyebrow text-uppercase small fw-semibold mb-1">Reviews</p>
+            <h1 class="h3 fw-bold mb-0">Performance</h1>
+          </div>
+          <div class="card trainer-card">
+            <div class="card-body p-4 text-center">
+              <p class="mb-0 text-muted">Coming soon</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- My Profile Section -->
+        <section id="section-profile" data-section="profile" class="d-none">
+          <div class="mb-4">
+            <p class="section-eyebrow text-uppercase small fw-semibold mb-1">Account</p>
+            <h1 class="h3 fw-bold mb-0">My Profile</h1>
+          </div>
+          <div class="card trainer-card">
+            <div class="card-body p-4 text-center">
+              <p class="mb-0 text-muted">Coming soon</p>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Batch Detail Modal -->
+    <div class="modal fade" id="batchDetailModal" tabindex="-1" aria-labelledby="batchDetailModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+          <div class="modal-header">
+            <div>
+              <p class="section-eyebrow text-uppercase small fw-semibold mb-1">Batch Details</p>
+              <h2 class="modal-title fs-4 fw-bold" id="batchDetailModalLabel">Batch</h2>
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <div id="batchDetailLoading" class="text-center py-4 d-none">
+              <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading batch details...</span>
+              </div>
+            </div>
+            <div id="batchDetailContent"></div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-primary" data-bs-dismiss="modal">Close</button>
+            <button type="button" class="btn btn-primary" id="viewBatchTraineesBtn">View trainees</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Enrollment Status Update Modal -->
+    <div class="modal fade" id="enrollmentStatusModal" tabindex="-1" aria-labelledby="enrollmentStatusModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <div>
+              <p class="section-eyebrow text-uppercase small fw-semibold mb-1">Trainee Enrollment</p>
+              <h2 class="modal-title fs-4 fw-bold" id="enrollmentStatusModalLabel">Update Status</h2>
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <form id="enrollmentStatusForm" novalidate>
+            <div class="modal-body">
+              <p class="mb-3 small text-muted">
+                Trainee: <strong class="text-dark" id="enrollmentTraineeName">-</strong>
+              </p>
+              <div class="mb-3">
+                <label for="enrollmentStatusSelect" class="form-label fw-semibold">Status</label>
+                <select class="form-select" id="enrollmentStatusSelect" name="status" required>
+                  <option value="Enrolled">Enrolled</option>
+                  <option value="Paused">Paused</option>
+                  <option value="Completed">Completed</option>
+                  <option value="Cancelled">Cancelled</option>
+                </select>
+              </div>
+              <div class="mb-0">
+                <label for="enrollmentRemarksInput" class="form-label fw-semibold">Remarks (optional)</label>
+                <textarea
+                  class="form-control"
+                  id="enrollmentRemarksInput"
+                  name="remarks"
+                  rows="3"
+                  maxlength="1500"
+                  placeholder="Add an optional note about this status change..."
+                ></textarea>
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-outline-primary" data-bs-dismiss="modal">Cancel</button>
+              <button type="submit" class="btn btn-primary" id="saveEnrollmentStatusBtn">
+                <span class="submit-label">Save status</span>
+                <span class="spinner-border spinner-border-sm d-none ms-1" aria-hidden="true"></span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- New / Edit Attendance Session Modal -->
+    <div class="modal fade" id="sessionModal" tabindex="-1" aria-labelledby="sessionModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <div>
+              <p class="section-eyebrow text-uppercase small fw-semibold mb-1">Attendance Session</p>
+              <h2 class="modal-title fs-4 fw-bold" id="sessionModalLabel">New Session</h2>
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <form id="sessionForm" novalidate>
+            <div class="modal-body">
+              <div class="mb-3">
+                <label for="sessionBatchSelect" class="form-label fw-semibold">Batch</label>
+                <select class="form-select" id="sessionBatchSelect" name="batch_id" required></select>
+              </div>
+              <div class="mb-3">
+                <label for="sessionDateInput" class="form-label fw-semibold">Session Date</label>
+                <input type="date" class="form-control" id="sessionDateInput" name="session_date" required>
+              </div>
+              <div class="row g-3 mb-3">
+                <div class="col-6">
+                  <label for="sessionStartTimeInput" class="form-label fw-semibold">Start Time</label>
+                  <input type="time" class="form-control" id="sessionStartTimeInput" name="start_time" required>
+                </div>
+                <div class="col-6">
+                  <label for="sessionEndTimeInput" class="form-label fw-semibold">End Time</label>
+                  <input type="time" class="form-control" id="sessionEndTimeInput" name="end_time" required>
+                </div>
+              </div>
+              <div class="mb-3">
+                <label for="sessionTopicInput" class="form-label fw-semibold">Topic</label>
+                <input
+                  type="text"
+                  class="form-control"
+                  id="sessionTopicInput"
+                  name="topic"
+                  minlength="2"
+                  maxlength="200"
+                  required
+                >
+              </div>
+              <div class="mb-3">
+                <label for="sessionStatusSelect" class="form-label fw-semibold">Status</label>
+                <select class="form-select" id="sessionStatusSelect" name="status" required>
+                  <option value="scheduled">Scheduled</option>
+                  <option value="completed">Completed</option>
+                  <option value="cancelled">Cancelled</option>
+                </select>
+              </div>
+              <div class="mb-0">
+                <label for="sessionDescriptionInput" class="form-label fw-semibold">Description (optional)</label>
+                <textarea
+                  class="form-control"
+                  id="sessionDescriptionInput"
+                  name="description"
+                  rows="2"
+                  placeholder="Optional session notes..."
+                ></textarea>
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-outline-primary" data-bs-dismiss="modal">Cancel</button>
+              <button type="submit" class="btn btn-primary" id="saveSessionBtn">
+                <span class="submit-label">Save session</span>
+                <span class="spinner-border spinner-border-sm d-none ms-1" aria-hidden="true"></span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Session Detail & Attendance Marking Modal -->
+    <div class="modal fade" id="sessionDetailModal" tabindex="-1" aria-labelledby="sessionDetailModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered modal-xl">
+        <div class="modal-content">
+          <div class="modal-header">
+            <div>
+              <p class="section-eyebrow text-uppercase small fw-semibold mb-1">Session Attendance</p>
+              <h2 class="modal-title fs-4 fw-bold" id="sessionDetailModalLabel">Session Details</h2>
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <div id="sessionDetailLoading" class="text-center py-5 d-none">
+              <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading session attendance...</span>
+              </div>
+              <p class="text-muted small mt-2 mb-0">Loading trainees and attendance records...</p>
+            </div>
+
+            <div id="sessionDetailBody" class="d-none">
+              <div class="card trainer-card mb-3">
+                <div class="card-body">
+                  <div class="row g-3 align-items-center">
+                    <div class="col-md-5">
+                      <p class="small text-muted mb-1" id="sessionDetailMeta">-</p>
+                      <p class="mb-0 small" id="sessionDetailDescription"></p>
+                    </div>
+                    <div class="col-md-7">
+                      <div class="row g-2 text-center" id="sessionSummaryGrid">
+                        <div class="col-3">
+                          <div class="p-2 rounded border">
+                            <div class="small text-muted">Enrolled</div>
+                            <div class="fw-bold fs-5" id="summaryTotalEnrolled">-</div>
+                          </div>
+                        </div>
+                        <div class="col-3">
+                          <div class="p-2 rounded border">
+                            <div class="small text-muted">Present</div>
+                            <div class="fw-bold fs-5 text-success" id="summaryPresent">-</div>
+                          </div>
+                        </div>
+                        <div class="col-3">
+                          <div class="p-2 rounded border">
+                            <div class="small text-muted">Absent</div>
+                            <div class="fw-bold fs-5 text-danger" id="summaryAbsent">-</div>
+                          </div>
+                        </div>
+                        <div class="col-3">
+                          <div class="p-2 rounded border">
+                            <div class="small text-muted">Rate</div>
+                            <div class="fw-bold fs-5" id="summaryPercentage">-</div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div id="sessionRecordsEmpty" class="card trainer-card d-none">
+                <div class="card-body p-4 text-center">
+                  <p class="mb-0 text-muted">No trainees enrolled in this batch yet.</p>
+                </div>
+              </div>
+
+              <div class="card trainer-card d-none" id="sessionRecordsTableCard">
+                <div class="table-responsive">
+                  <table class="table table-hover trainer-table mb-0">
+                    <thead>
+                      <tr>
+                        <th>Trainee</th>
+                        <th>Email</th>
+                        <th>Enrollment</th>
+                        <th class="text-end">Mark Attendance</th>
+                      </tr>
+                    </thead>
+                    <tbody id="sessionRecordsTableBody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-primary" data-bs-dismiss="modal">Close</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jquery-validation@1.19.5/dist/jquery.validate.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script type="module" src="../../scripts/pages/trainer/trainer.js"></script>
+  </body>
+</html>

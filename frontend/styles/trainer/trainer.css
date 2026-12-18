@@ -1,0 +1,197 @@
+:root {
+  --bs-primary: #723e31;
+  --bs-primary-rgb: 114, 62, 49;
+  --bs-body-bg: #fbf7f4;
+  --bs-body-color: #33231e;
+  --bs-link-color: #723e31;
+  --bs-link-hover-color: #a67564;
+  --bs-border-color: #d9b18e;
+  --skilltrack-light: #d9b18e;
+  --skilltrack-medium: #a67564;
+  --skilltrack-dark: #723e31;
+  --skilltrack-background: #fbf7f4;
+  --skilltrack-text: #33231e;
+}
+
+body {
+  background-color: var(--skilltrack-background);
+  color: var(--skilltrack-text);
+  min-height: 100vh;
+}
+
+.trainer-navbar {
+  min-height: 60px;
+  border-color: var(--skilltrack-light) !important;
+}
+
+.navbar-brand,
+.navbar-brand:hover {
+  color: var(--skilltrack-dark);
+}
+
+.trainer-navbar-name {
+  color: var(--skilltrack-text);
+  max-width: 200px;
+}
+
+.btn-primary {
+  --bs-btn-color: #fff;
+  --bs-btn-bg: var(--skilltrack-dark);
+  --bs-btn-border-color: var(--skilltrack-dark);
+  --bs-btn-hover-color: var(--skilltrack-text);
+  --bs-btn-hover-bg: var(--skilltrack-light);
+  --bs-btn-hover-border-color: var(--skilltrack-light);
+  --bs-btn-active-color: var(--skilltrack-text);
+  --bs-btn-active-bg: var(--skilltrack-light);
+  --bs-btn-active-border-color: var(--skilltrack-light);
+  border-radius: 999px;
+  transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease;
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--skilltrack-dark);
+  --bs-btn-border-color: var(--skilltrack-dark);
+  --bs-btn-hover-color: var(--skilltrack-text);
+  --bs-btn-hover-bg: var(--skilltrack-light);
+  --bs-btn-hover-border-color: var(--skilltrack-light);
+  --bs-btn-active-color: var(--skilltrack-text);
+  --bs-btn-active-bg: var(--skilltrack-light);
+  --bs-btn-active-border-color: var(--skilltrack-light);
+  border-radius: 999px;
+  transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease;
+}
+
+.trainer-shell {
+  min-height: calc(100vh - 60px);
+}
+
+.trainer-sidebar {
+  --bs-offcanvas-bg: var(--skilltrack-dark);
+  --bs-offcanvas-color: #fff;
+  background-color: var(--skilltrack-dark) !important;
+  color: #fff;
+}
+
+@media (min-width: 992px) {
+  .trainer-sidebar {
+    width: 250px;
+    flex-shrink: 0;
+  }
+}
+
+.sidebar-caption {
+  color: var(--skilltrack-light);
+  letter-spacing: 0.06em;
+}
+
+.trainer-nav-link {
+  color: var(--skilltrack-background);
+  text-align: left;
+  border-radius: 0.5rem;
+  padding: 0.65rem 0.9rem;
+  font-weight: 500;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+
+.trainer-nav-link:hover,
+.trainer-nav-link:focus-visible {
+  background-color: var(--skilltrack-medium);
+  color: #fff;
+}
+
+.trainer-nav-link.active {
+  background-color: var(--skilltrack-light);
+  color: var(--skilltrack-text);
+  font-weight: 600;
+}
+
+.section-eyebrow,
+.stat-label {
+  color: var(--skilltrack-medium);
+  letter-spacing: 0.04em;
+}
+
+h1,
+h2,
+h3,
+.stat-value {
+  color: var(--skilltrack-dark);
+}
+
+.trainer-card {
+  background-color: #fff;
+  border: 1px solid var(--skilltrack-light);
+  border-radius: 0.75rem;
+  box-shadow: 0 0.25rem 0.75rem rgb(51 35 30 / 6%);
+}
+
+.batch-card {
+  cursor: pointer;
+  transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
+}
+
+.batch-card:hover,
+.batch-card:focus-visible {
+  border-color: var(--skilltrack-dark);
+  box-shadow: 0 0.5rem 1.25rem rgb(51 35 30 / 12%);
+  transform: translateY(-2px);
+}
+
+.modal-content {
+  background-color: var(--skilltrack-background);
+  border: 1px solid var(--skilltrack-light);
+  border-radius: 0.75rem;
+}
+
+.modal-header,
+.modal-footer {
+  border-color: var(--skilltrack-light);
+}
+
+.trainer-table thead th {
+  color: var(--skilltrack-medium);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border-bottom-color: var(--skilltrack-light);
+}
+
+.trainer-table tbody td {
+  vertical-align: middle;
+  border-color: #efe2d6;
+}
+
+/* Soft status badges for reuse across trainer sections */
+.badge-status-success {
+  background-color: #d1e7dd;
+  color: #0f5132;
+}
+
+.badge-status-warning {
+  background-color: #fff3cd;
+  color: #664d03;
+}
+
+.badge-status-danger {
+  background-color: #f8d7da;
+  color: #842029;
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--skilltrack-medium);
+  box-shadow: 0 0 0 0.25rem rgb(166 117 100 / 20%);
+}
+
+.invalid-feedback {
+  color: #b02a37;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
