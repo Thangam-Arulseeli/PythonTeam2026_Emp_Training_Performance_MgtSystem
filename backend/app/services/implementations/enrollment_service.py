@@ -341,6 +341,17 @@ class EnrollmentService(EnrollmentServiceInterface):
     ) -> list[EnrollmentResponse]:
         """Retrieve all enrollments belonging to an employee."""
 
+        # Employee can view only their own enrollments
+        if current_user.role == "employee":
+            employee = await self.employee_repo.get_employee_by_email(current_user.email)
+            if not employee or not employee.is_active:
+                raise NotFoundException("Active employee not found")
+            if employee.employee_id != employee_id:
+                raise HTTPException(
+                    status_code=status.HTTP_403_FORBIDDEN,
+                    detail="You are not authorized to view these enrollments",
+                )
+
         trainer_id = None
         # Trainer can view only enrollments from assigned batches
         if current_user.role == "trainer":

@@ -108,7 +108,7 @@ async def get_enrollments_by_batch(
     status_code=status.HTTP_200_OK,
 )
 async def get_enrollments_by_employee(
-    current_user: Annotated[User, Depends(require_roles("admin", "trainer"))],
+    current_user: Annotated[User, Depends(require_roles("admin", "trainer", "employee"))],
     service: Annotated[EnrollmentServiceInterface, Depends(get_enrollment_service)],
     employee_id: int,
 ) -> list[EnrollmentResponse]:

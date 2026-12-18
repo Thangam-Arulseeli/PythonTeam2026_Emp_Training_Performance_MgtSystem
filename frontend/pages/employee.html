@@ -1,28 +1,220 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Employee | SkillTrack</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="../styles/landing.css" rel="stylesheet">
-  </head>
-  <body data-role="employee">
-    <nav class="navbar bg-white border-bottom">
-      <div class="container">
-        <a class="navbar-brand fw-bold" href="../index.html">SkillTrack</a>
-        <button class="btn btn-outline-primary" type="button" data-logout>Log out</button>
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Employee Dashboard | SkillTrack</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="../styles/landing.css" rel="stylesheet">
+</head>
+
+<body data-role="employee">
+  <nav class="navbar navbar-expand-lg bg-white border-bottom sticky-top">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="../index.html">SkillTrack</a>
+      <div class="d-flex align-items-center gap-3 ms-auto">
+        <span class="text-muted small d-none d-sm-inline" id="employeeNameNav">Loading...</span>
+        <button class="btn btn-outline-primary btn-sm" type="button" data-logout>Log out</button>
       </div>
-    </nav>
-    <main class="container py-5">
-      <section class="rounded-3 bg-white p-4 p-md-5 shadow-sm">
-        <p class="text-uppercase fw-semibold mb-2">Employee dashboard</p>
-        <h1 class="h2 fw-bold">Welcome to SkillTrack</h1>
-        <p class="mb-0">Continue your learning and review your progress.</p>
-      </section>
-    </main>
-    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <script type="module" src="../scripts/pages/dashboard.js"></script>
-  </body>
+    </div>
+  </nav>
+
+  <main class="container py-4 py-md-5">
+    <!-- Welcome Banner -->
+    <section class="rounded-3 bg-white p-4 shadow-sm mb-4 border">
+      <p class="text-uppercase fw-semibold small mb-1">Employee Dashboard</p>
+      <h1 class="h3 fw-bold mb-1" id="welcomeHeading">Welcome to SkillTrack</h1>
+      <p class="text-muted mb-0">Track your enrolled courses, assessments, attendance, and performance.</p>
+    </section>
+
+    <!-- Summary Cards -->
+    <section class="row g-3 mb-4" aria-label="Dashboard summary">
+      <div class="col-6 col-lg-3">
+        <div class="card feature-card h-100">
+          <div class="card-body">
+            <p class="text-muted small mb-1">Active Courses</p>
+            <h2 class="h3 fw-bold mb-0" id="statActiveCourses">--</h2>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="card feature-card h-100">
+          <div class="card-body">
+            <p class="text-muted small mb-1">Attendance Rate</p>
+            <h2 class="h3 fw-bold mb-0" id="statAttendanceRate">--</h2>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="card feature-card h-100">
+          <div class="card-body">
+            <p class="text-muted small mb-1">Pending Assessments</p>
+            <h2 class="h3 fw-bold mb-0" id="statPendingAssessments">--</h2>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="card feature-card h-100">
+          <div class="card-body">
+            <p class="text-muted small mb-1">Latest Grade</p>
+            <h2 class="h3 fw-bold mb-0" id="statLatestGrade">--</h2>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Dashboard Tabs -->
+    <ul class="nav nav-tabs mb-4" id="employeeDashboardTabs" role="tablist">
+      <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="courses-tab" data-bs-toggle="tab" data-bs-target="#coursesPane"
+          type="button" role="tab" aria-controls="coursesPane" aria-selected="true">
+          My Courses
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="assessments-tab" data-bs-toggle="tab" data-bs-target="#assessmentsPane"
+          type="button" role="tab" aria-controls="assessmentsPane" aria-selected="false">
+          Assessments
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="attendance-tab" data-bs-toggle="tab" data-bs-target="#attendancePane" type="button"
+          role="tab" aria-controls="attendancePane" aria-selected="false">
+          Attendance
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="performance-tab" data-bs-toggle="tab" data-bs-target="#performancePane"
+          type="button" role="tab" aria-controls="performancePane" aria-selected="false">
+          Performance &amp; Profile
+        </button>
+      </li>
+    </ul>
+
+    <div class="tab-content" id="employeeDashboardTabContent">
+      <!-- Tab 1: My Courses & Upcoming Sessions -->
+      <div class="tab-pane fade show active" id="coursesPane" role="tabpanel" aria-labelledby="courses-tab">
+        <div class="row g-4">
+          <div class="col-lg-8">
+            <div class="card border shadow-sm">
+              <div class="card-header bg-white py-3">
+                <h2 class="h5 fw-bold mb-0">Enrolled Batches &amp; Courses</h2>
+              </div>
+              <div class="card-body" id="enrollmentsList">
+                <p class="text-muted mb-0">Loading enrollments...</p>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-4">
+            <div class="card border shadow-sm">
+              <div class="card-header bg-white py-3">
+                <h2 class="h5 fw-bold mb-0">Upcoming Sessions</h2>
+              </div>
+              <div class="card-body" id="upcomingSessionsList">
+                <p class="text-muted mb-0">Loading sessions...</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 2: Assessments -->
+      <div class="tab-pane fade" id="assessmentsPane" role="tabpanel" aria-labelledby="assessments-tab">
+        <div class="card border shadow-sm">
+          <div class="card-header bg-white py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <h2 class="h5 fw-bold mb-0">My Assessments</h2>
+            <select class="form-select form-select-sm w-auto" id="assessmentStatusFilter"
+              aria-label="Filter assessments by status">
+              <option value="all">All statuses</option>
+              <option value="pending">Pending</option>
+              <option value="submitted">Submitted</option>
+              <option value="graded">Graded</option>
+              <option value="cancelled">Cancelled</option>
+            </select>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>Assessment</th>
+                  <th>Batch</th>
+                  <th>Scheduled Date</th>
+                  <th>Status</th>
+                  <th>Marks</th>
+                  <th>Feedback</th>
+                  <th class="text-end">Action</th>
+                </tr>
+              </thead>
+              <tbody id="assessmentsTableBody">
+                <tr>
+                  <td colspan="7" class="text-center text-muted py-4">Loading assessments...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 3: Attendance -->
+
+
+      <!-- Tab 4: Performance & Profile -->
+
+    </div>
+  </main>
+
+  <!-- Course Materials Modal -->
+  <div class="modal fade" id="courseMaterialsModal" tabindex="-1" aria-labelledby="materialsModalTitle"
+    aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title fs-5" id="materialsModalTitle">Course Materials</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body" id="materialsList">
+          <p class="text-muted mb-0">Loading materials...</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Submit Assessment Modal -->
+  <div class="modal fade" id="submitAssessmentModal" tabindex="-1" aria-labelledby="submitAssessmentModalLabel"
+    aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title fs-5" id="submitAssessmentModalLabel">Submit Assessment</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <form id="submitAssessmentForm">
+          <div class="modal-body">
+            <input type="hidden" id="submitResultId" name="result_id">
+            <p class="small text-muted mb-3" id="submitAssessmentInfo"></p>
+            <div class="mb-3">
+              <label for="assessmentFileInput" class="form-label">Upload Submission File</label>
+              <input class="form-control" type="file" id="assessmentFileInput" name="file" required>
+            </div>
+            <div class="progress d-none" id="uploadProgressWrapper" aria-label="Upload progress">
+              <div class="progress-bar" id="uploadProgressBar" role="progressbar" style="width: 0%">0%</div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-primary" id="submitAssessmentBtn">Upload &amp; Submit</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script type="module" src="../scripts/pages/dashboard.js"></script>
+  <script type="module" src="../scripts/pages/employee.js"></script>
+</body>
+
 </html>
