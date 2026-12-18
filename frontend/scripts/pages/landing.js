@@ -117,15 +117,6 @@ function showRequestFailure(xhr, textStatus) {
   return showMessage(message.title, message.text, message.icon);
 }
 
-// Redirect user to the dashboard matching their role
-function redirectByRole(role) {
-  if (role === "trainer") {
-    window.location.href = "./pages/trainer/trainer.html";
-    return;
-  }
-  window.location.href = "./pages/admin.html";
-}
-
 //Checks a saved token by calling /me
 async function restoreSession() {
   const accessToken = sessionStorage.getItem(ACCESS_TOKEN_KEY);
@@ -136,8 +127,8 @@ async function restoreSession() {
   }
 
   try {
-    const profile = await authApi.getProfile();
-    redirectByRole(profile.role);
+    await authApi.getProfile();
+    window.location.href = "./pages/admin.html";
   } 
   catch (error) {
     if (error.status === 401) {
@@ -168,7 +159,6 @@ async function submitLogin() {
     const password = $("#loginPassword").val();
     const tokens = await authApi.login(username, password);
     saveTokens(tokens);
-    const profile = await authApi.getProfile();
     loginModal.hide();
     $loginForm[0].reset();
     $loginForm.validate().resetForm();
@@ -181,7 +171,7 @@ async function submitLogin() {
       timerProgressBar: true,
       showConfirmButton: false,
     });
-    redirectByRole(profile.role);
+    window.location.href = "./pages/admin.html";
   } catch (error) {
     await showRequestFailure(error, error.statusText);
   } finally {
