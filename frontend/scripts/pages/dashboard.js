@@ -21,9 +21,14 @@ async function start() {
 
 function initializeAdmin() {
   const state = { page: 0, status: "active", query: "", total: 0, loading: false };
+  const trainerState = { offset: 0, total: 0, loading: false };
   const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById("employeeModal"));
+  const trainerModal = bootstrap.Modal.getOrCreateInstance(document.getElementById("trainerModal"));
+  const trainerDetailsModal = bootstrap.Modal.getOrCreateInstance(document.getElementById("trainerDetailsModal"));
   void loadAdminOverview();
   void loadEmployees();
+  void loadTrainers();
+  void loadTrainerStats();
   $("#refreshDashboard").on("click", () => void loadAdminOverview());
   $("#employeeStatus").on("change", (event) => { state.status = event.target.value; state.page = 0; state.query = ""; $("#employeeSearch").val("").prop("disabled", state.status === "inactive"); $("#searchEmployees").prop("disabled", state.status === "inactive"); void loadEmployees(); });
   $("#searchEmployees").on("click", () => { state.query = $("#employeeSearch").val().trim(); state.page = 0; void loadEmployees(); });
@@ -63,6 +68,48 @@ function initializeAdmin() {
     } catch (error) { await Swal.fire({ icon: "error", title: "Could not update employee", text: apiError(error) }); }
   });
 
+  $("#addTrainer").on("click", () => openTrainerForm());
+  $("#searchTrainers").on("click", () => { trainerState.offset = 0; void loadTrainers(); });
+  $("#trainerSearch").on("keydown", (event) => { if (event.key === "Enter") { event.preventDefault(); $("#searchTrainers").trigger("click"); } });
+  $("#trainerStatus, #trainerExperience, #trainerSpecialization").on("change input", () => { trainerState.offset = 0; void loadTrainers(); });
+  $("#trainerPrev").on("click", () => { if (trainerState.offset > 0) { trainerState.offset = Math.max(0, trainerState.offset - PAGE_SIZE); void loadTrainers(); } });
+  $("#trainerNext").on("click", () => { if (trainerState.offset + PAGE_SIZE < trainerState.total) { trainerState.offset += PAGE_SIZE; void loadTrainers(); } });
+  $("#trainerForm").on("submit", async (event) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    if (!form.reportValidity()) return;
+    const values = Object.fromEntries(new FormData(form).entries());
+    const id = values.trainer_id;
+    const payload = {
+      trainer_name: values.trainer_name.trim(), email: values.email.trim(), phone_number: values.phone_number.trim(),
+      specialization: values.specialization.split(",").map((value) => value.trim()).filter(Boolean),
+      dob: values.dob, joining_date: values.joining_date, experience: Number(values.experience),
+      qualification: values.qualification.trim(), address: values.address.trim(),
+    };
+    try {
+      if (id) await trainerApi.update(id, payload); else await trainerApi.create(payload);
+      trainerModal.hide();
+      await Swal.fire({ icon: "success", title: id ? "Trainer updated" : "Trainer added", timer: 1400, showConfirmButton: false });
+      await Promise.all([loadTrainers(), loadTrainerStats(), loadAdminOverview()]);
+    } catch (error) { $("#trainerFormError").text(apiError(error)).removeClass("d-none"); }
+  });
+  $("#trainerRows").on("click", "[data-action]", async (event) => {
+    const button = event.currentTarget;
+    const id = Number(button.dataset.id);
+    const action = button.dataset.action;
+    const trainer = JSON.parse(decodeURIComponent(button.dataset.trainer || "%7B%7D"));
+    if (action === "details") { await showTrainerDetails(id); return; }
+    if (action === "edit") { openTrainerForm(trainer); return; }
+    const activating = action === "activate";
+    const confirmation = await Swal.fire({ icon: "question", title: `${activating ? "Activate" : "Deactivate"} trainer?`, text: activating ? "The trainer can register and access their account again." : "This disables the trainer profile and matching login account.", showCancelButton: true, confirmButtonText: activating ? "Activate" : "Deactivate" });
+    if (!confirmation.isConfirmed) return;
+    try {
+      if (activating) await trainerApi.activate(id); else await trainerApi.deactivate(id);
+      await Promise.all([loadTrainers(), loadTrainerStats(), loadAdminOverview()]);
+      await Swal.fire({ icon: "success", title: activating ? "Trainer activated" : "Trainer deactivated", timer: 1300, showConfirmButton: false });
+    } catch (error) { await Swal.fire({ icon: "error", title: "Could not update trainer", text: apiError(error) }); }
+  });
+
   async function loadAdminOverview() {
     $("#dashboardError").addClass("d-none");
     const work = [
@@ -83,6 +130,85 @@ function initializeAdmin() {
     });
     if (failures.length) $("#dashboardError").text("Some dashboard data could not be loaded. Refresh to try again.").removeClass("d-none");
     if (!outcomes.some((outcome) => outcome.status === "fulfilled" && outcome.value[0] === "sessions")) $("#upcomingSessions").html('<p class="text-danger mb-0">Sessions could not be loaded.</p>');
+  }
+
+  async function loadTrainerStats() {
+    const requests = [
+      trainerApi.getAll({ offset: 0, limit: 1 }).then((result) => ["total", result.total]),
+      trainerApi.getAll({ offset: 0, limit: 1, is_active: true }).then((result) => ["active", result.total]),
+      trainerApi.getAll({ offset: 0, limit: 1, is_active: false }).then((result) => ["inactive", result.total]),
+    ];
+    const outcomes = await Promise.allSettled(requests);
+    outcomes.filter((item) => item.status === "fulfilled").forEach(({ value }) => $("#trainer" + value[0][0].toUpperCase() + value[0].slice(1) + "Stat").text(value[1]));
+    if (outcomes.some((item) => item.status === "rejected")) $("#trainerCount").text("Trainer statistics unavailable");
+  }
+
+  async function loadTrainers() {
+    if (trainerState.loading) return;
+    trainerState.loading = true;
+    $("#trainerRows").html('<tr><td colspan="7" class="text-center text-muted py-4">Loading trainers…</td></tr>');
+    try {
+      const params = { offset: trainerState.offset, limit: PAGE_SIZE };
+      const search = $("#trainerSearch").val().trim();
+      const status = $("#trainerStatus").val();
+      const experience = $("#trainerExperience").val();
+      const specialization = $("#trainerSpecialization").val().trim();
+      if (search) params.search_by_trainer_name = search;
+      if (status !== "") params.is_active = status === "true";
+      if (experience !== "") params.min_experience = Number(experience);
+      if (specialization) params.specialization = specialization;
+      const [response, batchOutcome] = await Promise.allSettled([trainerApi.getAll(params), batchApi.getAll({ skip: 0, limit: 100 })]);
+      if (response.status === "rejected") throw response.reason;
+      const batchResponse = batchOutcome.status === "fulfilled" ? batchOutcome.value : { items: [] };
+      const trainersResponse = response.value;
+      const batches = batchResponse.items || [];
+      const assigned = new Map();
+      batches.forEach((batch) => assigned.set(batch.trainer_id, [...(assigned.get(batch.trainer_id) || []), batch]));
+      renderTrainers(trainersResponse.data || [], assigned);
+      $("#trainerCount").text(`${trainersResponse.total} trainer${trainersResponse.total === 1 ? "" : "s"}${batchOutcome.status === "rejected" ? " · batch assignments unavailable" : ""}`);
+      $("#trainerPageLabel").text(trainersResponse.total ? `Page ${trainersResponse.current_page} of ${trainersResponse.total_pages}` : "");
+      $("#trainerPrev").prop("disabled", trainerState.offset === 0);
+      trainerState.total = trainersResponse.total;
+      $("#trainerNext").prop("disabled", trainerState.offset + PAGE_SIZE >= trainerState.total);
+    } catch (error) {
+      $("#trainerRows").html(`<tr><td colspan="7" class="text-center text-danger py-4">${escapeHtml(apiError(error))}</td></tr>`);
+      $("#trainerCount").text("");
+    } finally { trainerState.loading = false; }
+  }
+
+  function renderTrainers(trainers, assigned) {
+    if (!trainers.length) { $("#trainerRows").html('<tr><td colspan="7" class="text-center text-muted py-4">No trainers match these filters.</td></tr>'); return; }
+    $("#trainerRows").html(trainers.map((trainer) => {
+      const encoded = encodeURIComponent(JSON.stringify(trainer));
+      const batches = assigned.get(trainer.trainer_id) || [];
+      const batchText = batches.length ? batches.map((batch) => escapeHtml(batch.batch_name)).join(", ") : "—";
+      const actions = `<button class="btn btn-sm btn-outline-primary" data-action="details" data-id="${trainer.trainer_id}">View</button><button class="btn btn-sm btn-outline-primary" data-action="edit" data-id="${trainer.trainer_id}" data-trainer="${encoded}">Edit</button><button class="btn btn-sm btn-outline-${trainer.is_active ? "danger" : "success"}" data-action="${trainer.is_active ? "deactivate" : "activate"}" data-id="${trainer.trainer_id}">${trainer.is_active ? "Deactivate" : "Activate"}</button>`;
+      return `<tr><td><strong>${escapeHtml(trainer.trainer_name)}</strong><div class="small text-muted">#${trainer.trainer_id}</div></td><td><div>${escapeHtml(trainer.email)}</div><div class="small text-muted">${escapeHtml(trainer.phone_number)}</div></td><td>${escapeHtml((trainer.specialization || []).join(", "))}</td><td>${batchText}</td><td><span class="status-pill ${trainer.is_active ? "status-active" : "status-inactive"}">${trainer.is_active ? "Active" : "Inactive"}</span></td><td>${dateLabel(trainer.created_at)}</td><td><div class="d-flex justify-content-end gap-2">${actions}</div></td></tr>`;
+    }).join(""));
+  }
+
+  function openTrainerForm(trainer = null) {
+    const form = document.getElementById("trainerForm");
+    form.reset();
+    $("#trainerFormError").addClass("d-none").text("");
+    $("#trainerModalTitle").text(trainer ? "Edit trainer" : "Add trainer");
+    $(form.elements.trainer_id).val(trainer?.trainer_id || "");
+    ["trainer_name", "email", "phone_number", "dob", "joining_date", "experience", "qualification", "address"].forEach((field) => { if (trainer?.[field] != null) $(form.elements[field]).val(String(trainer[field]).slice(0, 10)); });
+    $(form.elements.specialization).val((trainer?.specialization || []).join(", "));
+    trainerModal.show();
+  }
+
+  async function showTrainerDetails(id) {
+    trainerDetailsModal.show();
+    $("#trainerDetailsBody").html('<p class="text-muted">Loading trainer details…</p>');
+    try {
+      const [trainer, batchResponse, sessions] = await Promise.all([trainerApi.getById(id), batchApi.getByTrainer(id), attendanceSessionApi.getByTrainerId(id)]);
+      const batches = batchResponse.items || [];
+      const batchList = batches.length ? `<ul class="mb-0">${batches.map((batch) => `<li>${escapeHtml(batch.batch_name)} · ${dateLabel(batch.start_date)} – ${dateLabel(batch.end_date)} · ${escapeHtml(batch.status)}</li>`).join("")}</ul>` : '<p class="text-muted mb-0">No batches assigned.</p>';
+      const sessionList = sessions.length ? `<ul class="mb-0">${sessions.slice(0, 10).map((session) => `<li>${dateLabel(session.session_date)} · ${escapeHtml(session.topic)} · Batch ${session.batch_id} (${escapeHtml(session.status)})</li>`).join("")}</ul>` : '<p class="text-muted mb-0">No sessions found.</p>';
+      $("#trainerDetailsTitle").text(trainer.trainer_name);
+      $("#trainerDetailsBody").html(`<div class="row g-3"><div class="col-md-6"><p class="mb-1"><strong>Email</strong></p><p>${escapeHtml(trainer.email)}</p><p class="mb-1"><strong>Phone</strong></p><p>${escapeHtml(trainer.phone_number)}</p><p class="mb-1"><strong>Account status</strong></p><p>${trainer.is_active ? "Active" : "Inactive"}</p><p class="mb-1"><strong>Created</strong></p><p>${dateLabel(trainer.created_at)}</p></div><div class="col-md-6"><p class="mb-1"><strong>Specialization</strong></p><p>${escapeHtml((trainer.specialization || []).join(", "))}</p><p class="mb-1"><strong>Qualification and experience</strong></p><p>${escapeHtml(trainer.qualification)} · ${trainer.experience} years</p><p class="mb-1"><strong>Address</strong></p><p>${escapeHtml(trainer.address)}</p></div><div class="col-12"><h3 class="h6 fw-bold">Assigned batches</h3>${batchList}</div><div class="col-12"><h3 class="h6 fw-bold">Training sessions</h3>${sessionList}</div></div>`);
+    } catch (error) { $("#trainerDetailsBody").html(`<p class="text-danger mb-0">${escapeHtml(apiError(error))}</p>`); }
   }
 
   function renderUpcomingSessions(sessions) {
