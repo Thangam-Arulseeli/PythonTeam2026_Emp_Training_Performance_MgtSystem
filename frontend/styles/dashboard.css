@@ -1,0 +1,24 @@
+.metric-card,
+.panel-card {
+  height: 100%;
+  padding: 1.25rem;
+  border: 1px solid rgb(217 177 142 / 55%);
+  border-radius: 0.75rem;
+  background: #fff;
+  box-shadow: 0 0.25rem 0.75rem rgb(51 35 30 / 6%);
+}
+
+.metric-card { display: flex; flex-direction: column; gap: 0.35rem; }
+.metric-label { color: var(--skilltrack-medium); font-size: 0.82rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+.metric-value { font-size: clamp(1.8rem, 4vw, 2.35rem); line-height: 1.1; }
+.metric-note { color: #756963; font-size: 0.85rem; }
+.panel-card .list-group-item { border-color: rgb(217 177 142 / 45%); background: transparent; }
+.status-pill { display: inline-block; padding: 0.25rem 0.55rem; border-radius: 99rem; background: #f1ece9; color: #51433d; font-size: 0.75rem; font-weight: 700; text-transform: capitalize; }
+.status-active, .status-present, .status-late { background: #e8f4eb; color: #276239; }
+.status-inactive, .status-absent, .status-cancelled { background: #f8e9e8; color: #8c322d; }
+.status-excused { background: #fff1d9; color: #78520b; }
+.table > :not(caption) > * > * { padding-block: 0.85rem; }
+@media (max-width: 575.98px) {
+  .metric-card, .panel-card { padding: 1rem; }
+  #employeeRows td:last-child { min-width: 125px; }
+}
