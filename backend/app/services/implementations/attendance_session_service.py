@@ -60,7 +60,9 @@ class AttendanceSessionService(AttendanceSessionServiceInterface):
                     "You are not allowed to access this resouce"
                 )
 
-        attendance_session = AttendanceSession(**data.model_dump())
+        attendance_session = AttendanceSession(
+            **data.model_dump(), created_by_user_id=user.user_id
+        )
         try:
             if await self.repository.has_time_conflict(
                 batch_id=data.batch_id,
@@ -83,7 +85,7 @@ class AttendanceSessionService(AttendanceSessionServiceInterface):
         self,
         session_id: int,
         data: AttendanceSessionUpdate,
-        user: AttendanceSessionUpdate,
+        user: User,
     ) -> AttendanceSession:
         attendance_session = await self.repository.get_by_id(session_id)
 
@@ -92,6 +94,10 @@ class AttendanceSessionService(AttendanceSessionServiceInterface):
                 f"Attendance session with id {session_id} not found"
             )
         if user.role == "trainer":
+            if attendance_session.created_by_user_id != user.user_id:
+                raise NotAuthorizedException(
+                    "Trainers can manage only attendance sessions they created"
+                )
             trainer = await self.trainer_repository.get_trainer_by_email(user.email)
 
             if trainer is None:
@@ -243,6 +249,10 @@ class AttendanceSessionService(AttendanceSessionServiceInterface):
             )
 
         if user.role == "trainer":
+            if attendance_session.created_by_user_id != user.user_id:
+                raise NotAuthorizedException(
+                    "Trainers can finalize only attendance sessions they created"
+                )
             trainer = await self.trainer_repository.get_trainer_by_email(user.email)
 
             if trainer is None:

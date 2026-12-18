@@ -30,7 +30,10 @@ uploads/
 
 # Alembic configuration and migrations
 alembic.ini
-alembic/
+alembic/*
+!alembic/versions/
+alembic/versions/*
+!alembic/versions/a18c6d0f7b2e_add_attendance_session_owner.py
 
 pyproject.toml
 .ruff_cache/
