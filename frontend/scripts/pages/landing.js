@@ -1,168 +1,135 @@
-import authApi from "../api/auth_api.js";
+import authApi from "../api/auth/auth_api.js";
+import {
+  clearSession,
+  getDashboardPathForRole,
+  normalizeRole,
+} from "../utils/auth_guard.js";
+import { showApiError } from "../utils/error_handler.js";
 
 const ACCESS_TOKEN_KEY = "access_token";
 const REFRESH_TOKEN_KEY = "refresh_token";
+const ROLE_KEY = "role";
 
 const $loginForm = $("#loginForm");
-const $loginButton = $loginForm.find('button[type="submit"]');
-const $submitLabel = $loginButton.find(".submit-label");
-const $spinner = $loginButton.find(".spinner-border");
+const $registerForm = $("#registerForm");
+const loginFormElement = $loginForm[0];
+const registerFormElement = $registerForm[0];
 const loginModalElement = document.getElementById("loginModal");
+const registerModalElement = document.getElementById("registerModal");
 const loginModal = bootstrap.Modal.getOrCreateInstance(loginModalElement);
+const registerModal = bootstrap.Modal.getOrCreateInstance(registerModalElement);
 
-//Store the tokens in sessionStorage
 function saveTokens(tokens) {
   sessionStorage.setItem(ACCESS_TOKEN_KEY, tokens.access_token);
   sessionStorage.setItem(REFRESH_TOKEN_KEY, tokens.refresh_token);
 }
 
-//remove the tokens in sessionStorage
-function clearSession() {
-  sessionStorage.removeItem(ACCESS_TOKEN_KEY);
-  sessionStorage.removeItem(REFRESH_TOKEN_KEY);
-}
-
-//resuable SweetAlert popup
 function showMessage(title, text, icon) {
   return Swal.fire({ title, text, icon });
 }
 
-//Chooses the message based on the status 
-function requestFailureMessage(xhr, textStatus) {
-  if (textStatus === "timeout" || xhr.statusText === "timeout") {
-    return {
-      title: "Request timed out",
-      text: "The server took too long to respond. Please try again.",
-      icon: "warning",
-    };
+function redirectForRole(role) {
+  const dashboardPath = getDashboardPathForRole(role);
+  if (!dashboardPath) {
+    clearSession();
+    void showMessage(
+      "Unable to identify account",
+      "Your account role is missing or unsupported.",
+      "error"
+    );
+    return false;
   }
 
-  if (!navigator.onLine) {
-    return {
-      title: "No internet connection",
-      text: "Check your internet connection and try again.",
-      icon: "warning",
-    };
-  }
-
-  if (xhr.status === 0) {
-    return {
-      title: "Server not reachable",
-      text: "Could not connect to SkillTrack. Check that the backend is running.",
-      icon: "error",
-    };
-  }
-
-  const detail = xhr.responseJSON?.detail;
-  const detailText = typeof detail === "string" ? detail : "";
-
-  if (xhr.status === 401 && /does not exist|unknown user/i.test(detailText)) {
-    return {
-      title: "User does not exist",
-      text: "No account was found for that username.",
-      icon: "error",
-    };
-  }
-
-  if (xhr.status === 401) {
-    return {
-      title: "Wrong username or password",
-      text: "Check your username and password and try again.",
-      icon: "error",
-    };
-  }
-
-  if (xhr.status === 403 && /inactive|blocked|unavailable/i.test(detailText)) {
-    return {
-      title: "Account inactive or blocked",
-      text: "This account cannot sign in. Contact an administrator for help.",
-      icon: "warning",
-    };
-  }
-
-  if (xhr.status === 422) {
-    return {
-      title: "Invalid login details",
-      text: "Enter a valid username and password.",
-      icon: "warning",
-    };
-  }
-
-  if (xhr.status === 429) {
-    return {
-      title: "Too many attempts",
-      text: "Please wait a while before trying again.",
-      icon: "warning",
-    };
-  }
-
-  if (xhr.status >= 500) {
-    return {
-      title: "Server error",
-      text: "SkillTrack could not complete the request. Please try again later.",
-      icon: "error",
-    };
-  }
-
-  return {
-    title: "Login failed",
-    text: detailText || "The login request could not be completed.",
-    icon: "error",
-  };
+  sessionStorage.setItem(ROLE_KEY, normalizeRole(role));
+  window.location.href = `./pages/${dashboardPath}`;
+  return true;
 }
 
-//Shows that message
-function showRequestFailure(xhr, textStatus) {
-  const message = requestFailureMessage(xhr, textStatus);
-  return showMessage(message.title, message.text, message.icon);
+function setFormPending($form, isPending, idleLabel, pendingLabel) {
+  const $button = $form.find('button[type="submit"]');
+  $button.prop("disabled", isPending);
+  $button.find(".spinner-border").toggleClass("d-none", !isPending);
+  $button.find(".submit-label").text(isPending ? pendingLabel : idleLabel);
 }
 
-//Checks a saved token by calling /me
+function resetForm($form, formElement, idleLabel) {
+  formElement.reset();
+  const validator = $form.data("validator");
+  if (validator) {
+    validator.resetForm();
+  }
+  $form.find(".is-invalid, .is-valid").removeClass("is-invalid is-valid");
+  setFormPending($form, false, idleLabel, idleLabel);
+}
+
+function configureValidation($form, rules, messages) {
+  $form.validate({
+    errorElement: "div",
+    errorClass: "invalid-feedback",
+    invalidHandler(_event, validator) {
+      if (validator.numberOfInvalids()) {
+        void showMessage(
+          "Check your details",
+          "Please correct the highlighted fields and try again.",
+          "warning"
+        );
+      }
+    },
+    highlight(element) {
+      $(element).addClass("is-invalid");
+    },
+    unhighlight(element) {
+      $(element).removeClass("is-invalid");
+    },
+    rules,
+    messages,
+  });
+}
+
 async function restoreSession() {
-  const accessToken = sessionStorage.getItem(ACCESS_TOKEN_KEY);
-  const refreshToken = sessionStorage.getItem(REFRESH_TOKEN_KEY);
-  
-  if (!accessToken && !refreshToken) {
+  if (
+    !sessionStorage.getItem(ACCESS_TOKEN_KEY) &&
+    !sessionStorage.getItem(REFRESH_TOKEN_KEY)
+  ) {
     return;
   }
 
   try {
-    await authApi.getProfile();
-    window.location.href = "./pages/admin.html";
-  } 
-  catch (error) {
-    if (error.status === 401) {
-      clearSession();
-      await showMessage(
-        "Session expired",
-        "Your session has expired. Please log in again.",
-        "info"
-      );
-      return;
+    const profile = await authApi.getProfile();
+    redirectForRole(profile.role);
+  } catch (error) {
+    if (
+      sessionStorage.getItem(ACCESS_TOKEN_KEY) ||
+      sessionStorage.getItem(REFRESH_TOKEN_KEY)
+    ) {
+      await showApiError(error);
     }
-
-    await showRequestFailure(error, error.statusText);
   }
 }
 
-//Disables the button and shows the spinner while waiting
-function setLoginPending(isPending) {
-  $loginButton.prop("disabled", isPending);
-  $spinner.toggleClass("d-none", !isPending);
-  $submitLabel.text(isPending ? "Signing in..." : "Log in");
-}
-
 async function submitLogin() {
-  setLoginPending(true);
+  setFormPending($loginForm, true, "Log in", "Signing in...");
+  let isLoginRequest = true;
+
   try {
     const username = $("#loginUsername").val();
     const password = $("#loginPassword").val();
     const tokens = await authApi.login(username, password);
+    isLoginRequest = false;
     saveTokens(tokens);
+
+    const profile = await authApi.getProfile();
+    if (!getDashboardPathForRole(profile.role)) {
+      clearSession();
+      await showMessage(
+        "Unable to identify account",
+        "Your account role is missing or unsupported.",
+        "error"
+      );
+      return;
+    }
+
     loginModal.hide();
-    $loginForm[0].reset();
-    $loginForm.validate().resetForm();
-    $loginForm.find(".is-invalid").removeClass("is-invalid");
     await Swal.fire({
       title: "Login successful",
       text: "Welcome back to SkillTrack.",
@@ -171,53 +138,147 @@ async function submitLogin() {
       timerProgressBar: true,
       showConfirmButton: false,
     });
-    window.location.href = "./pages/admin.html";
+    redirectForRole(profile.role);
   } catch (error) {
-    await showRequestFailure(error, error.statusText);
+    if (
+      isLoginRequest ||
+      sessionStorage.getItem(ACCESS_TOKEN_KEY) ||
+      sessionStorage.getItem(REFRESH_TOKEN_KEY)
+    ) {
+      await showApiError(error, { isLogin: isLoginRequest });
+    }
   } finally {
-    setLoginPending(false);
+    setFormPending($loginForm, false, "Log in", "Signing in...");
   }
 }
 
-//Both fields are required, and the username can't be only spaces
+async function submitRegistration() {
+  setFormPending($registerForm, true, "Create account", "Creating account...");
+
+  try {
+    const username = $("#registerUsername").val().trim();
+    const response = await authApi.register({
+      username,
+      email: $("#registerEmail").val().trim(),
+      password: $("#registerPassword").val(),
+      role: $("#registerRole").val(),
+    });
+
+    void Swal.mixin({
+      toast: true,
+      position: "top-end",
+      showConfirmButton: false,
+      timer: 3000,
+      timerProgressBar: true,
+    }).fire({
+      icon: "success",
+      title: response.message || "Registration successful. You can now log in.",
+    });
+
+    $("#loginUsername").val(username);
+    registerModalElement.addEventListener(
+      "hidden.bs.modal",
+      () => loginModal.show(),
+      { once: true }
+    );
+    registerModal.hide();
+  } catch (error) {
+    await showApiError(error);
+  } finally {
+    setFormPending($registerForm, false, "Create account", "Creating account...");
+  }
+}
+
 $.validator.addMethod(
-  "notOnlySpaces",
-  (value) => /\S/.test(value),
-  "Username cannot contain only spaces."
-);
-$.validator.addMethod(
-  "requiredWithoutTrimming",
-  (value) => value.length > 0,
-  "Password is required."
+  "usernameCharacters",
+  function (value, element) {
+    return this.optional(element) || /^[a-zA-Z0-9_.-]+$/.test(value);
+  },
+  "Use letters, numbers, periods, underscores or hyphens only."
 );
 
-$loginForm.validate({
-  errorElement: "div",
-  errorClass: "invalid-feedback",
-  highlight(element) {
-    $(element).addClass("is-invalid");
-  },
-  unhighlight(element) {
-    $(element).removeClass("is-invalid");
-  },
-  rules: {
+configureValidation(
+  $registerForm,
+  {
     username: {
       required: true,
-      notOnlySpaces: true,
+      minlength: 3,
+      maxlength: 50,
+      usernameCharacters: true,
+    },
+    email: {
+      required: true,
+      email: true,
     },
     password: {
-      requiredWithoutTrimming: true,
+      required: true,
+      minlength: 8,
+      maxlength: 50,
+    },
+    role: {
+      required: true,
     },
   },
-  messages: {
+  {
+    username: {
+      required: "Username is required.",
+      minlength: "Username must be at least 3 characters.",
+      maxlength: "Username cannot exceed 50 characters.",
+    },
+    email: {
+      required: "Work email is required.",
+      email: "Enter a valid email address.",
+    },
+    password: {
+      required: "Password is required.",
+      minlength: "Password must be at least 8 characters.",
+      maxlength: "Password cannot exceed 50 characters.",
+    },
+    role: {
+      required: "Choose Employee or Trainer.",
+    },
+  }
+);
+
+configureValidation(
+  $loginForm,
+  {
+    username: {
+      required: true,
+    },
+    password: {
+      required: true,
+    },
+  },
+  {
     username: {
       required: "Username is required.",
     },
-  },
-  submitHandler() {
+    password: {
+      required: "Password is required.",
+    },
+  }
+);
+
+$registerForm.on("submit", function (event) {
+  event.preventDefault();
+  if ($registerForm.valid()) {
+    void submitRegistration();
+  }
+});
+
+$loginForm.on("submit", function (event) {
+  event.preventDefault();
+  if ($loginForm.valid()) {
     void submitLogin();
-    return false;
-  },
+  }
+});
+
+$("#registerModal").on("hidden.bs.modal", () => {
+  resetForm($registerForm, registerFormElement, "Create account");
+});
+$("#loginModal").on("hidden.bs.modal", () => {
+  resetForm($loginForm, loginFormElement, "Log in");
 });
 
 $(document).on("click", "[data-open-modal]", function () {
@@ -229,10 +290,14 @@ $(document).on("click", "[data-open-modal]", function () {
 
 $(document).on("click", "[data-switch-modal]", function () {
   const target = document.getElementById($(this).data("switch-modal"));
-  if (target) {
-    loginModal.hide();
-    bootstrap.Modal.getOrCreateInstance(target).show();
+  const source = this.closest(".modal");
+  if (!target || !source) {
+    return;
   }
+
+  const showTarget = () => bootstrap.Modal.getOrCreateInstance(target).show();
+  source.addEventListener("hidden.bs.modal", showTarget, { once: true });
+  bootstrap.Modal.getOrCreateInstance(source).hide();
 });
 
 void restoreSession();
