@@ -203,8 +203,10 @@ async def test_get_enrollments_by_batch(
 
     data = response.json()
 
-    assert len(data) == 1
-    assert data[0]["batch"]["batch_name"] == "Python Batch 01"
+    assert data["total"] == 1
+    assert len(data["items"]) == 1
+    assert data["batch"]["batch_name"] == "Python Batch 01"
+    assert data["items"][0]["status"] == "Enrolled"
 
 
 @pytest.mark.asyncio
@@ -308,7 +310,7 @@ async def test_complete_enrollment(
     enrollment: Enrollment,
     batch: Batch
 ) -> None:
-    batch.status = "completed"
+    batch.status = "Completed"
     await db_session.commit()
 
     response = await client.patch(

@@ -86,7 +86,7 @@ def admin_user() -> MagicMock:
 async def test_employee_not_found(service:EnrollmentService, admin_user: MagicMock) -> None:
     batch = MagicMock()
     batch.is_active = True
-    batch.status = "not_completed"
+    batch.status = "Not Completed"
     batch.start_date = date.today()
     batch.end_date =date.today()
 
@@ -100,39 +100,47 @@ async def test_employee_not_found(service:EnrollmentService, admin_user: MagicMo
 
 
 @pytest.mark.asyncio
-async def test_inactive_batch(service : EnrollmentService, admin_user:MagicMock) -> None:
+async def test_inactive_batch(
+    service: EnrollmentService,
+    admin_user: MagicMock,
+) -> None:
+
     batch = MagicMock()
     batch.is_active = False
-    batch.status = "not_completed"
-    service.batch_repo.get_by_id.return_value = batch
+    batch.status = "Not Completed"
+    batch.start_date = date.today() + timedelta(days=10)
+    batch.end_date = date.today() + timedelta(days=40)
 
+    service.enrollment_repo.get_batch_with_details.return_value = batch
     employee = MagicMock()
     employee.is_active = True
+
     service.employee_repo.get_employee_by_id.return_value = employee
 
     payload = EnrollmentCreate(employee_id=100, batch_id=1)
 
     with pytest.raises(UnprocessableEntityException):
-        await service.create_enrollment(payload,admin_user)
+        await service.create_enrollment(payload, admin_user)
 
 
 @pytest.mark.asyncio
-async def test_employee_already_enrolled(service : EnrollmentService, admin_user : MagicMock) -> None:
+async def test_employee_already_enrolled(
+    service: EnrollmentService,
+    admin_user: MagicMock,
+) -> None:
     batch = MagicMock()
     batch.is_active = True
-    batch.status = "not_completed"
+    batch.status = "Not Completed"
     batch.start_date = date.today() + timedelta(days=10)
     batch.end_date = date.today() + timedelta(days=40)
+    service.enrollment_repo.get_batch_with_details.return_value = batch
+
     employee = MagicMock()
     employee.is_active = True
-
-    service.batch_repo.get_by_id.return_value = batch
     service.employee_repo.get_employee_by_id.return_value = employee
     service.enrollment_repo.count_active_by_employee.return_value = 1
 
     payload = EnrollmentCreate(employee_id=100, batch_id=1)
-
     with pytest.raises(ConflictException):
-        await service.create_enrollment(payload,admin_user)
-
-
+        await service.create_enrollment(payload, admin_user)
+        

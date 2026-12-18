@@ -8,6 +8,8 @@ from app.models.enrollment import Enrollment
 from app.repositories.implementations.enrollment_repository import (
     EnrollmentRepository,
 )
+from app.core.enums import EnrollmentStatus
+
 
 
 @pytest.mark.asyncio
@@ -69,7 +71,7 @@ async def test_filter_enrollments_by_status(
     results, total = await repo.get_all(
         skip=0,
         limit=10,
-        status="Enrolled",
+        status=EnrollmentStatus.ENROLLED,
     )
 
     assert total == 1
@@ -107,8 +109,11 @@ async def test_get_enrollments_by_batch(
     batch: Batch
 ) -> None:
     repo = EnrollmentRepository(db_session)
-    results = await repo.get_by_batch_id(batch.id)
-
+    results, total = await repo.get_by_batch_id(
+        batch_id=batch.id,
+        skip=0,
+        limit=10,
+    )
     assert len(results) == 1
     assert results[0].batch_id == batch.id
 
