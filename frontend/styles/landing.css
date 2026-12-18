@@ -13,6 +13,14 @@
   --skilltrack-text: #33231e;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
+section[id] {
+  scroll-margin-top: 5rem;
+}
+
 body {
   background-color: var(--skilltrack-background);
   color: var(--skilltrack-text);
@@ -80,6 +88,17 @@ body {
 footer {
   background-color: var(--skilltrack-dark);
   color: #fff;
+}
+
+footer a,
+footer button {
+  opacity: 0.9;
+  transition: opacity 180ms ease;
+}
+
+footer a:hover,
+footer button:hover {
+  opacity: 1;
 }
 
 .modal-content {

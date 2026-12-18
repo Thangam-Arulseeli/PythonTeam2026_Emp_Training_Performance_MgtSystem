@@ -1,4 +1,4 @@
-import BaseAPI from "./base_api.js";
+import BaseAPI from "../core/base_api.js";
 
 class AuthAPI extends BaseAPI 
 {
