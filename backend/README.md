@@ -56,11 +56,6 @@ Database migrations
 Apply all migrations to the PostgreSQL database configured in `.env`:
 Run migrations with the async PostgreSQL driver configured by `DATABASE_URL` settings.
 
-Attendance session ownership is added by the Alembic revision
-`alembic/versions/a18c6d0f7b2e_add_attendance_session_owner.py`. Apply it to
-existing databases with `alembic upgrade head` before running the updated
-application. Existing sessions retain a `NULL` owner and remain manageable by
-admins; trainers can manage sessions they create after the update.
  
 --Initiates the alembic
 > alembic init -t async alembic
