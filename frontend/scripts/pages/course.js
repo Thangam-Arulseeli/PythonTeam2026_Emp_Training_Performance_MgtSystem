@@ -10,7 +10,6 @@ import {
 import { getApiErrorMessage } from "../utils/error_handler.js";
 
 const PAGE_SIZE = 9;
-
 let currentPage = 1;
 let currentRole = "";
 let selectedCourseId = null;
@@ -21,7 +20,6 @@ $(async function () {
   if (!authenticated) return;
 
   courseModal = new bootstrap.Modal(document.getElementById("course-modal"));
-
   if (currentRole === "admin") {
     $("#add-course-button").removeClass("d-none");
   }
@@ -66,19 +64,16 @@ $(async function () {
   });
 
   $("[data-logout]").on("click", () => void logout());
-
   await loadCourses();
 });
 
 async function verifySession() {
   const accessToken = sessionStorage.getItem("access_token");
   const refreshToken = sessionStorage.getItem("refresh_token");
-
   if (!accessToken && !refreshToken) {
     window.location.href = "../index.html";
     return false;
   }
-
   try {
     const profile = await authApi.getProfile();
     currentRole = normalizeRole(profile.role);
@@ -303,7 +298,6 @@ $(document).on("click", ".delete-course", async function () {
 
 async function loadContents() {
   if (!selectedCourseId) return;
-
   try {
     const result = await courseContentAPI.getAll(selectedCourseId);
     const items = result.items || [];
@@ -345,7 +339,6 @@ function contentRow(item) {
 
 async function uploadContent(event) {
   event.preventDefault();
-
   if (!selectedCourseId) {
     showMessage("#content-message", "Please select a course first.", "danger");
     return;
@@ -353,7 +346,6 @@ async function uploadContent(event) {
 
   const file = $("#content-file")[0].files[0];
   if (!file) return;
-
   const extension = file.name.split(".").pop().toLowerCase();
   if (!["pdf", "doc", "docx", "txt"].includes(extension)) {
     showMessage(
@@ -377,7 +369,6 @@ async function uploadContent(event) {
 $(document).on("click", ".download-content", async function () {
   const id = $(this).data("id");
   const filename = $(this).attr("data-name") || "course-material";
-
   try {
     const blob = await courseContentAPI.download(id);
     const url = URL.createObjectURL(blob);

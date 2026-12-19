@@ -142,14 +142,11 @@ async function loadReferenceData() {
       const allTrainerOptions = trainers.map(formatTrainerOption).join("");
 
       const activeTrainerOptions = trainers
-        .filter((item) => item.is_active !== false)
-        .map(formatTrainerOption)
-        .join("");
+        .filter((item) => item.is_active !== false).map(formatTrainerOption).join("");
 
       $("#trainer-filter").html(`<option value="">All Trainers</option>${allTrainerOptions}`);
       $("#batch-trainer").html(`<option value="">Select Trainer</option>${activeTrainerOptions}`);
-    }
-    
+    }    
   } catch (error) {
     showMessage(getApiErrorMessage(error), "danger");
   }
@@ -172,8 +169,7 @@ async function loadBatches() {
       result = await batchAPI.getByTrainer(trainer.trainer_id);
       clientFiltered = true;
     } else if (!isActive) {
-      // getByCourse and getByTrainer only return active batches on the backend.
-      // For inactive batches, fetch from GET /api/batches/?is_active=false and filter client-side.
+
       const params = {
         skip: 0,
         limit: 100,
@@ -341,7 +337,6 @@ $(document).on("click", ".edit-batch", async function () {
 
   try {
     const batch = await batchAPI.getById(id);
-
     $("#batch-id").val(batch.id);
     $("#batch-name").val(batch.batch_name);
     $("#batch-course").val(batch.course_id);
@@ -358,7 +353,6 @@ $(document).on("click", ".edit-batch", async function () {
 
 async function saveBatch(event) {
   event.preventDefault();
-
   const id = $("#batch-id").val();
   const data = {
     batch_name: $("#batch-name").val().trim(),
@@ -386,7 +380,6 @@ $(document).on("click", ".change-status", async function () {
   const id = $(this).data("id");
   const oldStatus = $(this).attr("data-status");
   const newStatus = oldStatus === "Completed" ? "Not Completed" : "Completed";
-
   const answer = await Swal.fire({
     title: "Change batch status?",
     text: `Set status to "${newStatus}"?`,
