@@ -1,0 +1,62 @@
+
+.summary-card {
+    border: none;
+    border-left: 4px solid #a67564;
+    border-radius: 8px;
+}
+
+.card {
+    border-radius: 10px;
+}
+
+.card-header {
+    border-bottom: 1px solid #eadbd2;
+}
+
+.form-label {
+    font-weight: 600;
+    color: #33231e;
+}
+
+.form-control,
+.form-select {
+    padding: 10px 12px;
+    border-radius: 6px;
+}
+
+.table th {
+    font-size: 14px;
+    color: #723e31;
+    white-space: nowrap;
+}
+
+.table td {
+    font-size: 14px;
+}
+
+.status-active {
+    background-color: #d1e7dd;
+    color: #0f5132;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+}
+
+.status-inactive {
+    background-color: #f8d7da;
+    color: #842029;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+}
+
+@media (max-width: 768px) {
+    main.container {
+        padding-top: 25px !important;
+    }
+
+    .table {
+        min-width: 850px;
+    }
+}
+
