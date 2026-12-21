@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Assessments | SkillTrack</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+    <link rel="stylesheet" href="../styles/assessments.css">
+</head>
+
+<body >
+    <nav class="navbar navbar-expand-lg navbar-dark app-nav">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="#">
+                <i class="bi bi-mortarboard me-2"></i>
+                SkillTrack
+            </a>
+
+            <div class="d-flex align-items-center gap-3">
+                <span id="userRole" class="badge bg-light text-dark"></span>
+
+                <button id="logoutBtn" class="btn btn-sm btn-outline-light">
+                    Logout
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container py-4">
+
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-4">
+            <div>
+                <h1 class="h3 fw-bold mb-1" id="pageHeading">Assessments</h1>
+                <p class="text-secondary mb-0" id="pageSubheading">
+                    Manage and track assessments.
+                </p>
+            </div>
+
+            <button id="refreshBtn" class="btn btn-outline-primary">
+                <i class="bi bi-arrow-clockwise me-1"></i>
+                Refresh
+            </button>
+        </div>
+
+        <!-- Summary cards -->
+        <div class="row g-3 mb-4" id="summaryCards">
+
+            <div class="col-md-4">
+                <div class="card summary-card">
+                    <div class="card-body">
+                        <div class="text-secondary">Assessments</div>
+                        <div class="h3 mb-0" id="countAssessments">0</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card summary-card">
+                    <div class="card-body">
+                        <div class="text-secondary">Active / Pending</div>
+                        <div class="h3 mb-0" id="countActive">0</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card summary-card">
+                    <div class="card-body">
+                        <div class="text-secondary">Completed / Graded</div>
+                        <div class="h3 mb-0" id="countCompleted">0</div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Create and edit assessment -->
+        <section class="card border-0 shadow-sm mb-4" id="createSection">
+
+            <div class="card-header bg-white fw-semibold">
+                <i class="bi bi-plus-circle me-2"></i>
+                Create assessment
+            </div>
+
+            <div class="card-body">
+                <form id="assessmentForm">
+                    <input type="hidden" id="editingId">
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label" for="batchId">
+                                Training batch
+                            </label>
+
+                            <select class="form-select" id="batchId" required>
+                                <option value="">Select batch</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label" for="title">
+                                Title
+                            </label>
+                            <input type="text" class="form-control" id="title" minlength="5" maxlength="100" required>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label" for="assessmentType">
+                                Assessment type
+                            </label>
+
+                            <select class="form-select" id="assessmentType" required>
+                                <option value="">Select type</option>
+                                <option value="Quiz">Quiz</option>
+                                <option value="Interview">Interview</option>
+                                <option value="Exam">Exam</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label" for="scheduledDateTime">
+                                Scheduled date and time
+                            </label>
+                            <input type="datetime-local" class="form-control" id="scheduledDateTime" required>
+                        </div>
+
+                        <div class="col-md-2">
+                            <label class="form-label" for="totalMark">
+                                Total marks
+                            </label>
+
+                            <input type="number" class="form-control" id="totalMark" min="10" max="999.99" step="0.01" required>
+                        </div>
+
+                        <div class="col-md-2">
+                            <label class="form-label" for="passMark">
+                                Pass marks
+                            </label>
+
+                            <input
+                                type="number"
+                                class="form-control"
+                                id="passMark"
+                                min="0"
+                                max="999.99"
+                                step="0.01"
+                                required
+                            >
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label" for="description">
+                                Description / Instructions
+                            </label>
+
+                            <textarea
+                                class="form-control"
+                                id="description"
+                                rows="2"
+                                minlength="5"
+                                maxlength="300"
+                                required
+                            ></textarea>
+                        </div>
+
+                    </div>
+
+                    <div class="mt-3 d-flex gap-2">
+
+                        <button
+                            type="submit"
+                            class="btn btn-primary"
+                            id="saveAssessmentBtn"
+                        >
+                            Create assessment
+                        </button>
+
+                        <button
+                            type="button"
+                            class="btn btn-outline-secondary"
+                            id="resetFormBtn"
+                        >
+                            Clear
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+        </section>
+
+        <!-- Assessment list -->
+        <section class="card border-0 shadow-sm mb-4" id="assessmentSection">
+
+            <div class="card-header bg-white fw-semibold">
+                Assessment list
+            </div>
+
+            <div class="card-body">
+
+                <!-- Filters -->
+                <div class="row g-3 mb-3">
+
+                    <div class="col-lg-3 col-md-6">
+                        <label class="form-label">Search title</label>
+                        <input
+                            id="filterTitle"
+                            class="form-control"
+                            type="search"
+                            placeholder="Assessment title"
+                        >
+                    </div>
+
+                    <div class="col-lg-2 col-md-6">
+                        <label class="form-label">Batch</label>
+                        <select id="filterBatch" class="form-select">
+                            <option value="">All batches</option>
+                        </select>
+                    </div>
+
+                    <div class="col-lg-2 col-md-6">
+                        <label class="form-label">Type</label>
+                        <select id="filterType" class="form-select">
+                            <option value="">All types</option>
+                            <option value="quiz">Quiz</option>
+                            <option value="interview">Interview</option>
+                            <option value="exam">Exam</option>
+                        </select>
+                    </div>
+
+                    <div class="col-lg-2 col-md-6">
+                        <label class="form-label">Scheduled date</label>
+                        <input
+                            id="filterDate"
+                            type="date"
+                            class="form-control"
+                        >
+                    </div>
+
+                    <div class="col-lg-1 col-md-6">
+                        <label class="form-label">Total</label>
+                        <input
+                            id="filterTotal"
+                            type="number"
+                            min="0"
+                            class="form-control"
+                        >
+                    </div>
+
+                    <div class="col-lg-2 col-md-6">
+                        <label class="form-label">Status</label>
+                        <select id="filterActive" class="form-select">
+                            <option value="">All</option>
+                            <option value="true">Active</option>
+                            <option value="false">Inactive</option>
+                        </select>
+                    </div>
+
+                    <div class="col-12 d-flex gap-2">
+
+                        <button class="btn btn-primary" id="applyFilters">
+                            <i class="bi bi-search me-1"></i>
+                            Search / Filter
+                        </button>
+
+                        <button class="btn btn-outline-secondary" id="clearFilters">
+                            Clear filters
+                        </button>
+
+                    </div>
+
+                </div>
+
+                <!-- Table -->
+                <div class="table-responsive">
+
+                    <table class="table table-hover align-middle">
+
+                        <thead>
+                            <tr>
+                                <th>Title</th>
+                                <th>Batch</th>
+                                <th>Type</th>
+                                <th>Schedule</th>
+                                <th>Marks</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="assessmentTableBody">
+                            <tr>
+                                <td colspan="7" class="text-center">
+                                    Loading...
+                                </td>
+                            </tr>
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                <!-- Pagination -->
+                <div class="d-flex justify-content-between align-items-center">
+
+                    <small id="paginationInfo" class="text-secondary"></small>
+
+                    <div class="btn-group">
+
+                        <button
+                            id="prevPage"
+                            class="btn btn-outline-secondary btn-sm"
+                        >
+                            Previous
+                        </button>
+
+                        <button
+                            id="nextPage"
+                            class="btn btn-outline-secondary btn-sm"
+                        >
+                            Next
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Trainer/Admin submissions -->
+        <section class="card border-0 shadow-sm" id="submissionSection">
+
+            <div class="card-header bg-white fw-semibold">
+                Assessment submissions and evaluation
+            </div>
+
+            <div class="card-body">
+
+                <div class="row g-3 mb-3">
+
+                    <div class="col-md-5">
+                        <label class="form-label">Select assessment</label>
+
+                        <select id="resultAssessmentSelect" class="form-select">
+                            <option value="">Select assessment</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Search employee</label>
+
+                        <input
+                            id="employeeSearch"
+                            class="form-control"
+                            placeholder="Name or email"
+                        >
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label">Submission status</label>
+
+                        <select id="resultStatusFilter" class="form-select">
+                            <option value="">All statuses</option>
+                            <option value="pending">Pending</option>
+                            <option value="submitted">Submitted</option>
+                            <option value="graded">Graded</option>
+                            <option value="cancelled">Cancelled</option>
+                        </select>
+                    </div>
+
+                </div>
+
+                <div class="table-responsive">
+
+                    <table class="table table-hover align-middle">
+
+                        <thead>
+                            <tr>
+                                <th>Employee</th>
+                                <th>Email</th>
+                                <th>Status</th>
+                                <th>File</th>
+                                <th>Mark</th>
+                                <th>Grade</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="resultsTableBody">
+                            <tr>
+                                <td colspan="7" class="text-center text-secondary">
+                                    Select an assessment to view submissions.
+                                </td>
+                            </tr>
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Employee view -->
+        <section class="card border-0 shadow-sm d-none" id="employeeSection">
+
+            <div class="card-header bg-white fw-semibold">
+                My assigned assessments
+            </div>
+
+            <div class="card-body">
+
+                <div class="row g-3 mb-3">
+
+                    <div class="col-md-6">
+                        <input
+                            id="mySearch"
+                            class="form-control"
+                            placeholder="Search title or batch"
+                        >
+                    </div>
+
+                    <div class="col-md-3">
+                        <select id="myStatusFilter" class="form-select">
+                            <option value="">All statuses</option>
+                            <option value="pending">Pending</option>
+                            <option value="submitted">Submitted</option>
+                            <option value="graded">Graded</option>
+                            <option value="cancelled">Cancelled</option>
+                        </select>
+                    </div>
+
+                </div>
+
+                <div id="myAssessmentList" class="row g-3"></div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Grade modal -->
+    <div class="modal fade" id="gradeModal" tabindex="-1">
+
+        <div class="modal-dialog">
+
+            <form id="gradeForm" class="modal-content">
+
+                <div class="modal-header">
+                    <h5 class="modal-title">Grade assessment</h5>
+
+                    <button
+                        type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal"
+                    ></button>
+                </div>
+
+                <div class="modal-body">
+
+                    <input type="hidden" id="gradeResultId">
+
+                    <p id="gradeEmployeeName" class="fw-semibold"></p>
+
+                    <label class="form-label">Marks</label>
+
+                    <input
+                        id="gradeMark"
+                        type="number"
+                        class="form-control mb-3"
+                        min="0"
+                        step="0.01"
+                        required
+                    >
+
+                    <label class="form-label">Grade (optional)</label>
+
+                    <input
+                        id="gradeValue"
+                        class="form-control mb-3"
+                        maxlength="10"
+                    >
+
+                    <label class="form-label">Feedback</label>
+
+                    <textarea
+                        id="gradeFeedback"
+                        class="form-control"
+                        rows="3"
+                    ></textarea>
+
+                    <small id="gradeMaximum" class="text-secondary"></small>
+
+                </div>
+
+                <div class="modal-footer">
+
+                    <button
+                        type="button"
+                        class="btn btn-secondary"
+                        data-bs-dismiss="modal"
+                    >
+                        Close
+                    </button>
+
+                    <button type="submit" class="btn btn-primary">
+                        Save grade
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+    <!-- Employee submission modal -->
+    <div class="modal fade" id="submitModal" tabindex="-1">
+
+        <div class="modal-dialog">
+
+            <form id="submitForm" class="modal-content">
+
+                <div class="modal-header">
+
+                    <h5 class="modal-title">Submit assessment</h5>
+
+                    <button
+                        type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal"
+                    ></button>
+
+                </div>
+
+                <div class="modal-body">
+
+                    <input type="hidden" id="submitResultId">
+
+                    <p id="submitTitle" class="fw-semibold"></p>
+
+                    <label class="form-label">
+                        Upload file (PDF, DOC, DOCX, JPG, PNG)
+                    </label>
+
+                    <input
+                        type="file"
+                        id="submissionFile"
+                        class="form-control"
+                        accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
+                        required
+                    >
+
+                </div>
+
+                <div class="modal-footer">
+
+                    <button
+                        type="button"
+                        class="btn btn-secondary"
+                        data-bs-dismiss="modal"
+                    >
+                        Close
+                    </button>
+
+                    <button type="submit" class="btn btn-primary">
+                        Submit
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script type="module" src="../scripts/pages/assessment.js"></script>
+
+</body>
+</html>
