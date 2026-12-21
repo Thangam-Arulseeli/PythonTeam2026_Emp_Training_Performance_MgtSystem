@@ -1,16 +1,16 @@
 import trainerApi from "../../api/trainer/trainer_local_api.js";
 import { guardDashboard, logout } from "../../utils/auth_guard.js";
-import { showApiError } from "../../utils/error_handler.js";
-import { initAttendanceSection, loadMySessions, populateAttendanceBatchDropdown } from "./attendance.js";
-import { initBatchesSection, loadMyBatches } from "./batches.js";
+import { getApiErrorMessage, showApiError } from "../../utils/error_handler.js";
+import { loadOverview } from "./overview.js";
+import { getInitials, renderTrainerProfile, showProfileError } from "./profile.js";
 import { setTrainerInfo, trainerState } from "./state.js";
 import {
   initTraineesSection,
   populateTraineesBatchDropdown,
-  selectBatchAndLoadTrainees,
 } from "./trainees.js";
 
-const $navLinks = $("[data-section-target]");
+const $navLinks = $(".trainer-nav [data-section-target]");
+const $sectionTriggers = $("[data-section-target]");
 const $sections = $(".dashboard-section");
 const $trainerNameDisplay = $("#trainerNameDisplay");
 const $logoutButton = $("[data-logout]");
@@ -32,9 +32,9 @@ export function showSection(sectionId) {
   }
 }
 
-// Wire up sidebar navigation clicks without reloading the page.
+// Wire up sidebar navigation and in-page section triggers without reloading.
 function setupNavigation() {
-  $navLinks.on("click", function () {
+  $sectionTriggers.on("click", function () {
     const targetId = $(this).data("section-target");
     if (targetId) {
       showSection(targetId);
@@ -52,34 +52,25 @@ function setupLogout() {
   });
 }
 
-// Load the trainer's own profile and display their name in the top navbar.
+// Load the trainer's own profile and display their name, avatar, and profile section.
 async function loadTrainerProfile() {
   try {
     const trainer = await trainerApi.getMe();
     setTrainerInfo(trainer);
     $trainerNameDisplay.text(trainerState.trainer_name || "Trainer");
+    $("#trainerAvatarInitials").text(getInitials(trainerState.trainer_name));
+    renderTrainerProfile();
   } catch (xhr) {
+    showProfileError(getApiErrorMessage(xhr));
     await showApiError(xhr);
   }
 }
 
-// Guard the page for the trainer role, then initialize the dashboard sections.
+// Guard the page for the trainer role, then initialize Overview, Trainees, and Profile.
 async function initTrainerDashboard() {
   setupNavigation();
   setupLogout();
-
   initTraineesSection();
-  initAttendanceSection();
-  initBatchesSection({
-    onBatchesLoaded: () => {
-      populateTraineesBatchDropdown();
-      populateAttendanceBatchDropdown();
-    },
-    onViewTrainees: (batchId) => {
-      showSection("section-trainees");
-      selectBatchAndLoadTrainees(batchId);
-    },
-  });
 
   const allowed = await guardDashboard("trainer");
   if (!allowed) {
@@ -87,7 +78,9 @@ async function initTrainerDashboard() {
   }
 
   await loadTrainerProfile();
-  await Promise.all([loadMyBatches(), loadMySessions()]);
+  await loadOverview({
+    onBatchesLoaded: () => populateTraineesBatchDropdown(),
+  });
 }
 
 void initTrainerDashboard();
