@@ -1,6 +1,8 @@
 import authApi from "../api/auth/auth_api.js";
 import courseAPI from "../api/course/course_api.js";
 import courseContentAPI from "../api/course/course_content_api.js";
+import batchAPI from "../api/batch/batch_api.js";
+import trainerAPI from "../api/trainer/trainer_api.js";
 import {
   clearSession,
   getDashboardPathForRole,
@@ -14,6 +16,23 @@ let currentPage = 1;
 let currentRole = "";
 let selectedCourseId = null;
 let courseModal;
+let allowedCourseIds = [];
+
+async function loadAllowedCourseIds() {
+  let batches = [];
+
+  if (currentRole === "employee") {
+    batches = await batchAPI.getMyEnrolled();
+  } else if (currentRole === "trainer") {
+    const trainer = await trainerAPI.getMe();
+    const result = await batchAPI.getByTrainer(trainer.trainer_id);
+    batches = result.items || [];
+  }
+
+  allowedCourseIds = [
+    ...new Set(batches.map((batch) => Number(batch.course_id)))
+  ];
+}
 
 $(async function () {
   const authenticated = await verifySession();
@@ -64,6 +83,9 @@ $(async function () {
   });
 
   $("[data-logout]").on("click", () => void logout());
+  if (["employee", "trainer"].includes(currentRole)) {
+    await loadAllowedCourseIds();
+  }
   await loadCourses();
 });
 
@@ -97,33 +119,101 @@ async function verifySession() {
 
 async function loadCourses() {
   try {
-    const result = await courseAPI.getAll({
-      skip: (currentPage - 1) * PAGE_SIZE,
-      limit: PAGE_SIZE,
-      search: $("#course-search").val().trim() || undefined,
-    });
+    let courses = [];
+    let total = 0;
 
-    const courses = result.items || [];
-    const total = result.total || 0;
+    if (["employee", "trainer"].includes(currentRole)) {
+      let skip = 0;
+
+      while (true) {
+        const result = await courseAPI.getAll({
+          skip: skip,
+          limit: 100,
+        });
+
+        const items = result.items || [];
+
+        courses = courses.concat(items);
+        skip += 100;
+
+        if (
+          items.length < 100 ||
+          courses.length >= (result.total || 0)
+        ) {
+          break;
+        }
+      }
+
+      courses = courses.filter((course) =>
+        allowedCourseIds.includes(Number(course.id))
+      );
+
+      const search = $("#course-search").val().trim().toLowerCase();
+
+      if (search) {
+        courses = courses.filter((course) =>
+          course.course_name.toLowerCase().includes(search)
+        );
+      }
+
+      total = courses.length;
+
+      courses = courses.slice(
+        (currentPage - 1) * PAGE_SIZE,
+        currentPage * PAGE_SIZE
+      );
+
+    } else {
+      const result = await courseAPI.getAll({
+        skip: (currentPage - 1) * PAGE_SIZE,
+        limit: PAGE_SIZE,
+        search: $("#course-search").val().trim() || undefined,
+      });
+
+      courses = result.items || [];
+      total = result.total || 0;
+    }
 
     if (courses.length === 0) {
+      let message = "No courses available.";
+
+      if (currentRole === "employee") {
+        message = "No enrolled courses available.";
+      } else if (currentRole === "trainer") {
+        message = "No courses assigned to you.";
+      }
+
       $("#course-list").html(
-        '<div class="col-12"><p class="text-muted mb-0">No courses available.</p></div>'
+        `<div class="col-12"><p class="text-muted mb-0">${message}</p></div>`
       );
     } else {
       $("#course-list").html(courses.map(courseCard).join(""));
     }
 
     const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
-    $("#page-info").text(`Page ${currentPage} of ${totalPages} · ${total} courses`);
+
+    $("#page-info").text(
+      `Page ${currentPage} of ${totalPages} · ${total} courses`
+    );
+
     $("#previous-page").prop("disabled", currentPage <= 1);
-    $("#next-page").prop("disabled", currentPage * PAGE_SIZE >= total);
+
+    $("#next-page").prop(
+      "disabled",
+      currentPage >= totalPages
+    );
 
     showMessage("#course-message", "", "success");
+
   } catch (error) {
-    showMessage("#course-message", getApiErrorMessage(error), "danger");
+    showMessage(
+      "#course-message",
+      getApiErrorMessage(error),
+      "danger"
+    );
   }
 }
+
 
 function courseCard(course) {
   const topics = Array.isArray(course.course_contents) ? course.course_contents : [];

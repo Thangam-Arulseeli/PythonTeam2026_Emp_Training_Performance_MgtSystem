@@ -18,6 +18,7 @@ let batchModal;
 let endDateModal;
 let courses = [];
 let trainers = [];
+let employeeBatches = [];
 
 $(async function () {
   const authenticated = await verifySession();
@@ -117,36 +118,68 @@ async function verifySession() {
   }
 }
 
+
 async function loadReferenceData() {
   try {
     const requests = [courseAPI.getAll({ skip: 0, limit: 100 })];
+
     if (currentRole === "admin") {
       requests.push(trainerAPI.getAll({ offset: 0, limit: 100 }));
     }
 
     const [courseResult, trainerResult] = await Promise.all(requests);
+
     courses = courseResult.items || [];
     trainers = trainerResult?.data || trainerResult?.items || [];
+    if (currentRole === "employee") {
+
+      employeeBatches = await batchAPI.getMyEnrolled();
+
+      const enrolledCourseIds = [
+        ...new Set(employeeBatches.map((batch) => batch.course_id))
+      ];
+
+      courses = courses.filter((course) =>
+        enrolledCourseIds.includes(course.id)
+      );
+    }
 
     const courseOptions = courses
-      .map((item) => `<option value="${item.id}">${escapeText(item.course_name)}</option>`)
+      .map((item) =>
+        `<option value="${item.id}">${escapeText(item.course_name)}</option>`
+      )
       .join("");
 
-    $("#course-filter").html(`<option value="">All Courses</option>${courseOptions}`);
-    $("#batch-course").html(`<option value="">Select Course</option>${courseOptions}`);
+    $("#course-filter").html(
+      `<option value="">All Courses</option>${courseOptions}`
+    );
+
+    $("#batch-course").html(
+      `<option value="">Select Course</option>${courseOptions}`
+    );
 
     if (currentRole === "admin") {
       const formatTrainerOption = (item) =>
         `<option value="${item.trainer_id}">${escapeText(item.trainer_name)} (#${item.trainer_id})</option>`;
 
-      const allTrainerOptions = trainers.map(formatTrainerOption).join("");
+      const allTrainerOptions = trainers
+        .map(formatTrainerOption)
+        .join("");
 
       const activeTrainerOptions = trainers
-        .filter((item) => item.is_active !== false).map(formatTrainerOption).join("");
+        .filter((item) => item.is_active !== false)
+        .map(formatTrainerOption)
+        .join("");
 
-      $("#trainer-filter").html(`<option value="">All Trainers</option>${allTrainerOptions}`);
-      $("#batch-trainer").html(`<option value="">Select Trainer</option>${activeTrainerOptions}`);
-    }    
+      $("#trainer-filter").html(
+        `<option value="">All Trainers</option>${allTrainerOptions}`
+      );
+
+      $("#batch-trainer").html(
+        `<option value="">Select Trainer</option>${activeTrainerOptions}`
+      );
+    }
+
   } catch (error) {
     showMessage(getApiErrorMessage(error), "danger");
   }
@@ -164,11 +197,18 @@ async function loadBatches() {
     let result;
     let clientFiltered = false;
 
-    if (currentRole === "trainer") {
+    if (currentRole === "employee") {
+      result = {
+          items: employeeBatches
+      };
+
+      clientFiltered = true;
+  } else if (currentRole === "trainer") {
       const trainer = await trainerAPI.getMe();
       result = await batchAPI.getByTrainer(trainer.trainer_id);
       clientFiltered = true;
-    } else if (!isActive) {
+
+  }else if (!isActive) {
 
       const params = {
         skip: 0,

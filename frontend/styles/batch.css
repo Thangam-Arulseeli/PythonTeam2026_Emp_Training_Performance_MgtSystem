@@ -24,8 +24,9 @@
   white-space: nowrap;
 }
 
-.table tbody tr:hover {
-  background-color: var(--skilltrack-background);
+#batch-table tr:hover td {
+    background-color: #f3e5dc !important;
+    transition: background-color 0.2s ease;
 }
 
 .status-pill {
