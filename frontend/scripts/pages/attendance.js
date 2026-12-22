@@ -89,7 +89,7 @@ async function initialize() {
     await loadSessions();
   } catch (error) {
     showPageError(error);
-    $("#sessionRows").html(`<tr><td colspan="6" class="text-center text-danger py-4">${escapeHtml(apiError(error))}</td></tr>`);
+    $("#sessionRows").html(`<tr><td colspan="5" class="text-center text-danger py-4">${escapeHtml(apiError(error))}</td></tr>`);
   }
 }
 
@@ -189,7 +189,7 @@ async function loadAdminBatches(isActive) {
 }
 
 function canManageSession(session) {
-  return state.role === "admin" || Number(session.created_by_user_id) === state.userId;
+  return state.role === "admin" || state.batches.some((batch) => Number(batch.id) === Number(session.batch_id));
 }
 
 function openSessionForm(session = null) {
@@ -310,7 +310,7 @@ async function loadSessions() {
   if (state.loading) return;
   state.loading = true;
   $("#pageError").addClass("d-none");
-  $("#sessionRows").html('<tr><td colspan="6" class="text-center text-muted py-4">Loading sessions…</td></tr>');
+  $("#sessionRows").html('<tr><td colspan="5" class="text-center text-muted py-4">Loading sessions…</td></tr>');
   const params = { offset: state.offset, limit: PAGE_SIZE };
   const date = $("#dateFilter").val();
   const status = $("#sessionStatus").val();
@@ -333,7 +333,7 @@ async function loadSessions() {
     if (state.selectedSession && !state.sessions.some((session) => session.id === state.selectedSession.id)) clearSelectedSession();
   } catch (error) {
     state.sessions = [];
-    $("#sessionRows").html(`<tr><td colspan="6" class="text-center text-danger py-4">${escapeHtml(apiError(error))}</td></tr>`);
+    $("#sessionRows").html(`<tr><td colspan="5" class="text-center text-danger py-4">${escapeHtml(apiError(error))}</td></tr>`);
     showPageError(error);
   } finally {
     state.loading = false;
@@ -342,19 +342,18 @@ async function loadSessions() {
 
 function renderSessions() {
   if (!state.sessions.length) {
-    $("#sessionRows").html('<tr><td colspan="6" class="text-center text-muted py-4">No sessions match these filters.</td></tr>');
+    $("#sessionRows").html('<tr><td colspan="5" class="text-center text-muted py-4">No sessions match these filters.</td></tr>');
     return;
   }
   $("#sessionRows").html(state.sessions.map((session) => {
     const selected = state.selectedSession?.id === session.id ? " is-selected" : "";
-    const owner = session.created_by_user_id == null ? "Legacy session" : Number(session.created_by_user_id) === state.userId ? "You" : `User #${session.created_by_user_id}`;
     const actions = [`<button class="btn btn-sm btn-outline-primary" type="button">View</button>`];
     if (canManageSession(session)) {
       actions.push(`<button class="btn btn-sm btn-outline-primary" type="button" data-session-action="edit" data-id="${session.id}">Edit</button>`);
       if (session.status === "scheduled") actions.push(`<button class="btn btn-sm btn-outline-danger" type="button" data-session-action="cancel" data-id="${session.id}">Cancel</button>`);
     }
     actions.push(`<button class="btn btn-sm btn-outline-secondary" type="button" data-session-action="details" data-id="${session.id}">View details</button>`);
-    return `<tr class="${selected}" data-session-id="${session.id}" tabindex="0"><td><strong>${escapeHtml(session.topic)}</strong><div class="small text-muted">Session #${session.id}</div></td><td>${dateLabel(session.session_date)}<div class="small text-muted">${escapeHtml(session.start_time)} – ${escapeHtml(session.end_time)}</div></td><td>Batch #${session.batch_id}</td><td>${escapeHtml(owner)}</td><td>${statusBadge(session.status)}</td><td class="text-end"><div class="d-flex justify-content-end flex-wrap gap-1">${actions.join("")}</div></td></tr>`;
+    return `<tr class="${selected}" data-session-id="${session.id}" tabindex="0"><td><strong>${escapeHtml(session.topic)}</strong><div class="small text-muted">Session #${session.id}</div></td><td>${dateLabel(session.session_date)}<div class="small text-muted">${escapeHtml(session.start_time)} – ${escapeHtml(session.end_time)}</div></td><td>Batch #${session.batch_id}</td><td>${statusBadge(session.status)}</td><td class="text-end"><div class="d-flex justify-content-end flex-wrap gap-1">${actions.join("")}</div></td></tr>`;
   }).join(""));
 }
 
