@@ -1,6 +1,7 @@
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, File, Path, UploadFile, status
+from fastapi.responses import FileResponse
 
 from app.api.dependencies.assessment_dependencies import (
     get_assessment_result_service,
@@ -253,3 +254,29 @@ async def assign_assessment(
     current_user: User = Depends(require_roles("admin", "trainer")),
 ) -> AssessmentAssignResponse:
     return await service.assign_assessment_to_batch(assessment_id)
+
+
+@router.get(
+    "/results/{result_id}/file",
+    response_class=FileResponse,
+    summary="View or download submitted assessment document",
+    status_code=status.HTTP_200_OK,
+)
+async def get_assessment_submission_file(
+    result_id: Annotated[
+        int, Path(description="Assessment result ID", ge=1)
+    ],
+    service: Assessment_Result_Service,
+    current_user: User = Depends(require_roles("admin", "trainer")),
+):
+    file_path, file_name = await service.get_submission_file(
+        result_id,
+        current_user,
+    )
+
+    return FileResponse(
+        path=file_path,
+        filename=file_name,
+        media_type="application/octet-stream",
+        content_disposition_type="attachment",
+    )
