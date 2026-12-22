@@ -10,7 +10,7 @@ from app.main import app
 from app.schemas.batchSchema import BatchListResponse, BatchResponse
 
 pytestmark = [pytest.mark.api, pytest.mark.asyncio]
-ROOT = '/batches'
+ROOT = '/api/batches'
 PAYLOAD = {'batch_name': 'Morning Class', 'course_id': 2, 'trainer_id': 3,
            'start_date': '2026-01-01'}
 
@@ -141,12 +141,12 @@ async def test_delete_missing(client, service):
 
 
 @pytest.mark.parametrize('method,path,json_data', [
-    ('post', '/batches/', PAYLOAD),
-    ('put', '/batches/1', {'batch_name': 'Updated'}),
-    ('patch', '/batches/1/status', {'status': 'Completed'}),
-    ('patch', '/batches/1/activate', None),
-    ('delete', '/batches/1', None),
-    ('get', '/batches/trainer/1', None),
+    ('post', '/api/batches/', PAYLOAD),
+    ('put', '/api/batches/1', {'batch_name': 'Updated'}),
+    ('patch', '/api/batches/1/status', {'status': 'Completed'}),
+    ('patch', '/api/batches/1/activate', None),
+    ('delete', '/api/batches/1', None),
+    ('get', '/api/batches/trainer/1', None),
 ])
 async def test_employee_role_forbidden(client, service, as_role, method, path, json_data):
     as_role('employee')

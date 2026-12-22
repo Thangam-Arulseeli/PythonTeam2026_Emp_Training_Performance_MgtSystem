@@ -60,7 +60,14 @@ export async function guardDashboard(expectedRole) {
   }
 
   sessionStorage.setItem(ROLE_KEY, role);
-  if (role !== normalizeRole(expectedRole)) {
+  const allowedRoles = Array.isArray(expectedRole)
+    ? expectedRole.map(normalizeRole)
+    : String(expectedRole || "")
+        .split(",")
+        .map(normalizeRole)
+        .filter(Boolean);
+
+  if (!allowedRoles.includes(role)) {
     window.location.href = `./${dashboardPath}`;
     return false;
   }
