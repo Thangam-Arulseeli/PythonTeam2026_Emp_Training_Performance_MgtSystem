@@ -1,14 +1,14 @@
-import authApi from "../api/auth/auth_api.js";
-import batchAPI from "../api/batch/batch_api.js";
-import courseAPI from "../api/course/course_api.js";
-import trainerAPI from "../api/trainer/trainer_api.js";
+import authApi from "../../api/auth/auth_api.js";
+import batchAPI from "../../api/batch/batch_api.js";
+import courseAPI from "../../api/course/course_api.js";
+import trainerAPI from "../../api/trainer/trainer_api.js";
 import {
   clearSession,
   getDashboardPathForRole,
   logout,
   normalizeRole,
-} from "../utils/auth_guard.js";
-import { getApiErrorMessage } from "../utils/error_handler.js";
+} from "../../utils/auth_guard.js";
+import { getApiErrorMessage } from "../../utils/error_handler.js";
 
 const PAGE_SIZE = 10;
 
@@ -193,7 +193,6 @@ async function loadBatches() {
     const endDate = $("#end-date").val();
     const status = $("#batch-status").val();
     const isActive = currentRole === "admin" ? $("#active-filter").val() === "true" : true;
-
     let result;
     let clientFiltered = false;
 
@@ -201,15 +200,12 @@ async function loadBatches() {
       result = {
           items: employeeBatches
       };
-
       clientFiltered = true;
   } else if (currentRole === "trainer") {
       const trainer = await trainerAPI.getMe();
       result = await batchAPI.getByTrainer(trainer.trainer_id);
       clientFiltered = true;
-
   }else if (!isActive) {
-
       const params = {
         skip: 0,
         limit: 100,
@@ -220,7 +216,6 @@ async function loadBatches() {
         params.start_date = startDate;
         params.end_date = endDate;
       }
-
       result = await batchAPI.getAll(params);
       clientFiltered = true;
     } else if (selectedCourseId) {
@@ -234,7 +229,6 @@ async function loadBatches() {
         showMessage("Please select both Start From and Start To dates to filter by date range.", "danger");
         return;
       }
-
       const params = {
         skip: (currentPage - 1) * PAGE_SIZE,
         limit: PAGE_SIZE,
@@ -300,12 +294,15 @@ async function loadBatches() {
 function batchRow(batch) {
   const course = courses.find((item) => item.id === batch.course_id);
   const trainer = trainers.find((item) => item.trainer_id === batch.trainer_id);
+  const statusClasses = {
+    "Not Started": "status-not-started",
+    "In Progress": "status-in-progress",
+    "Paused": "status-paused",
+    "Completed": "status-completed",
+  };
 
-  const statusClass =
-    batch.status === "Completed" ? "status-pill status-completed" : "status-pill status-pending";
-
+  const statusClass = `status-pill ${statusClasses[batch.status] || ""}`;
   let actions = '<span class="text-muted">-</span>';
-
   if (currentRole === "admin") {
     if (batch.is_active) {
       actions = `
@@ -326,7 +323,7 @@ function batchRow(batch) {
             type="button"
             data-id="${batch.id}"
             data-status="${escapeText(batch.status)}">
-            Toggle Status
+            Update Status
           </button>
           <button class="btn btn-sm btn-outline-danger delete-batch" type="button" data-id="${batch.id}">
             Deactivate
@@ -374,14 +371,12 @@ function openCreateForm() {
 
 $(document).on("click", ".edit-batch", async function () {
   const id = $(this).data("id");
-
   try {
     const batch = await batchAPI.getById(id);
     $("#batch-id").val(batch.id);
     $("#batch-name").val(batch.batch_name);
     $("#batch-course").val(batch.course_id);
     $("#batch-trainer").val(batch.trainer_id);
-
     $("#batch-modal-title").text("Edit Batch");
     $("#create-date-field").addClass("d-none");
     $("#batch-start-date").prop("required", false);
@@ -399,7 +394,6 @@ async function saveBatch(event) {
     course_id: Number($("#batch-course").val()),
     trainer_id: Number($("#batch-trainer").val()),
   };
-
   try {
     if (id) {
       await batchAPI.update(id, data);
@@ -407,7 +401,6 @@ async function saveBatch(event) {
       data.start_date = $("#batch-start-date").val();
       await batchAPI.create(data);
     }
-
     batchModal.hide();
     await Swal.fire("Saved", "Batch details saved successfully.", "success");
     await loadBatches();
@@ -416,26 +409,59 @@ async function saveBatch(event) {
   }
 }
 
+
 $(document).on("click", ".change-status", async function () {
-  const id = $(this).data("id");
-  const oldStatus = $(this).attr("data-status");
-  const newStatus = oldStatus === "Completed" ? "Not Completed" : "Completed";
-  const answer = await Swal.fire({
-    title: "Change batch status?",
-    text: `Set status to "${newStatus}"?`,
-    icon: "question",
-    showCancelButton: true,
-    confirmButtonText: "Update",
-  });
+    const id = $(this).data("id");
+    const oldStatus = $(this).attr("data-status");
+    const startDate = $(this).closest("tr").find("td:nth-child(4)").text().trim();
+    const result = await Swal.fire({
+        title: "Update Batch Status",
+        input: "select",
+        inputOptions: {
+            "Not Started": "Not Started",
+            "In Progress": "In Progress",
+            "Paused": "Paused",
+            "Completed": "Completed",
+        },
+        inputValue: oldStatus,
+        showCancelButton: true,
+        confirmButtonText: "Update",
+        inputValidator: (value) => {
+            if (!value) {
+                return "Please select a status.";
+            }
+        },
+    });
 
-  if (!answer.isConfirmed) return;
+    if (!result.isConfirmed) return;
+    if (result.value === oldStatus) return;
+    if (oldStatus === "Completed") {
+        await Swal.fire({
+            icon: "warning",
+            title: "Status Locked",
+            text: "A completed batch status cannot be changed.",
+        });
+        return;
+    }
 
-  try {
-    await batchAPI.updateStatus(id, { status: newStatus });
-    await loadBatches();
-  } catch (error) {
-    showMessage(getApiErrorMessage(error), "danger");
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const batchStartDate = new Date(startDate + "T00:00:00");
+  if (today < batchStartDate && result.value !== "Not Started") {
+      await Swal.fire({
+          icon: "warning",
+          title: "Batch Not Started Yet",
+          text: `You cannot change the status before the batch start date (${startDate}).`,
+      });
+      return;
   }
+    try {
+        await batchAPI.updateStatus(id, {status: result.value,});
+        await Swal.fire("Updated",`Batch status changed to ${result.value}.`,"success");
+        await loadBatches();
+    } catch (error) {
+        showMessage(getApiErrorMessage(error), "danger");
+    }
 });
 
 $(document).on("click", ".change-end-date", function () {
@@ -448,13 +474,11 @@ $(document).on("click", ".change-end-date", function () {
 
 async function saveEndDate(event) {
   event.preventDefault();
-
   const id = $("#end-date-batch-id").val();
   const data = {
     end_date: $("#new-end-date").val(),
     remark: $("#end-date-remark").val().trim(),
   };
-
   try {
     await batchAPI.updateEndDate(id, data);
     endDateModal.hide();
@@ -467,7 +491,6 @@ async function saveEndDate(event) {
 
 $(document).on("click", ".delete-batch", async function () {
   const id = $(this).data("id");
-
   const answer = await Swal.fire({
     title: "Deactivate this batch?",
     text: "You can reactivate it later from the Inactive filter.",
@@ -475,9 +498,7 @@ $(document).on("click", ".delete-batch", async function () {
     showCancelButton: true,
     confirmButtonText: "Deactivate",
   });
-
   if (!answer.isConfirmed) return;
-
   try {
     await batchAPI.remove(id);
     await Swal.fire("Deactivated", "Batch deactivated successfully.", "success");
@@ -489,16 +510,13 @@ $(document).on("click", ".delete-batch", async function () {
 
 $(document).on("click", ".activate-batch", async function () {
   const id = $(this).data("id");
-
   const answer = await Swal.fire({
     title: "Activate this batch?",
     icon: "question",
     showCancelButton: true,
     confirmButtonText: "Activate",
   });
-
   if (!answer.isConfirmed) return;
-
   try {
     await batchAPI.activate(id);
     await Swal.fire("Activated", "Batch activated successfully.", "success");
@@ -507,14 +525,12 @@ $(document).on("click", ".activate-batch", async function () {
     showMessage(getApiErrorMessage(error), "danger");
   }
 });
-
 function showMessage(message, type) {
   $("#batch-message")
     .removeClass("d-none alert-danger alert-success")
     .addClass(`alert-${type}`)
     .text(message);
 }
-
 function escapeText(value) {
   return String(value ?? "").replace(/[&<>"']/g, (char) => ({
     "&": "&amp;",

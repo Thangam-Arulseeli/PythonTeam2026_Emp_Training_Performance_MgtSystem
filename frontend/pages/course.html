@@ -10,7 +10,6 @@
   <link href="../styles/course.css" rel="stylesheet">
 </head>
 <body class="d-flex flex-column min-vh-100">
-
   <nav class="navbar navbar-expand-lg bg-white border-bottom sticky-top">
     <div class="container">
       <a class="navbar-brand fw-bold" href="../index.html">SkillTrack</a>
@@ -19,15 +18,6 @@
       </button>
       <div class="collapse navbar-collapse" id="courseNavbar">
         <ul class="navbar-nav ms-auto align-items-lg-center gap-2 gap-lg-3 mt-3 mt-lg-0">
-          <li class="nav-item">
-            <a class="nav-link" id="dashboard-link" href="../index.html">Dashboard</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link fw-semibold active" aria-current="page" href="course.html">Courses</a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" href="batch.html">Batches</a>
-          </li>
           <li class="nav-item">
             <button class="btn btn-outline-primary btn-sm" type="button" data-logout>Log out</button>
           </li>
@@ -130,7 +120,6 @@
             <h2 class="modal-title h5 fw-bold" id="course-modal-title">Add Course</h2>
             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
           </div>
-
           <div class="modal-body">
             <input type="hidden" id="course-id">
 
@@ -181,6 +170,6 @@
   <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-  <script type="module" src="../scripts/pages/course.js"></script>
+  <script type="module" src="../scripts/pages/course/course.js"></script>
 </body>
 </html>

@@ -42,17 +42,40 @@
   color: #1e6b3a;
 }
 
-.status-pending {
-  background-color: var(--skilltrack-background);
-  color: var(--skilltrack-dark);
-  border: 1px solid var(--skilltrack-light);
-}
-
+s
 .action-buttons {
   display: flex;
   flex-wrap: wrap;
   gap: 0.35rem;
   min-width: 185px;
+}
+
+.status-pill {
+  display: inline-block;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.status-not-started {
+  background-color: #e9ecef;
+  color: #495057;
+}
+
+.status-in-progress {
+  background-color: #dbeafe;
+  color: #1d4ed8;
+}
+
+.status-paused {
+  background-color: #fff3cd;
+  color: #856404;
+}
+
+.status-completed {
+  background-color: #d1e7dd;
+  color: #0f5132;
 }
 
 @media (max-width: 576px) {
