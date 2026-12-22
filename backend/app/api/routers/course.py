@@ -11,7 +11,7 @@ from app.schemas.courseSchema import (
 from app.services.interfaces.course_service import CourseService
 
 router = APIRouter(
-    prefix="/courses",
+    prefix="/api/courses",
     tags=["Courses"],
 )
 
