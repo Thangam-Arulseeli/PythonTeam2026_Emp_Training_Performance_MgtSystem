@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Attendance | SkillTrack</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link href="../styles/landing.css" rel="stylesheet" />
+    <link href="../styles/dashboard.css" rel="stylesheet" />
+    <link href="../styles/attendance.css" rel="stylesheet" />
+  </head>
+  <body>
+    <nav class="navbar bg-white border-bottom sticky-top">
+      <div class="container">
+        <a class="navbar-brand fw-bold" href="../index.html">SkillTrack</a>
+        <div class="d-flex gap-3 align-items-center">
+          <span class="small text-muted" id="attendanceRole"
+            >Attendance workspace</span
+          ><button class="btn btn-outline-primary" type="button" data-logout>
+            Log out
+          </button>
+        </div>
+      </div>
+    </nav>
+    <main class="container py-4 py-lg-5">
+      <header
+        class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4"
+      >
+        <div>
+          <p class="text-uppercase fw-semibold mb-2">Training operations</p>
+          <h1 class="h2 fw-bold mb-1">Attendance</h1>
+          <p class="text-muted mb-0">
+            Review session attendance and record employee participation.
+          </p>
+        </div>
+        <button
+          class="btn btn-outline-primary"
+          id="refreshAttendance"
+          type="button"
+        >
+          Refresh data
+        </button>
+      </header>
+      <div class="alert alert-danger d-none" id="pageError" role="alert"></div>
+      <section class="row g-3 mb-4" aria-live="polite">
+        <div class="col-6 col-lg-3">
+          <article class="metric-card">
+            <span class="metric-label">Sessions shown</span
+            ><strong class="metric-value" id="sessionTotal">—</strong
+            ><span class="metric-note">Matches current filters</span>
+          </article>
+        </div>
+        <div class="col-6 col-lg-3">
+          <article class="metric-card">
+            <span class="metric-label">Present</span
+            ><strong class="metric-value" id="summaryPresent">—</strong
+            ><span class="metric-note">Selected session</span>
+          </article>
+        </div>
+        <div class="col-6 col-lg-3">
+          <article class="metric-card">
+            <span class="metric-label">Absent</span
+            ><strong class="metric-value" id="summaryAbsent">—</strong
+            ><span class="metric-note">Selected session</span>
+          </article>
+        </div>
+        <div class="col-6 col-lg-3">
+          <article class="metric-card">
+            <span class="metric-label">Unmarked</span
+            ><strong class="metric-value" id="summaryUnmarked">—</strong
+            ><span class="metric-note">Selected session</span>
+          </article>
+        </div>
+      </section>
+      <section
+        class="panel-card mb-4 admin-attendance-view"
+        aria-labelledby="sessionsTitle"
+      >
+        <div
+          class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3"
+        >
+          <div>
+            <p class="text-uppercase fw-semibold mb-1">Sessions</p>
+            <h2 class="h5 fw-bold mb-0" id="sessionsTitle">
+              Attendance sessions
+            </h2>
+          </div>
+          <div class="d-flex align-items-center gap-3">
+            <div
+              class="small text-muted"
+              id="sessionCount"
+              aria-live="polite"
+            ></div>
+            <button class="btn btn-primary" id="createSession" type="button">
+              Create session
+            </button>
+          </div>
+        </div>
+        <div class="row g-2 align-items-end mb-3">
+          <div class="col-sm-6 col-lg-3">
+            <label class="form-label" for="dateFilter">Session date</label
+            ><input class="form-control" id="dateFilter" type="date" />
+          </div>
+          <div class="col-sm-6 col-lg-3">
+            <label class="form-label" for="sessionStatus">Session status</label
+            ><select class="form-select" id="sessionStatus">
+              <option value="">All statuses</option>
+              <option value="scheduled">Scheduled</option>
+              <option value="completed">Completed</option>
+              <option value="cancelled">Cancelled</option>
+            </select>
+          </div>
+          <div class="col-sm-8 col-lg-4">
+            <label class="form-label" for="sessionSearch">Search topics</label
+            ><input
+              class="form-control"
+              id="sessionSearch"
+              type="search"
+              minlength="2"
+              placeholder="Enter at least 2 characters"
+            />
+          </div>
+          <div class="col-sm-4 col-lg-2 d-grid">
+            <button class="btn btn-primary" id="applyFilters" type="button">
+              Apply filters
+            </button>
+          </div>
+        </div>
+        <div class="table-responsive">
+          <table class="table align-middle">
+            <thead>
+              <tr>
+                <th>Session</th>
+                <th>Date &amp; time</th>
+                <th>Batch</th>
+                <th>Owner</th>
+                <th>Status</th>
+                <th class="text-end">Action</th>
+              </tr>
+            </thead>
+            <tbody id="sessionRows">
+              <tr>
+                <td colspan="6" class="text-center text-muted py-4">
+                  Loading sessions…
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="d-flex justify-content-between align-items-center gap-2">
+          <span class="small text-muted" id="sessionPageLabel"></span>
+          <div class="btn-group">
+            <button
+              class="btn btn-outline-primary btn-sm"
+              id="sessionPrev"
+              type="button"
+            >
+              Previous</button
+            ><button
+              class="btn btn-outline-primary btn-sm"
+              id="sessionNext"
+              type="button"
+            >
+              Next
+            </button>
+          </div>
+        </div>
+      </section>
+      <section
+        class="panel-card admin-attendance-view"
+        id="rosterPanel"
+        aria-labelledby="rosterTitle"
+      >
+        <div
+          class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3"
+        >
+          <div>
+            <p class="text-uppercase fw-semibold mb-1">Selected session</p>
+            <h2 class="h5 fw-bold mb-0" id="rosterTitle">Choose a session</h2>
+            <p class="small text-muted mb-0 mt-1" id="rosterMeta">
+              Select a session to load its enrolled employees.
+            </p>
+          </div>
+          <div class="d-flex gap-2">
+            <button
+              class="btn btn-outline-primary d-none"
+              id="reloadRoster"
+              type="button"
+            >
+              Reload roster</button
+            ><button
+              class="btn btn-primary d-none"
+              id="completeSession"
+              type="button"
+            >
+              Finalize attendance
+            </button>
+          </div>
+        </div>
+        <div class="row g-2 mb-3">
+          <div class="col-md-5">
+            <label class="visually-hidden" for="employeeSearch"
+              >Search employees</label
+            ><input
+              class="form-control"
+              id="employeeSearch"
+              type="search"
+              placeholder="Search employees in this session"
+            />
+          </div>
+          <div class="col-md-3">
+            <label class="visually-hidden" for="attendanceStatusFilter"
+              >Attendance status</label
+            ><select class="form-select" id="attendanceStatusFilter">
+              <option value="">All attendance statuses</option>
+              <option value="present">Present</option>
+              <option value="absent">Absent</option>
+              <option value="unmarked">Unmarked</option>
+            </select>
+          </div>
+          <div
+            class="col-md-4 small text-muted d-flex align-items-center"
+            id="rosterCount"
+            aria-live="polite"
+          ></div>
+        </div>
+        <div class="table-responsive">
+          <table class="table align-middle">
+            <thead>
+              <tr>
+                <th>Employee</th>
+                <th>Enrollment</th>
+                <th>Attendance</th>
+                <th class="text-end">Action</th>
+              </tr>
+            </thead>
+            <tbody id="rosterRows">
+              <tr>
+                <td colspan="4" class="text-center text-muted py-4">
+                  Choose a session to see the roster.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+      <section
+        class="panel-card d-none"
+        id="employeeHistory"
+        aria-labelledby="employeeHistoryTitle"
+      >
+        <div
+          class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3"
+        >
+          <div>
+            <p class="text-uppercase fw-semibold mb-1">My records</p>
+            <h2 class="h5 fw-bold mb-0" id="employeeHistoryTitle">
+              Attendance history
+            </h2>
+            <p class="small text-muted mb-0 mt-1">
+              Your attendance records, newest first.
+            </p>
+          </div>
+          <div
+            class="small text-muted"
+            id="historyCount"
+            aria-live="polite"
+          ></div>
+        </div>
+        <div class="table-responsive">
+          <table class="table align-middle">
+            <thead>
+              <tr>
+                <th>Session</th>
+                <th>Status</th>
+                <th>Marked at</th>
+              </tr>
+            </thead>
+            <tbody id="historyRows">
+              <tr>
+                <td colspan="3" class="text-center text-muted py-4">
+                  Loading attendance history…
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="d-flex justify-content-between align-items-center">
+          <span class="small text-muted" id="historyPageLabel"></span>
+          <div class="btn-group">
+            <button
+              class="btn btn-outline-primary btn-sm"
+              id="historyPrev"
+              type="button"
+            >
+              Previous</button
+            ><button
+              class="btn btn-outline-primary btn-sm"
+              id="historyNext"
+              type="button"
+            >
+              Next
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+    <div
+      class="modal fade"
+      id="sessionModal"
+      tabindex="-1"
+      aria-labelledby="sessionModalTitle"
+      aria-hidden="true"
+    >
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h2 class="modal-title fs-5" id="sessionModalTitle">
+              Create attendance session
+            </h2>
+            <button
+              class="btn-close"
+              type="button"
+              data-bs-dismiss="modal"
+              aria-label="Close"
+            ></button>
+          </div>
+          <form id="sessionForm" novalidate>
+            <div class="modal-body">
+              <input type="hidden" name="session_id" />
+              <div
+                class="alert alert-warning d-none"
+                id="noBatchNotice"
+                role="status"
+              >
+                There are no available batches. Create or activate a batch
+                before scheduling an attendance session.
+              </div>
+              <div class="mb-3">
+                <label class="form-label" for="sessionBatch">Batch</label
+                ><select
+                  class="form-select"
+                  id="sessionBatch"
+                  name="batch_id"
+                  required
+                >
+                  <option value="">Select a batch</option>
+                </select>
+                <div class="form-text" id="sessionBatchHelp">
+                  Choose a batch for this session.
+                </div>
+              </div>
+              <div class="mb-3">
+                <label class="form-label" for="sessionTopic">Topic</label
+                ><input
+                  class="form-control"
+                  id="sessionTopic"
+                  name="topic"
+                  minlength="2"
+                  maxlength="200"
+                  required
+                />
+              </div>
+              <div class="row g-3">
+                <div class="col-12">
+                  <label class="form-label" for="sessionDate"
+                    >Session date</label
+                  ><input
+                    class="form-control"
+                    id="sessionDate"
+                    name="session_date"
+                    type="date"
+                    required
+                  />
+                </div>
+                <div class="col-6">
+                  <label class="form-label" for="sessionStart">Start time</label
+                  ><input
+                    class="form-control"
+                    id="sessionStart"
+                    name="start_time"
+                    type="time"
+                    required
+                  />
+                </div>
+                <div class="col-6">
+                  <label class="form-label" for="sessionEnd">End time</label
+                  ><input
+                    class="form-control"
+                    id="sessionEnd"
+                    name="end_time"
+                    type="time"
+                    required
+                  />
+                </div>
+                <div class="col-12">
+                  <label class="form-label" for="sessionDescription"
+                    >Description (optional)</label
+                  ><textarea
+                    class="form-control"
+                    id="sessionDescription"
+                    name="description"
+                    rows="3"
+                  ></textarea>
+                </div>
+              </div>
+              <div
+                class="alert alert-danger d-none mt-3 mb-0"
+                id="sessionFormError"
+                role="alert"
+              ></div>
+            </div>
+            <div class="modal-footer">
+              <button
+                class="btn btn-outline-primary"
+                type="button"
+                data-bs-dismiss="modal"
+              >
+                Cancel</button
+              ><button class="btn btn-primary" id="saveSession" type="submit">
+                Create session
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script type="module" src="../scripts/pages/attendance.js"></script>
+  </body>
+</html>

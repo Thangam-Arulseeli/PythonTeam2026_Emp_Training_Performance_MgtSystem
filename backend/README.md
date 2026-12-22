@@ -55,6 +55,7 @@ Database migrations
  
 Apply all migrations to the PostgreSQL database configured in `.env`:
 Run migrations with the async PostgreSQL driver configured by `DATABASE_URL` settings.
+
  
 --Initiates the alembic
 > alembic init -t async alembic

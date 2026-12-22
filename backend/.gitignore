@@ -32,6 +32,7 @@ uploads/
 alembic.ini
 alembic/
 
+
 pyproject.toml
 .ruff_cache/
 .pytest-run-tmp/

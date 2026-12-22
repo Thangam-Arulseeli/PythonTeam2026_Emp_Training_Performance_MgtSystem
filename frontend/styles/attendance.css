@@ -1,0 +1,24 @@
+#sessionRows tr[data-session-id] {
+  cursor: pointer;
+}
+#sessionRows tr.is-selected {
+  background: rgb(217 177 142 / 18%);
+}
+#rosterRows td:last-child {
+  min-width: 150px;
+}
+.attendance-status {
+  min-width: 125px;
+}
+.attendance-note {
+  color: #756963;
+  font-size: 0.85rem;
+}
+@media (max-width: 575.98px) {
+  #sessionRows td:last-child {
+    min-width: 105px;
+  }
+  #rosterRows td:first-child {
+    min-width: 155px;
+  }
+}

@@ -23,6 +23,7 @@ def make_session(batch_id=10, status=AttendanceSessionStatus.SCHEDULED):
     return SimpleNamespace(
         id=1,
         batch_id=batch_id,
+        created_by_user_id=1,
         status=status,
         session_date=date(2026, 11, 20),
         start_time=time(10),
@@ -101,6 +102,7 @@ async def test_create_trainer_success(session_dependencies, session_data):
 
     assert result is not None
     d.repository.create.assert_awaited_once()
+    assert d.repository.create.await_args.args[0].created_by_user_id == user.user_id
 
 
 @pytest.mark.asyncio
@@ -145,6 +147,7 @@ async def test_create_database_failure_rolls_back(session_dependencies, session_
 async def test_update_success(session_dependencies):
     d = session_dependencies
     session = make_session()
+    session.created_by_user_id = 777
 
     d.repository.get_by_id.return_value = session
     d.repository.update.return_value = session
@@ -213,6 +216,7 @@ async def test_update_cannot_directly_complete_session(session_dependencies):
 async def test_update_trainer_unauthorized(session_dependencies):
     d = session_dependencies
     d.repository.get_by_id.return_value = make_session()
+    d.repository.get_by_id.return_value.created_by_user_id = 999
     d.trainer_repository.get_trainer_by_email.return_value = SimpleNamespace(
         trainer_id=99
     )
@@ -222,6 +226,23 @@ async def test_update_trainer_unauthorized(session_dependencies):
             1,
             AttendanceSessionUpdate(topic="Updated"),
             make_user("trainer"),
+        )
+
+    d.repository.update.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+async def test_trainer_cannot_update_session_created_by_another_user(
+    session_dependencies,
+):
+    d = session_dependencies
+    session = make_session()
+    session.created_by_user_id = 99
+    d.repository.get_by_id.return_value = session
+
+    with pytest.raises(NotAuthorizedException, match="sessions they created"):
+        await d.service.update_session(
+            1, AttendanceSessionUpdate(topic="Updated"), make_user("trainer", 1)
         )
 
     d.repository.update.assert_not_awaited()
@@ -423,6 +444,7 @@ async def test_complete_session_not_found(session_dependencies):
 async def test_complete_session_trainer_unauthorized(session_dependencies):
     d = session_dependencies
     d.repository.get_by_id.return_value = make_session()
+    d.repository.get_by_id.return_value.created_by_user_id = 999
     d.trainer_repository.get_trainer_by_email.return_value = SimpleNamespace(
         trainer_id=99
     )
@@ -431,6 +453,22 @@ async def test_complete_session_trainer_unauthorized(session_dependencies):
         await d.service.complete_session(1, make_user("trainer"))
 
     d.repository.complete.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+async def test_trainer_can_complete_owned_session(session_dependencies):
+    d = session_dependencies
+    session = make_session()
+    d.repository.get_by_id.return_value = session
+    d.trainer_repository.get_trainer_by_email.return_value = SimpleNamespace(
+        trainer_id=5
+    )
+    d.repository.complete.return_value = session
+
+    await d.service.complete_session(1, make_user("trainer", 1))
+
+    d.record_repository.finalize_session_attendance.assert_awaited_once()
+    d.repository.complete.assert_awaited_once_with(session)
 
 
 @pytest.mark.asyncio

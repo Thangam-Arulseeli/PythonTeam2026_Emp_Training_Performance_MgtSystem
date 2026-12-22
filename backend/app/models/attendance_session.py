@@ -46,6 +46,18 @@ class AttendanceSession(Base):
         nullable=False,
     )
 
+    # Nullable to preserve access to attendance sessions created before ownership
+    # tracking was introduced. Only admins may manage those legacy sessions.
+    created_by_user_id: Mapped[int | None] = mapped_column(
+        ForeignKey(
+            "users.user_id",
+            ondelete="SET NULL",
+            name="fk_attendance_sessions_created_by_user_id_users",
+        ),
+        nullable=True,
+        index=True,
+    )
+
     session_date: Mapped[date] = mapped_column(
         Date,
         nullable=False,
@@ -102,4 +114,3 @@ class AttendanceSession(Base):
         back_populates="session",
         cascade="all, delete-orphan",
     )
-    

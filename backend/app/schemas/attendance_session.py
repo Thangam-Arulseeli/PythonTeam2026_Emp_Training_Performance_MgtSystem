@@ -58,6 +58,7 @@ class AttendanceSessionResponse(AttendanceSessionBase):
 
     id: int
     batch_id: int
+    created_by_user_id: int | None = None
     status: AttendanceSessionStatus
     created_at: datetime
     updated_at: datetime
