@@ -50,10 +50,15 @@ async def test_create_enrollment_invalid_employee(
 @pytest.mark.asyncio
 async def test_create_enrollment_duplicate(
     client: AsyncClient,
+    db_session: AsyncSession,
     employee: EmployeeData,
     batch: Batch,
     enrollment: Enrollment
 ) -> None:
+    # A completed enrollment is not covered by the active enrollment service check,
+    # but the database still forbids a second row for the same employee/batch pair.
+    enrollment.status = "Completed"
+    await db_session.commit()
     response = await client.post(
         "/api/enrollments/",
         json={
@@ -63,6 +68,7 @@ async def test_create_enrollment_duplicate(
     )
 
     assert response.status_code == 409
+    assert response.json()["detail"] == "This employee already has an enrollment for this batch"
 
 
 @pytest.mark.asyncio
