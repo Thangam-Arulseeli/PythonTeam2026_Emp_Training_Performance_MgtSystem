@@ -68,9 +68,16 @@ function initializeAdmin() {
   );
   void loadAdminOverview();
   void loadEmployees();
+  void loadEmployeeStats();
   void loadTrainers();
   void loadTrainerStats();
-  $("#refreshDashboard").on("click", () => void loadAdminOverview());
+  $("#refreshDashboard").on("click", () => {
+    void loadAdminOverview();
+    void loadEmployeeStats();
+    void loadEmployees();
+    void loadTrainerStats();
+    void loadTrainers();
+  });
   $("#employeeStatus").on("change", (event) => {
     state.status = event.target.value;
     state.page = 0;
@@ -365,6 +372,30 @@ function initializeAdmin() {
       );
     if (outcomes.some((item) => item.status === "rejected"))
       $("#trainerCount").text("Trainer statistics unavailable");
+  }
+
+  async function loadEmployeeStats() {
+    const requests = [
+      employeeApi
+        .getAll({ skip: 0, limit: 1 })
+        .then((result) => ["total", result.total]),
+      employeeApi
+        .getAll({ skip: 0, limit: 1 })
+        .then((result) => ["active", result.total]),
+      employeeApi
+        .getInactive({ skip: 0, limit: 1 })
+        .then((result) => ["inactive", result.total]),
+    ];
+    const outcomes = await Promise.allSettled(requests);
+    outcomes
+      .filter((item) => item.status === "fulfilled")
+      .forEach(({ value }) =>
+        $(
+          "#employee" + value[0][0].toUpperCase() + value[0].slice(1) + "Stat",
+        ).text(value[1]),
+      );
+    if (outcomes.some((item) => item.status === "rejected"))
+      $("#employeeCount").text("Employee statistics unavailable");
   }
 
   async function loadTrainers() {

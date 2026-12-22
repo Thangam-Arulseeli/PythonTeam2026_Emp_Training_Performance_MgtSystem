@@ -42,10 +42,7 @@
           Refresh data
         </button>
       </header>
-      <div
-        class="alert alert-danger d-none"
-        id="dashboardError"
-      ></div>
+      <div class="alert alert-danger d-none" id="dashboardError"></div>
       <section class="row g-3 mb-4" id="dashboardStats">
         <div class="col-6 col-lg-3">
           <article class="metric-card">
@@ -86,7 +83,9 @@
                 <p class="text-uppercase fw-semibold mb-1">Training calendar</p>
                 <h2 class="h5 fw-bold mb-0">Upcoming sessions</h2>
               </div>
-              <span class="small text-muted">Next 5 sessions</span>
+              <a href="./attendance.html" class="btn btn-primary"
+                >View Sessions</a
+              >
             </div>
             <div id="upcomingSessions">
               <p class="text-muted mb-0">Loading sessions…</p>
@@ -188,6 +187,26 @@
             >
               Next
             </button>
+          </div>
+        </div>
+        <div class="row g-2 mt-3">
+          <div class="col-sm-4">
+            <div class="trainer-stat">
+              <span>Total employees</span
+              ><strong id="employeeTotalStat">—</strong>
+            </div>
+          </div>
+          <div class="col-sm-4">
+            <div class="trainer-stat">
+              <span>Active employees</span
+              ><strong id="employeeActiveStat">—</strong>
+            </div>
+          </div>
+          <div class="col-sm-4">
+            <div class="trainer-stat">
+              <span>Inactive employees</span
+              ><strong id="employeeInactiveStat">—</strong>
+            </div>
           </div>
         </div>
       </section>
@@ -325,11 +344,7 @@
         </div>
       </section>
     </main>
-    <div
-      class="modal fade"
-      id="employeeModal"
-      tabindex="-1"
-    >
+    <div class="modal fade" id="employeeModal" tabindex="-1">
       <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
           <div class="modal-header">
@@ -436,11 +451,7 @@
         </div>
       </div>
     </div>
-    <div
-      class="modal fade"
-      id="trainerModal"
-      tabindex="-1"
-    >
+    <div class="modal fade" id="trainerModal" tabindex="-1">
       <div
         class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable"
       >
@@ -593,11 +604,7 @@
         </div>
       </div>
     </div>
-    <div
-      class="modal fade"
-      id="trainerDetailsModal"
-      tabindex="-1"
-    >
+    <div class="modal fade" id="trainerDetailsModal" tabindex="-1">
       <div
         class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable"
       >
