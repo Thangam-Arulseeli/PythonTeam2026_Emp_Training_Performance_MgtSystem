@@ -22,11 +22,22 @@ const dateLabel = (value) =>
         { month: "short", day: "numeric", year: "numeric" },
       )
     : "—";
-const apiError = (error) =>
-  error?.responseJSON?.detail ||
-  error?.responseJSON?.message ||
-  error?.statusText ||
-  "The request could not be completed.";
+const apiError = (error) => {
+  const detail = error?.responseJSON?.detail;
+  if (typeof detail === "string") return detail;
+  if (Array.isArray(detail)) {
+    return detail
+      .map((item) => item?.msg)
+      .filter((message) => typeof message === "string")
+      .join(" ") || "Please check the submitted fields.";
+  }
+  if (typeof detail === "object" && detail !== null) {
+    return detail.message || detail.msg || "The request could not be completed.";
+  }
+  const message = error?.responseJSON?.message;
+  if (typeof message === "string") return message;
+  return error?.statusText || "The request could not be completed.";
+};
 
 $("[data-logout]").on("click", async () => {
   const confirmation = await Swal.fire({
@@ -66,6 +77,7 @@ function initializeAdmin() {
   const trainerDetailsModal = bootstrap.Modal.getOrCreateInstance(
     document.getElementById("trainerDetailsModal"),
   );
+  configureAdminDateConstraints();
   void loadAdminOverview();
   void loadEmployees();
   void loadEmployeeStats();
@@ -115,6 +127,7 @@ function initializeAdmin() {
   $("#employeeForm").on("submit", async (event) => {
     event.preventDefault();
     const form = event.currentTarget;
+    clearFormValidation(form);
     if (!form.reportValidity()) return;
     const values = Object.fromEntries(new FormData(form).entries());
     const id = values.employee_id;
@@ -218,6 +231,7 @@ function initializeAdmin() {
   $("#trainerForm").on("submit", async (event) => {
     event.preventDefault();
     const form = event.currentTarget;
+    clearFormValidation(form);
     if (!form.reportValidity()) return;
     const values = Object.fromEntries(new FormData(form).entries());
     const id = values.trainer_id;
@@ -662,6 +676,7 @@ function initializeAdmin() {
   function openEmployeeForm(employee = null) {
     const form = document.getElementById("employeeForm");
     form.reset();
+    clearFormValidation(form);
     $("#employeeFormError").addClass("d-none").text("");
     $("#employeeModalTitle").text(employee ? "Edit employee" : "Add employee");
     $(form.elements.employee_id).val(employee?.employee_id || "");
@@ -787,6 +802,51 @@ function initializeEmployee() {
       state.loading = false;
     }
   }
+}
+
+function clearFormValidation(form) {
+  $(form)
+    .find(":input")
+    .removeClass("is-invalid")
+    .off("input.validation change.validation")
+    .on("input.validation change.validation", function () {
+      if (this.checkValidity()) $(this).removeClass("is-invalid");
+    });
+}
+
+function configureAdminDateConstraints() {
+  const today = new Date();
+  const isoDate = (date) => {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+    return `${year}-${month}-${day}`;
+  };
+  const yearsAgo = (years) => {
+    const date = new Date(today);
+    date.setFullYear(date.getFullYear() - years);
+    return date;
+  };
+  const todayText = isoDate(today);
+  const employeeDob = document.getElementById("employeeDob");
+  const employeeJoining = document.getElementById("employeeJoining");
+  const trainerDob = document.getElementById("trainerDob");
+  const trainerJoining = document.getElementById("trainerJoiningDate");
+
+  employeeDob.min = isoDate(yearsAgo(65));
+  employeeDob.max = isoDate(yearsAgo(18));
+  employeeJoining.min = "2000-01-01";
+  employeeJoining.max = todayText;
+  trainerDob.max = isoDate(yearsAgo(21));
+  trainerJoining.max = todayText;
+
+  $(employeeDob).on("change", () => {
+    employeeJoining.min = employeeDob.value || "2000-01-01";
+  });
+
+  $(trainerDob).on("change", () => {
+    trainerJoining.min = trainerDob.value || "";
+  });
 }
 
 void start();

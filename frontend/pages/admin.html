@@ -9,7 +9,7 @@
       rel="stylesheet"
     />
     <link href="../styles/landing.css" rel="stylesheet" />
-    <link href="../styles/dashboard.css" rel="stylesheet" />
+    <link href="../styles/admin.css" rel="stylesheet" />
   </head>
   <body data-role="admin">
     <nav class="navbar bg-white border-bottom sticky-top">
@@ -357,7 +357,7 @@
               data-bs-dismiss="modal"
             ></button>
           </div>
-          <form id="employeeForm" novalidate>
+          <form id="employeeForm">
             <div class="modal-body">
               <input type="hidden" name="employee_id" />
               <div class="mb-3">
@@ -366,8 +366,11 @@
                   class="form-control"
                   id="employeeName"
                   name="full_name"
+                  type="text"
                   minlength="1"
                   maxlength="50"
+                  pattern=".*\S.*"
+                  autocomplete="name"
                   required
                 />
               </div>
@@ -378,7 +381,8 @@
                   id="employeeEmail"
                   name="email"
                   type="email"
-                  maxlength="300"
+                  maxlength="254"
+                  autocomplete="email"
                   required
                 />
               </div>
@@ -389,7 +393,10 @@
                   class="form-control"
                   id="employeeDepartment"
                   name="department"
+                  type="text"
+                  minlength="1"
                   maxlength="30"
+                  pattern=".*\S.*"
                   value="Unassigned"
                   required
                 />
@@ -401,12 +408,13 @@
                   class="form-control"
                   id="employeePhone"
                   name="phone"
+                  type="tel"
                   inputmode="numeric"
-                  pattern="6[0-9]{9}"
+                  pattern="[6-9][0-9]{9}"
                   maxlength="10"
                 />
                 <div class="form-text">
-                  If entered, use 10 digits beginning with 6.
+                  If entered, use 10 digits beginning with 6, 7, 8, or 9.
                 </div>
               </div>
               <div class="row g-3">
@@ -428,6 +436,7 @@
                     id="employeeJoining"
                     name="joining_date"
                     type="date"
+                    required
                   />
                 </div>
               </div>
@@ -464,7 +473,7 @@
               data-bs-dismiss="modal"
             ></button>
           </div>
-          <form id="trainerForm" novalidate>
+          <form id="trainerForm">
             <div class="modal-body">
               <input type="hidden" name="trainer_id" />
               <div class="row g-3">
@@ -474,8 +483,10 @@
                     class="form-control"
                     id="trainerName"
                     name="trainer_name"
+                    type="text"
                     minlength="2"
                     maxlength="100"
+                    pattern=".*\S.*"
                     required
                   />
                 </div>
@@ -487,6 +498,7 @@
                     name="email"
                     type="email"
                     maxlength="100"
+                    autocomplete="email"
                     required
                   />
                 </div>
@@ -496,6 +508,7 @@
                     class="form-control"
                     id="trainerPhone"
                     name="phone_number"
+                    type="tel"
                     inputmode="numeric"
                     pattern="[6-9][0-9]{9}"
                     minlength="10"
@@ -513,6 +526,9 @@
                     class="form-control"
                     id="trainerSpecializationsInput"
                     name="specialization"
+                    minlength="1"
+                    maxlength="500"
+                    pattern=".*\S.*"
                     placeholder="e.g. Python, Data Analysis"
                     required
                   />
@@ -562,8 +578,10 @@
                     class="form-control"
                     id="trainerQualification"
                     name="qualification"
+                    type="text"
                     minlength="2"
                     maxlength="150"
+                    pattern=".*\S.*"
                     required
                   />
                 </div>
@@ -574,6 +592,8 @@
                     id="trainerAddress"
                     name="address"
                     minlength="5"
+                    maxlength="1000"
+                    pattern=".*\S.*"
                     rows="2"
                     required
                   ></textarea>
