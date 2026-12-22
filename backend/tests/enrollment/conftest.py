@@ -157,7 +157,7 @@ async def batch( db_session: AsyncSession,
         trainer_id=trainer.trainer_id,
         start_date=date.today() + timedelta(days=10),
         end_date=date.today() + timedelta(days=40),
-        status="not_completed",
+        status="Not Completed",
         is_active=True,
     )
     db_session.add(batch)

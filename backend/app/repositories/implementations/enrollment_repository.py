@@ -52,9 +52,24 @@ class EnrollmentRepository(EnrollmentInterface):
                 raise RuntimeError("Created enrollment count not be retrieved")
         except IntegrityError as exc:
             await self.db.rollback()
-            raise ConflictException(
-                "Enrollment conflicts with the existing database record"
-            )from exc
+            # The database unique constraint prevents reusing the same employee/batch
+            # pair, including after a previous enrollment was cancelled or completed.
+            # Translate only that constraint to a client conflict; other integrity
+            # errors should retain their original meaning for proper diagnosis.
+            db_error = str(exc.orig).lower()
+            duplicate_employee_batch = (
+                "uq_enrollment_employee_batch" in db_error
+                or (
+                    "employee_id" in db_error
+                    and "batch_id" in db_error
+                    and ("unique constraint failed" in db_error or "duplicate key" in db_error)
+                )
+            )
+            if duplicate_employee_batch:
+                raise ConflictException(
+                    "This employee already has an enrollment for this batch"
+                ) from exc
+            raise
 
         return created_enrollment
 
@@ -207,6 +222,3 @@ class EnrollmentRepository(EnrollmentInterface):
         result = await self.db.execute(query)
 
         return result.scalar_one_or_none()
-
-
-        
