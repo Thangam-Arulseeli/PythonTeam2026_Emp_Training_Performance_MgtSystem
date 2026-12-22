@@ -17,7 +17,7 @@ from app.schemas.batchSchema import (
 from app.services.interfaces.batch_service import BatchService
 
 router = APIRouter(
-    prefix="/api/batches",
+    prefix="/batches",
     tags=["Batches"],
 )
 

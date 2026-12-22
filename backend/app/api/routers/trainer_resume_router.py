@@ -12,7 +12,7 @@ from app.services.implementations.trainer_resume_service import (
 )
 
 router = APIRouter(
-    prefix="/api/trainers",
+    prefix="/trainers",
     tags=["Trainer Resumes"],
 )
 

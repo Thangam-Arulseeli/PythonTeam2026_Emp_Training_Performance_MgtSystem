@@ -353,3 +353,36 @@ class AssessmentResultService(AssessmentResultServiceInterface):
             "grade": None,
         }
         return await self.result_repo.update(result, update_data)
+
+    # file retrieval method.
+    async def get_submission_file(
+        self,
+        result_id: int,
+        current_user: User,
+    ) -> tuple[Path, str]:
+
+        result = await self.result_repo.get_result_by_id_with_details(result_id)
+
+        if not result:
+            raise NotFoundException("Assessment result not found.")
+
+        if current_user.role not in ["admin", "trainer"]:
+            raise ForbiddenException(
+                "You are not authorized to access this document."
+            )
+
+        if not result.file_path:
+            raise NotFoundException(
+                "No document has been uploaded for this assessment."
+            )
+
+        file_path = Path(result.file_path)
+
+        if not file_path.is_file():
+            raise NotFoundException(
+                "Uploaded document was not found on the server."
+            )
+
+        return file_path, result.file_name or file_path.name
+
+    

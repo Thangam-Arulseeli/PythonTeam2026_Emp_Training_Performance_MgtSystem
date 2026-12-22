@@ -1,9 +1,8 @@
-
-import authApi from "../api/auth/auth_api.js";
-import assessmentApi from "../api/evaluation/assessment_api.js";
-import batchApi from "../api/batch/batch_api.js";
-import trainerApi from "../api/trainer/trainer_api.js";
-import { logout } from "../utils/auth_guard.js";
+import authApi from "../../api/auth/auth_api.js";
+import assessmentApi from "../../api/evaluation/assessment_api.js";
+import batchApi from "../../api/batch/batch_api.js";
+import trainerApi from "../../api/trainer/trainer_api.js";
+import { logout } from "../../utils/auth_guard.js";
 
 let role = "";
 let batches = [];
@@ -20,6 +19,16 @@ let selectedAssessment = null;
 const $id = (id) => document.getElementById(id);
 const gradeModal = new bootstrap.Modal($id("gradeModal"));
 const submitModal = new bootstrap.Modal($id("submitModal"));
+
+const assessmentFields = [
+    "batchId",
+    "title",
+    "assessmentType",
+    "scheduledDateTime",
+    "totalMark",
+    "passMark",
+    "description"
+];
 
 function escapeHTML(value) {
     return String(value ?? "").replace(/[&<>"']/g, (character) => ({
@@ -46,9 +55,7 @@ function extractList(response) {
 
 function formatDate(value) {
     if (!value) return "—";
-
     const date = new Date(value);
-
     if (Number.isNaN(date.getTime())) return value;
 
     return date.toLocaleString("en-IN", {
@@ -61,11 +68,9 @@ function convertToLocalInput(value) {
     if (!value) return "";
 
     const date = new Date(value);
-
     if (Number.isNaN(date.getTime())) return "";
 
     const localDate = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
-
     return localDate.toISOString().slice(0, 16);
 }
 
@@ -81,7 +86,6 @@ function getErrorMessage(error) {
 
 function showError(error, fallbackMessage) {
     console.error(error);
-
     Swal.fire({
         icon: "error",
         title: "Error",
@@ -91,19 +95,153 @@ function showError(error, fallbackMessage) {
 
 function getBatchName(batchId) {
     const batch = batches.find(item => Number(item.id) === Number(batchId));
-
     return batch?.batch_name || `Batch ${batchId}`;
 }
+
+// create live validation
+function createValidationMessage(field) {
+    let error = $id(`${field.id}Error`);
+    if (!error) {
+        error = document.createElement("div");
+        error.id = `${field.id}Error`;
+        error.className = "invalid-feedback";
+        field.insertAdjacentElement("afterend", error);
+    }
+    return error;
+}
+
+function setFieldValidation(fieldId, message) {
+    const field = $id(fieldId);
+    const error = createValidationMessage(field);
+
+    field.classList.remove("is-valid", "is-invalid");
+
+    if (message) {
+        field.classList.add("is-invalid");
+        error.textContent = message;
+        return false;
+    }
+    error.textContent = "";
+
+    if (field.value.trim()) {
+        field.classList.add("is-valid");
+    }
+    return true;
+}
+
+function validateAssessmentField(fieldId) {
+    const field = $id(fieldId);
+    const value = field.value.trim();
+
+    const totalMark = Number($id("totalMark").value);
+    const passMark = Number($id("passMark").value);
+    let message = "";
+    if (fieldId === "batchId") {
+        if (!value) {
+            message = "Please select a training batch.";
+        }
+    }
+
+    if (fieldId === "title") {
+        if (!value) {
+            message = "Assessment title is required.";
+        } else if (value.length < 5) {
+            message = "Title must contain at least 5 characters.";
+        } else if (value.length > 100) {
+            message = "Title cannot exceed 100 characters.";
+        }
+    }
+
+    if (fieldId === "assessmentType") {
+        if (!value) {
+            message = "Please select an assessment type.";
+        }
+    }
+
+    if (fieldId === "scheduledDateTime") {
+        if (!value) {
+            message = "Please select the scheduled date and time.";
+        }
+    }
+
+    if (fieldId === "totalMark") {
+        if (!value) {
+            message = "Total marks are required.";
+        } else if (!Number.isFinite(totalMark) || totalMark < 10) {
+            message = "Total marks must be at least 10.";
+        } else if (totalMark > 999.99) {
+            message = "Total marks cannot exceed 999.99.";
+        } else if (passMark > totalMark) {
+            message = "Total marks must be greater than or equal to pass marks.";
+        }
+    }
+
+    if (fieldId === "passMark") {
+        if (!value) {
+            message = "Pass marks are required.";
+        } else if (!Number.isFinite(passMark) || passMark < 0) {
+            message = "Pass marks cannot be negative.";
+        } else if (passMark > 999.99) {
+            message = "Pass marks cannot exceed 999.99.";
+        } else if (passMark > totalMark) {
+            message = "Pass marks cannot exceed total marks.";
+        }
+    }
+
+    if (fieldId === "description") {
+        if (!value) {
+            message = "Description is required.";
+        } else if (value.length < 5) {
+            message = "Description must contain at least 5 characters.";
+        } else if (value.length > 300) {
+            message = "Description cannot exceed 300 characters.";
+        }
+    }
+    return setFieldValidation(fieldId, message);
+}
+
+function validateAssessmentForm() {
+    let isValid = true;
+    assessmentFields.forEach(fieldId => {
+        if (!validateAssessmentField(fieldId)) {
+            isValid = false;
+        }
+    });
+    return isValid;
+}
+
+assessmentFields.forEach(fieldId => {
+    const field = $id(fieldId);
+
+    field.addEventListener("input", () => {
+        validateAssessmentField(fieldId);
+
+        if (fieldId === "totalMark") {
+            validateAssessmentField("passMark");
+        }
+
+        if (fieldId === "passMark") {
+            validateAssessmentField("totalMark");
+        }
+    });
+
+    field.addEventListener("change", () => {
+        validateAssessmentField(fieldId);
+    });
+
+    field.addEventListener("blur", () => {
+        validateAssessmentField(fieldId);
+    });
+});
+
 
 $(async function () {
     try {
         const accessToken = sessionStorage.getItem("access_token");
-
         if (!accessToken) {
             window.location.href = "../index.html";
             return;
         }
-
         const profile = await authApi.getProfile();
         role = normalize(profile.role);
 
@@ -148,7 +286,6 @@ async function initializeStaffPage() {
 async function loadBatches() {
     try {
         let response;
-
         if (role === "trainer") {
             const trainer = await trainerApi.getMe();
             response = await batchApi.getByTrainer(trainer.trainer_id);
@@ -162,14 +299,14 @@ async function loadBatches() {
 
         const receivedBatches = extractList(response);
 
-        if (role === "trainer") {
-            trainerBatchIds = receivedBatches.map(batch => Number(batch.id));
-        }
-
         batches = receivedBatches.filter(batch =>
             batch.is_active !== false &&
             normalize(batch.status) !== "completed"
         );
+
+        if (role === "trainer") {
+            trainerBatchIds = batches.map(batch => Number(batch.id));
+        }
 
         populateBatchDropdowns();
     } catch (error) {
@@ -180,18 +317,17 @@ async function loadBatches() {
 function populateBatchDropdowns() {
     const createDropdown = $id("batchId");
     const filterDropdown = $id("filterBatch");
-
     createDropdown.innerHTML = '<option value="">Select batch</option>';
     filterDropdown.innerHTML = '<option value="">All batches</option>';
 
     batches.forEach(batch => {
         const batchName = `${batch.batch_name} (ID: ${batch.id})`;
-
         createDropdown.add(new Option(batchName, batch.id));
         filterDropdown.add(new Option(batchName, batch.id));
     });
 }
 
+// Assessment filter
 function getAssessmentFilters() {
     const params = {
         page: currentPage,
@@ -218,7 +354,6 @@ function getAssessmentFilters() {
             params[key] = value;
         }
     });
-
     return params;
 }
 
@@ -231,11 +366,9 @@ function filterTrainerAssessments(records) {
     const activeStatus = $id("filterActive").value;
 
     return records.filter(assessment => {
-        const matchesBatch =
-            !batchId || Number(assessment.batch_id) === Number(batchId);
+        const matchesBatch = !batchId || Number(assessment.batch_id) === Number(batchId);
 
-        const matchesTitle =
-            !title || normalize(assessment.title).includes(title);
+        const matchesTitle = !title || normalize(assessment.title).includes(title);
 
         const matchesType =
             !assessmentType ||
@@ -245,11 +378,9 @@ function filterTrainerAssessments(records) {
             ? new Date(assessment.scheduled_date_time).toLocaleDateString("en-CA")
             : "";
 
-        const matchesDate =
-            !scheduledDate || assessmentDate === scheduledDate;
+        const matchesDate = !scheduledDate || assessmentDate === scheduledDate;
 
-        const matchesTotal =
-            !totalMark || Number(assessment.total_mark) === Number(totalMark);
+        const matchesTotal = !totalMark || Number(assessment.total_mark) === Number(totalMark);
 
         const matchesActive =
             activeStatus === "" ||
@@ -264,38 +395,28 @@ function filterTrainerAssessments(records) {
     });
 }
 
+// Load assessment
 async function loadAssessments() {
     try {
         if (role === "trainer") {
             const filteredAssessments = filterTrainerAssessments(allAssessments);
-
             totalRecords = filteredAssessments.length;
-
             const startIndex = (currentPage - 1) * pageLimit;
-
-            assessments = filteredAssessments.slice(
-                startIndex,
-                startIndex + pageLimit
-            );
+            assessments = filteredAssessments.slice(startIndex, startIndex + pageLimit);
         } else {
             const response = await assessmentApi.getAll(getAssessmentFilters());
-
             assessments = response.assessments || [];
             totalRecords = Number(response.total || 0);
         }
 
         renderAssessmentTable();
-
         await loadSummaryCounts();
 
-        $id("paginationInfo").textContent =
-            `Page ${currentPage} | Showing ${assessments.length} of ${totalRecords}`;
-
+        $id("paginationInfo").textContent = `Page ${currentPage} | Showing ${assessments.length} of ${totalRecords}`;
         $id("prevPage").disabled = currentPage <= 1;
         $id("nextPage").disabled = currentPage * pageLimit >= totalRecords;
     } catch (error) {
         showError(error, "Unable to load assessments.");
-
         $id("assessmentTableBody").innerHTML = `
             <tr>
                 <td colspan="7" class="text-center text-danger">
@@ -322,7 +443,6 @@ async function loadAllAssessments() {
         }
 
         allAssessments = records;
-
         populateAssessmentResultDropdown();
     } catch (error) {
         console.error("Unable to load all assessments:", error);
@@ -332,7 +452,6 @@ async function loadAllAssessments() {
 async function loadSummaryCounts() {
     try {
         let allRecords;
-
         if (role === "trainer") {
             allRecords = allAssessments;
         } else {
@@ -352,11 +471,9 @@ async function loadSummaryCounts() {
                 assessmentApi.getResultsByAssessmentId(assessment.id)
             )
         );
-
         resultResponses.forEach(response => {
             extractList(response).forEach(result => {
                 const status = normalize(result.status);
-
                 if (status === "pending") pendingCount++;
                 if (status === "graded") gradedCount++;
             });
@@ -370,9 +487,9 @@ async function loadSummaryCounts() {
     }
 }
 
+// assessment table
 function renderAssessmentTable() {
     const tableBody = $id("assessmentTableBody");
-
     tableBody.innerHTML = "";
 
     if (assessments.length === 0) {
@@ -445,9 +562,7 @@ function populateAssessmentResultDropdown() {
     dropdown.innerHTML = '<option value="">Select assessment</option>';
 
     allAssessments.forEach(assessment => {
-        const label =
-            `${assessment.title} - ${getBatchName(assessment.batch_id)}`;
-
+        const label = `${assessment.title} - ${getBatchName(assessment.batch_id)}`;
         dropdown.add(new Option(label, assessment.id));
     });
 
@@ -456,21 +571,17 @@ function populateAssessmentResultDropdown() {
     }
 }
 
+// create / update assessment
 $id("assessmentForm").addEventListener("submit", async function (event) {
     event.preventDefault();
-
-    const totalMark = Number($id("totalMark").value);
-    const passMark = Number($id("passMark").value);
-
-    if (passMark > totalMark) {
-        Swal.fire(
-            "Invalid marks",
-            "Pass marks cannot exceed total marks.",
-            "warning"
-        );
+    if (!validateAssessmentForm()) {
+        const firstInvalidField = $id("assessmentForm").querySelector(".is-invalid");
+        firstInvalidField?.focus();
         return;
     }
 
+    const totalMark = Number($id("totalMark").value);
+    const passMark = Number($id("passMark").value);
     const scheduledValue = $id("scheduledDateTime").value;
 
     const payload = {
@@ -482,12 +593,10 @@ $id("assessmentForm").addEventListener("submit", async function (event) {
         total_mark: totalMark,
         pass_mark: passMark
     };
-
     const editingId = $id("editingId").value;
 
     try {
         $id("saveAssessmentBtn").disabled = true;
-
         if (editingId) {
             delete payload.batch_id;
             await assessmentApi.update(Number(editingId), payload);
@@ -496,9 +605,7 @@ $id("assessmentForm").addEventListener("submit", async function (event) {
         }
 
         resetAssessmentForm();
-
         currentPage = 1;
-
         await loadAllAssessments();
         await loadAssessments();
 
@@ -519,19 +626,33 @@ $id("assessmentForm").addEventListener("submit", async function (event) {
 function resetAssessmentForm() {
     $id("assessmentForm").reset();
     $id("editingId").value = "";
-    $id("saveAssessmentBtn").textContent = "Create assessment";
+    $id("saveAssessmentBtn").innerHTML =
+        '<i class="bi bi-check2-circle me-1"></i>Create assessment';
+
     $id("batchId").disabled = false;
+
+    assessmentFields.forEach(fieldId => {
+        const field = $id(fieldId);
+
+        field.classList.remove("is-valid", "is-invalid");
+
+        const error = $id(`${fieldId}Error`);
+
+        if (error) {
+            error.textContent = "";
+        }
+    });
 }
 
 $id("resetFormBtn").addEventListener("click", resetAssessmentForm);
 
+
+// edit / assign / activate / deactivate
 $id("assessmentTableBody").addEventListener("click", async function (event) {
     const button = event.target.closest("button[data-action]");
-
     if (!button) return;
 
     const assessmentId = Number(button.dataset.id);
-
     const assessment = assessments.find(
         item => Number(item.id) === assessmentId
     );
@@ -540,19 +661,21 @@ $id("assessmentTableBody").addEventListener("click", async function (event) {
 
     try {
         const action = button.dataset.action;
-
         if (action === "edit") {
             $id("editingId").value = assessment.id;
             $id("batchId").value = assessment.batch_id;
             $id("batchId").disabled = true;
             $id("title").value = assessment.title;
             $id("assessmentType").value = assessment.assessment_type;
-            $id("scheduledDateTime").value =
-                convertToLocalInput(assessment.scheduled_date_time);
+            $id("scheduledDateTime").value = convertToLocalInput(assessment.scheduled_date_time);
             $id("totalMark").value = assessment.total_mark;
             $id("passMark").value = assessment.pass_mark;
             $id("description").value = assessment.description || "";
-            $id("saveAssessmentBtn").textContent = "Update assessment";
+            $id("saveAssessmentBtn").innerHTML = '<i class="bi bi-check2-circle me-1"></i>Update assessment';
+
+            assessmentFields.forEach(fieldId => {
+                validateAssessmentField(fieldId);
+            });
 
             $id("createSection").scrollIntoView({
                 behavior: "smooth"
@@ -612,6 +735,7 @@ $id("assessmentTableBody").addEventListener("click", async function (event) {
     }
 });
 
+// Filter and pagination
 $id("applyFilters").addEventListener("click", function () {
     currentPage = 1;
     loadAssessments();
@@ -626,7 +750,6 @@ $id("clearFilters").addEventListener("click", function () {
     $id("filterActive").value = "";
 
     currentPage = 1;
-
     loadAssessments();
 });
 
@@ -644,15 +767,7 @@ $id("nextPage").addEventListener("click", function () {
     }
 });
 
-$id("refreshBtn").addEventListener("click", async function () {
-    if (role === "employee") {
-        await loadMyAssessments();
-    } else {
-        await loadAllAssessments();
-        await loadAssessments();
-    }
-});
-
+// Assessment results
 async function loadAssessmentResults() {
     const assessmentId = Number($id("resultAssessmentSelect").value);
 
@@ -676,7 +791,6 @@ async function loadAssessmentResults() {
 
     if (!selectedAssessment) {
         results = [];
-
         $id("resultsTableBody").innerHTML = `
             <tr>
                 <td colspan="7" class="text-center text-secondary">
@@ -684,17 +798,14 @@ async function loadAssessmentResults() {
                 </td>
             </tr>
         `;
-
         return;
     }
 
     try {
-        const response =
-            await assessmentApi.getResultsByAssessmentId(assessmentId);
-
+        const response = await assessmentApi.getResultsByAssessmentId(assessmentId);
         results = extractList(response);
-
         renderAssessmentResults();
+
     } catch (error) {
         showError(error, "Unable to load assessment submissions.");
     }
@@ -708,20 +819,12 @@ function renderAssessmentResults() {
         const employeeName = normalize(result.employee_name);
         const employeeEmail = normalize(result.employee_email);
         const resultStatus = normalize(result.status);
-
-        const matchesSearch =
-            !searchText ||
-            employeeName.includes(searchText) ||
-            employeeEmail.includes(searchText);
-
-        const matchesStatus =
-            !selectedStatus || resultStatus === selectedStatus;
-
+        const matchesSearch = !searchText || employeeName.includes(searchText) || employeeEmail.includes(searchText);
+        const matchesStatus = !selectedStatus || resultStatus === selectedStatus;
         return matchesSearch && matchesStatus;
     });
 
     const tableBody = $id("resultsTableBody");
-
     tableBody.innerHTML = "";
 
     if (filteredResults.length === 0) {
@@ -737,7 +840,6 @@ function renderAssessmentResults() {
 
     filteredResults.forEach(result => {
         const resultStatus = normalize(result.status);
-
         let actionButton = "—";
 
         if (resultStatus === "submitted") {
@@ -764,9 +866,27 @@ function renderAssessmentResults() {
 
         if (resultStatus === "submitted") badgeClass = "bg-primary";
         if (resultStatus === "graded") badgeClass = "bg-success";
-        if (resultStatus === "pending") {
-            badgeClass = "bg-warning text-dark";
-        }
+        if (resultStatus === "pending") badgeClass = "bg-warning text-dark";
+
+        const fileActions = result.file_name
+            ? `
+                <div class="d-flex flex-column gap-2">
+                    <span class="small">${escapeHTML(result.file_name)}</span>
+                    <div class="d-flex gap-1">
+                        <button class="btn btn-sm btn-outline-primary"
+                            data-file-action="view"
+                            data-id="${result.result_id}">
+                            <i class="bi bi-eye"></i> View
+                        </button>
+                        <button class="btn btn-sm btn-outline-success"
+                            data-file-action="download"
+                            data-id="${result.result_id}">
+                            <i class="bi bi-download"></i> Download
+                        </button>
+                    </div>
+                </div>
+            `
+            : "Not submitted";
 
         const row = document.createElement("tr");
 
@@ -778,7 +898,7 @@ function renderAssessmentResults() {
                     ${escapeHTML(result.status)}
                 </span>
             </td>
-            <td>${escapeHTML(result.file_name || "Not submitted")}</td>
+            <td>${fileActions}</td>
             <td>${escapeHTML(result.mark ?? "—")}</td>
             <td>${escapeHTML(result.grade || "—")}</td>
             <td>${actionButton}</td>
@@ -803,38 +923,60 @@ $id("resultStatusFilter").addEventListener(
     renderAssessmentResults
 );
 
+// grade / cancel submission
 $id("resultsTableBody").addEventListener("click", async function (event) {
+    const fileButton = event.target.closest("button[data-file-action]");
+
+    if (fileButton) {
+        const resultId = Number(fileButton.dataset.id);
+        const result = results.find(item => Number(item.result_id) === resultId);
+
+        if (!result || !result.file_name) return;
+
+        try {
+            fileButton.disabled = true;
+
+            if (fileButton.dataset.fileAction === "view") {
+                await assessmentApi.viewResultFile(resultId);
+            } else if (fileButton.dataset.fileAction === "download") {
+                await assessmentApi.downloadResultFile(resultId, result.file_name);
+            }
+        } catch (error) {
+            showError(error, "Unable to access the submitted document.");
+        } finally {
+            fileButton.disabled = false;
+        }
+
+        return;
+    }
+
     const button = event.target.closest("button[data-result-action]");
 
     if (!button) return;
 
     const resultId = Number(button.dataset.id);
-
-    const result = results.find(
-        item => Number(item.result_id) === resultId
-    );
+    const result = results.find(item => Number(item.result_id) === resultId);
 
     if (!result) return;
 
     if (button.dataset.resultAction === "grade") {
-        if (!selectedAssessment) return;
+        if (!selectedAssessment || normalize(result.status) !== "submitted") return;
 
         $id("gradeResultId").value = result.result_id;
-        $id("gradeEmployeeName").textContent =
-            `Employee: ${result.employee_name}`;
+        $id("gradeEmployeeName").textContent = `Employee: ${result.employee_name}`;
         $id("gradeMark").value = result.mark ?? "";
         $id("gradeMark").max = selectedAssessment.total_mark;
         $id("gradeValue").value = result.grade || "";
         $id("gradeFeedback").value = result.feedback || "";
-        $id("gradeMaximum").textContent =
-            `Maximum marks: ${selectedAssessment.total_mark}`;
+        $id("gradeMaximum").textContent = `Maximum marks: ${selectedAssessment.total_mark}`;
 
         gradeModal.show();
-
         return;
     }
 
     if (button.dataset.resultAction === "cancel") {
+        if (normalize(result.status) !== "pending") return;
+
         const confirmation = await Swal.fire({
             title: "Cancel this attempt?",
             input: "text",
@@ -866,9 +1008,9 @@ $id("resultsTableBody").addEventListener("click", async function (event) {
     }
 });
 
+// Save grade
 $id("gradeForm").addEventListener("submit", async function (event) {
     event.preventDefault();
-
     if (!selectedAssessment) return;
 
     const mark = Number($id("gradeMark").value);
@@ -910,12 +1052,11 @@ $id("gradeForm").addEventListener("submit", async function (event) {
     }
 });
 
+
+// employee assessment page
 async function initializeEmployeePage() {
     $id("pageHeading").textContent = "My Assessments";
-
-    $id("pageSubheading").textContent =
-        "View your assigned assessments, submit work and check feedback.";
-
+    $id("pageSubheading").textContent = "View your assigned assessments, submit work and check feedback.";
     $id("createSection").classList.add("d-none");
     $id("assessmentSection").classList.add("d-none");
     $id("submissionSection").classList.add("d-none");
@@ -928,11 +1069,8 @@ async function initializeEmployeePage() {
 async function loadMyAssessments() {
     try {
         const response = await assessmentApi.getMine();
-
         myAssessments = extractList(response);
-
         $id("countAssessments").textContent = myAssessments.length;
-
         renderMyAssessments();
     } catch (error) {
         showError(error, "Unable to load your assigned assessments.");
@@ -948,13 +1086,9 @@ function renderMyAssessments() {
         const batch = normalize(assessment.batch_id);
         const assessmentStatus = normalize(assessment.status);
 
-        const matchesSearch =
-            !searchText ||
-            title.includes(searchText) ||
-            batch.includes(searchText);
+        const matchesSearch = !searchText || title.includes(searchText) || batch.includes(searchText);
 
-        const matchesStatus =
-            !selectedStatus || assessmentStatus === selectedStatus;
+        const matchesStatus = !selectedStatus || assessmentStatus === selectedStatus;
 
         return matchesSearch && matchesStatus;
     });
@@ -985,9 +1119,7 @@ function renderMyAssessments() {
         }
 
         const column = document.createElement("div");
-
         column.className = "col-lg-6";
-
         column.innerHTML = `
             <div class="card assessment-card">
                 <div class="card-body">
@@ -1049,17 +1181,13 @@ function renderMyAssessments() {
 }
 
 $id("mySearch").addEventListener("input", renderMyAssessments);
+$id("myStatusFilter").addEventListener("change",renderMyAssessments);
 
-$id("myStatusFilter").addEventListener(
-    "change",
-    renderMyAssessments
-);
 
+// employee submission modal
 $id("myAssessmentList").addEventListener("click", function (event) {
     const button = event.target.closest("button[data-submit-id]");
-
     if (!button) return;
-
     $id("submitResultId").value = button.dataset.submitId;
     $id("submitTitle").textContent = button.dataset.title;
     $id("submissionFile").value = "";
@@ -1067,11 +1195,10 @@ $id("myAssessmentList").addEventListener("click", function (event) {
     submitModal.show();
 });
 
+// submit assessment files
 $id("submitForm").addEventListener("submit", async function (event) {
     event.preventDefault();
-
     const file = $id("submissionFile").files[0];
-
     if (!file) {
         Swal.fire(
             "Select a file",
@@ -1102,15 +1229,9 @@ $id("submitForm").addEventListener("submit", async function (event) {
     }
 
     try {
-        await assessmentApi.submitResult(
-            Number($id("submitResultId").value),
-            file
-        );
-
+        await assessmentApi.submitResult(Number($id("submitResultId").value),file);
         submitModal.hide();
-
         await loadMyAssessments();
-
         Swal.fire(
             "Submitted",
             "Your assessment has been submitted successfully.",
@@ -1120,3 +1241,4 @@ $id("submitForm").addEventListener("submit", async function (event) {
         showError(error, "Unable to submit assessment.");
     }
 });
+

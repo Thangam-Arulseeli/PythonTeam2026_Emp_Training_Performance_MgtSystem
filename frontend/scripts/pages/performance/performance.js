@@ -1,8 +1,8 @@
 
-import authApi from "../api/auth/auth_api.js";
-import performanceApi from "../api/evaluation/performance_api.js";
-import enrollmentApi from "../api/enrollment/enrollment_api.js";
-import { logout } from "../utils/auth_guard.js";
+import authApi from "../../api/auth/auth_api.js";
+import performanceApi from "../../api/evaluation/performance_api.js";
+import enrollmentApi from "../../api/enrollment/enrollment_api.js";
+import { logout } from "../../utils/auth_guard.js";
 
 $(document).ready(async function () {
     const staffSection = $("#staffSection");
@@ -111,6 +111,7 @@ $(document).ready(async function () {
     async function initializePage() {
         try {
             const profile = await authApi.getProfile();
+            console.log("Logged-in employee profile:", profile);
             currentRole = profile.role?.toLowerCase();
             $("#userRole").text(
                 currentRole.charAt(0).toUpperCase() +
@@ -427,11 +428,9 @@ $(document).ready(async function () {
         );
 
         resultSection.removeClass("d-none");
-
         evaluationSection.removeClass("d-none");
 
         updateSaveButton(true);
-
         evaluationSection[0].scrollIntoView({
             behavior: "smooth"
         });
@@ -451,9 +450,7 @@ $(document).ready(async function () {
         ];
 
         for (const score of scores) {
-
             if (!Number.isFinite(score) || score < 0 || score > 100) {
-
                 showAlert(
                     "All skill scores must be between 0 and 100.",
                     "warning"

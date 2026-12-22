@@ -21,7 +21,7 @@ TrainerService = Annotated[
 
 
 router = APIRouter(
-    prefix="/api/trainers",
+    prefix="/trainers",
     tags=["Trainers"],
 )
 
