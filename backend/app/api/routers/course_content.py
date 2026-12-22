@@ -10,7 +10,7 @@ from app.schemas.course_content_schema import (
 from app.services.interfaces.course_content_service import CourseContentService
 
 router = APIRouter(
-    prefix="/courses",
+    prefix="/api/courses",
     tags=["Course Contents"],
 )
 

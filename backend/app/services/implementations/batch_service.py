@@ -111,11 +111,6 @@ class BatchServiceImpl(BatchService):
             )
         if start_date is not None and end_date is not None:
             self.validate_dates(start_date, end_date)
-            today = date.today()
-            if start_date > today or end_date > today:
-                raise UnprocessableEntityException(
-                    "Search start_date and end_date cannot be after today"
-                )
 
         skip = max(0, skip)
         limit = max(1, limit)
