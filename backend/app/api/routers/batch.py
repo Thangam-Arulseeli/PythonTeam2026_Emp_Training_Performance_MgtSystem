@@ -1,6 +1,6 @@
 from datetime import date
 
-from fastapi import APIRouter, Depends, Query, status
+from fastapi import APIRouter, Depends, Query, status,HTTPException
 
 from app.api.dependencies.auth import get_current_user, require_roles
 from app.api.dependencies.batch_dependencies import get_batch_service
@@ -16,8 +16,19 @@ from app.schemas.batchSchema import (
 )
 from app.services.interfaces.batch_service import BatchService
 
+from app.core.enums import EnrollmentStatus
+from app.api.dependencies.employee import get_employee_repository
+from app.api.dependencies.enrollment_dependencies import get_enrollment_service
+
+from app.repositories.interfaces.employee_repository_interface import (
+    EmployeeRepositoryInterface,
+)
+from app.services.interfaces.enrollment_service import (
+    EnrollmentServiceInterface,
+)
+
 router = APIRouter(
-    prefix="/batches",
+    prefix="/api/batches",
     tags=["Batches"],
 )
 
@@ -103,6 +114,51 @@ async def get_batches_by_trainer(
 ) -> BatchListResponse:
     """Return batches assigned to a trainer; admins and trainers may access it."""
     return await service.get_batches_by_trainer(trainer_id)
+
+
+
+
+@router.get(
+    "/my-enrolled",
+    response_model=list[BatchResponse],
+    summary="Get batches enrolled by the logged-in employee",
+)
+async def get_my_enrolled_batches(
+    current_user: User = Depends(require_roles("employee")),
+    employee_repo: EmployeeRepositoryInterface = Depends(get_employee_repository),
+    enrollment_service: EnrollmentServiceInterface = Depends(get_enrollment_service),
+    batch_service: BatchService = Depends(get_batch_service),
+) -> list[BatchResponse]:
+    """Return only batches belonging to the logged-in employee's enrollments."""
+    employee = await employee_repo.get_employee_by_email(current_user.email)
+
+    if employee is None or not employee.is_active:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Active employee not found",
+            
+        )
+
+    enrollments = await enrollment_service.get_enrollments_by_employee(
+        employee_id=employee.employee_id,
+        current_user=current_user,
+    )
+
+    # exclude cancelled enrollments and avoid duplicate batch IDs
+    batch_ids = {
+        enrollment.batch.id
+        for enrollment in enrollments
+        if enrollment.status != EnrollmentStatus.CANCELLED
+    }
+
+    # get the complete batch details
+    batches = []
+
+    for batch_id in sorted(batch_ids):
+        batch = await batch_service.get_batch(batch_id)
+        batches.append(batch)
+
+    return batches
 
 
 @router.get(

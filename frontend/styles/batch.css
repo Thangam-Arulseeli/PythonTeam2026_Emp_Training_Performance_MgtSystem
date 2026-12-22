@@ -1,0 +1,86 @@
+.page-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.filter-panel,
+.batch-table-wrap {
+  background-color: #fff;
+  border: 1px solid var(--skilltrack-light);
+  box-shadow: 0 0.25rem 0.75rem rgb(51 35 30 / 6%);
+}
+
+.table {
+  min-width: 920px;
+  margin-bottom: 0;
+}
+
+.table thead th {
+  color: var(--skilltrack-dark);
+  border-bottom-color: var(--skilltrack-light);
+  white-space: nowrap;
+}
+
+#batch-table tr:hover td {
+    background-color: #f3e5dc !important;
+    transition: background-color 0.2s ease;
+}
+
+.status-pill {
+  display: inline-block;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.status-completed {
+  background-color: #e6f4ea;
+  color: #1e6b3a;
+}
+
+s
+.action-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  min-width: 185px;
+}
+
+.status-pill {
+  display: inline-block;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.status-not-started {
+  background-color: #e9ecef;
+  color: #495057;
+}
+
+.status-in-progress {
+  background-color: #dbeafe;
+  color: #1d4ed8;
+}
+
+.status-paused {
+  background-color: #fff3cd;
+  color: #856404;
+}
+
+.status-completed {
+  background-color: #d1e7dd;
+  color: #0f5132;
+}
+
+@media (max-width: 576px) {
+  .page-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
