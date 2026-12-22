@@ -464,6 +464,7 @@ async function loadSummaryCounts() {
         }
 
         let pendingCount = 0;
+        let submittedCount = 0;
         let gradedCount = 0;
 
         const resultResponses = await Promise.all(
@@ -475,12 +476,14 @@ async function loadSummaryCounts() {
             extractList(response).forEach(result => {
                 const status = normalize(result.status);
                 if (status === "pending") pendingCount++;
+                if (status === "submitted") submittedCount++;
                 if (status === "graded") gradedCount++;
             });
         });
 
         $id("countAssessments").textContent = allRecords.length;
         $id("countActive").textContent = pendingCount;
+        $id("countSubmitted").textContent = submittedCount;
         $id("countCompleted").textContent = gradedCount;
     } catch (error) {
         console.error("Unable to load assessment summary:", error);

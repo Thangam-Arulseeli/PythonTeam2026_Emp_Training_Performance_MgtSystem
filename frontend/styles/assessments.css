@@ -1,4 +1,3 @@
-
 body {
     background: #fbf7f4;
     color: #33231e;
@@ -35,6 +34,16 @@ h1, h2, h3, h4, h5, h6 {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+/* Main content width */
+.assessment-container {
+    max-width: 1140px;
+    margin: 0 auto;
+    padding-left: 24px;
+    padding-right: 24px;
 }
 
 .section-eyebrow {
@@ -120,10 +129,13 @@ h1, h2, h3, h4, h5, h6 {
     padding: 9px 12px;
     border: 1px solid #d9b18e;
     border-radius: 8px;
-    background-color: #fff;
-    color: #33231e;
+    background-color: var(--skilltrack-background);
+    color: var(--skilltrack-text);
     font-size: 0.9rem;
-    transition: border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
+    font-weight: 500;
+    transition: border-color 180ms ease,
+                box-shadow 180ms ease,
+                background-color 180ms ease;
 }
 
 textarea.form-control {
@@ -135,10 +147,23 @@ textarea.form-control {
     font-size: 0.86rem;
 }
 
+.form-select option {
+    background-color: var(--skilltrack-background);
+    color: var(--skilltrack-text);
+}
+
+.form-control:hover,
+.form-select:hover {
+    border-color: #a67564;
+}
+
 .form-control:focus,
 .form-select:focus {
+    background-color: #fff;
+    color: var(--skilltrack-text);
     border-color: #a67564;
-    box-shadow: 0 0 0 3px rgb(166 117 100 / 18%);
+    box-shadow: 0 0 0 0.25rem rgb(166 117 100 / 18%);
+    outline: none;
 }
 
 .form-control.is-valid,
@@ -171,7 +196,11 @@ textarea.form-control {
     border-radius: 8px;
     font-size: 0.86rem;
     font-weight: 600;
-    transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+    transition: color 180ms ease,
+                background-color 180ms ease,
+                border-color 180ms ease,
+                box-shadow 180ms ease,
+                transform 180ms ease;
 }
 
 .btn:hover:not(:disabled) {
@@ -281,7 +310,9 @@ textarea.form-control {
     height: 100%;
     border: 1px solid #eadbd0;
     border-radius: 12px;
-    transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+    transition: transform 180ms ease,
+                box-shadow 180ms ease,
+                border-color 180ms ease;
 }
 
 .assessment-card:hover {
@@ -320,6 +351,7 @@ textarea.form-control {
     font-size: 0.8rem;
 }
 
+/* Keyboard Focus */
 .btn:focus-visible,
 .form-control:focus-visible,
 .form-select:focus-visible {
@@ -330,6 +362,12 @@ textarea.form-control {
 @media (max-width: 768px) {
     main.container {
         padding-top: 22px !important;
+    }
+
+    .assessment-container {
+        max-width: 100%;
+        padding-left: 16px;
+        padding-right: 16px;
     }
 
     .app-card .card-body {
