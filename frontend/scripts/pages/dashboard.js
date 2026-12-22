@@ -11,7 +11,21 @@ const escapeHtml = (value = "") => String(value).replace(/[&<>"']/g, (character)
 const dateLabel = (value) => value ? new Date(`${String(value).slice(0, 10)}T00:00:00`).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }) : "—";
 const apiError = (error) => error?.responseJSON?.detail || error?.responseJSON?.message || error?.statusText || "The request could not be completed.";
 
-$("[data-logout]").on("click", () => void logout());
+$("[data-logout]").on("click", async () => {
+  if (role !== "admin") {
+    await logout();
+    return;
+  }
+  const confirmation = await Swal.fire({
+    icon: "question",
+    title: "Log out?",
+    text: "Are you sure you want to log out?",
+    showCancelButton: true,
+    confirmButtonText: "Log out",
+    cancelButtonText: "Stay logged in",
+  });
+  if (confirmation.isConfirmed) await logout();
+});
 
 async function start() {
   if (!await guardDashboard(role)) return;

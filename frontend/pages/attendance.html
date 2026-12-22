@@ -45,7 +45,7 @@
         </button>
       </header>
       <div class="alert alert-danger d-none" id="pageError" role="alert"></div>
-      <section class="row g-3 mb-4" aria-live="polite">
+      <section class="row g-3 mb-4">
         <div class="col-6 col-lg-3">
           <article class="metric-card">
             <span class="metric-label">Sessions shown</span
@@ -77,7 +77,6 @@
       </section>
       <section
         class="panel-card mb-4 admin-attendance-view"
-        aria-labelledby="sessionsTitle"
       >
         <div
           class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3"
@@ -92,7 +91,6 @@
             <div
               class="small text-muted"
               id="sessionCount"
-              aria-live="polite"
             ></div>
             <button class="btn btn-primary" id="createSession" type="button">
               Create session
@@ -100,11 +98,11 @@
           </div>
         </div>
         <div class="row g-2 align-items-end mb-3">
-          <div class="col-sm-6 col-lg-3">
+          <div class="col-sm-6 col-lg-2">
             <label class="form-label" for="dateFilter">Session date</label
             ><input class="form-control" id="dateFilter" type="date" />
           </div>
-          <div class="col-sm-6 col-lg-3">
+          <div class="col-sm-6 col-lg-2">
             <label class="form-label" for="sessionStatus">Session status</label
             ><select class="form-select" id="sessionStatus">
               <option value="">All statuses</option>
@@ -113,7 +111,7 @@
               <option value="cancelled">Cancelled</option>
             </select>
           </div>
-          <div class="col-sm-8 col-lg-4">
+          <div class="col-sm-8 col-lg-3">
             <label class="form-label" for="sessionSearch">Search topics</label
             ><input
               class="form-control"
@@ -123,7 +121,11 @@
               placeholder="Enter at least 2 characters"
             />
           </div>
-          <div class="col-sm-4 col-lg-2 d-grid">
+          <div class="col-sm-4 col-lg-2">
+            <label class="form-label" for="batchIdFilter">Batch ID</label>
+            <input class="form-control" id="batchIdFilter" type="number" min="1" step="1" placeholder="Any batch" />
+          </div>
+          <div class="col-sm-4 col-lg-2 d-grid ms-lg-auto">
             <button class="btn btn-primary" id="applyFilters" type="button">
               Apply filters
             </button>
@@ -172,7 +174,6 @@
       <section
         class="panel-card admin-attendance-view"
         id="rosterPanel"
-        aria-labelledby="rosterTitle"
       >
         <div
           class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3"
@@ -224,7 +225,6 @@
           <div
             class="col-md-4 small text-muted d-flex align-items-center"
             id="rosterCount"
-            aria-live="polite"
           ></div>
         </div>
         <div class="table-responsive">
@@ -250,7 +250,6 @@
       <section
         class="panel-card d-none"
         id="employeeHistory"
-        aria-labelledby="employeeHistoryTitle"
       >
         <div
           class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3"
@@ -267,7 +266,6 @@
           <div
             class="small text-muted"
             id="historyCount"
-            aria-live="polite"
           ></div>
         </div>
         <div class="table-responsive">
@@ -312,8 +310,6 @@
       class="modal fade"
       id="sessionModal"
       tabindex="-1"
-      aria-labelledby="sessionModalTitle"
-      aria-hidden="true"
     >
       <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
@@ -325,7 +321,6 @@
               class="btn-close"
               type="button"
               data-bs-dismiss="modal"
-              aria-label="Close"
             ></button>
           </div>
           <form id="sessionForm" novalidate>
@@ -363,6 +358,15 @@
                   maxlength="200"
                   required
                 />
+              </div>
+              <div class="mb-3 d-none" id="sessionStatusField">
+                <label class="form-label" for="sessionEditStatus">Status</label>
+                <select class="form-select" id="sessionEditStatus" name="status" required>
+                  <option value="scheduled">Scheduled</option>
+                  <option value="completed">Completed</option>
+                  <option value="cancelled">Cancelled</option>
+                </select>
+                <div class="form-text">Completing a session finalizes any unmarked attendance.</div>
               </div>
               <div class="row g-3">
                 <div class="col-12">
@@ -425,6 +429,21 @@
               </button>
             </div>
           </form>
+        </div>
+      </div>
+    </div>
+    <div
+      class="modal fade"
+      id="sessionDetailsModal"
+      tabindex="-1"
+    >
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h2 class="modal-title fs-5" id="sessionDetailsTitle">Session details</h2>
+            <button class="btn-close" type="button" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body" id="sessionDetailsBody"></div>
         </div>
       </div>
     </div>

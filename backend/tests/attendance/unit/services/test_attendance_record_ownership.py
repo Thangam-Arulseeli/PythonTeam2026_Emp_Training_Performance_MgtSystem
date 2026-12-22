@@ -120,3 +120,25 @@ async def test_trainer_cannot_update_another_trainers_session(record_dependencie
         await deps.service.update_record_status(4, AttendanceStatus.PRESENT, make_user(1))
 
     deps.repository.update_status.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+async def test_admin_can_update_attendance_after_session_finalization(record_dependencies):
+    deps = record_dependencies
+    finalized_session = make_session(owner_id=99)
+    finalized_session.status = AttendanceSessionStatus.COMPLETED
+    deps.repository.get_by_id.return_value = SimpleNamespace(
+        id=4,
+        status=AttendanceStatus.PRESENT,
+        session=finalized_session,
+    )
+    deps.repository.update_status.return_value = SimpleNamespace(
+        id=4, status=AttendanceStatus.ABSENT
+    )
+    admin = SimpleNamespace(user_id=7, role="admin", email="admin@test.com")
+
+    result = await deps.service.update_record_status(4, AttendanceStatus.ABSENT, admin)
+
+    assert result.status == AttendanceStatus.ABSENT
+    deps.repository.update_status.assert_awaited_once()
+    deps.db.commit.assert_awaited_once()

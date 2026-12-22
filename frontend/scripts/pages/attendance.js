@@ -11,6 +11,7 @@ const PAGE_SIZE = 20;
 const state = { role: "", userId: null, offset: 0, total: 0, sessions: [], selectedSession: null, roster: [], records: [], batches: [], loading: false };
 const $ = (selector) => window.jQuery(selector);
 let sessionModal;
+let sessionDetailsModal;
 
 function escapeHtml(value) {
   return String(value ?? "").replace(/[&<>"']/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]);
@@ -23,7 +24,7 @@ function apiError(error) {
 function dateLabel(value) {
   if (!value) return "—";
   const date = new Date(`${value}T00:00:00`);
-  return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+  return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString("en-GB", { day: "2-digit", month: "2-digit", year: "numeric" });
 }
 
 function statusBadge(status) {
@@ -36,7 +37,17 @@ function showPageError(error) {
 }
 
 async function initialize() {
-  $("[data-logout]").on("click", () => void logout());
+  $("[data-logout]").on("click", async () => {
+    const confirmation = await Swal.fire({
+      icon: "question",
+      title: "Log out?",
+      text: "Are you sure you want to log out?",
+      showCancelButton: true,
+      confirmButtonText: "Log out",
+      cancelButtonText: "Stay logged in",
+    });
+    if (confirmation.isConfirmed) await logout();
+  });
   try {
     if (!sessionStorage.getItem("access_token") && !sessionStorage.getItem("refresh_token")) {
       window.location.href = "../index.html";
@@ -55,9 +66,8 @@ async function initialize() {
       return;
     }
     sessionStorage.setItem("role", state.role);
-    $("#attendanceRole").text(state.role === "admin" ? "Administrator" : "Trainer");
+    $("#attendanceRole").text(profile.username || profile.email || "Account");
     if (state.role === "employee") {
-      $("#attendanceRole").text("Employee");
       $(".admin-attendance-view").addClass("d-none");
       $("#employeeHistory").removeClass("d-none");
       $(".metric-label").eq(0).text("Total records");
@@ -74,6 +84,7 @@ async function initialize() {
     }
     bindEvents();
     sessionModal = bootstrap.Modal.getOrCreateInstance(document.getElementById("sessionModal"));
+    sessionDetailsModal = bootstrap.Modal.getOrCreateInstance(document.getElementById("sessionDetailsModal"));
     await loadBatches();
     await loadSessions();
   } catch (error) {
@@ -126,6 +137,7 @@ function bindEvents() {
     if (!session) return;
     if (event.currentTarget.dataset.sessionAction === "edit") openSessionForm(session);
     if (event.currentTarget.dataset.sessionAction === "cancel") void cancelSession(session);
+    if (event.currentTarget.dataset.sessionAction === "details") openSessionDetails(session);
   });
   $("#createSession").on("click", () => openSessionForm());
   $("#sessionForm").on("submit", (event) => void saveSession(event));
@@ -182,9 +194,12 @@ function canManageSession(session) {
 
 function openSessionForm(session = null) {
   const form = document.getElementById("sessionForm");
+  if (session) state.selectedSession = session;
   form.reset();
   $("#sessionFormError").addClass("d-none").text("");
   $("#sessionModalTitle").text(session ? "Edit attendance session" : "Create attendance session");
+  $("#sessionStatusField").toggleClass("d-none", !session);
+  if (session) renderSessions();
   $("#saveSession").text(session ? "Save changes" : "Create session");
   $("#saveSession").prop("disabled", !session && state.batches.length === 0);
   $("#noBatchNotice").toggleClass("d-none", Boolean(session) || state.batches.length > 0);
@@ -192,11 +207,28 @@ function openSessionForm(session = null) {
   $(form.elements.batch_id).val(session?.batch_id || "").prop("disabled", Boolean(session));
   $("#sessionBatchHelp").toggleClass("d-none", Boolean(session));
   $(form.elements.topic).val(session?.topic || "");
+  $(form.elements.status).val(session?.status || "scheduled");
   $(form.elements.session_date).val(session?.session_date || "");
   $(form.elements.start_time).val(session?.start_time?.slice(0, 5) || "");
   $(form.elements.end_time).val(session?.end_time?.slice(0, 5) || "");
   $(form.elements.description).val(session?.description || "");
   sessionModal.show();
+}
+
+function openSessionDetails(session) {
+  state.selectedSession = session;
+  renderSessions();
+  $("#sessionDetailsTitle").text(session.topic);
+  const details = [
+    ["Date", dateLabel(session.session_date)],
+    ["Time", `${session.start_time} – ${session.end_time}`],
+    ["Batch ID", `#${session.batch_id}`],
+    ["Status", session.status],
+    ["Description", session.description || "No description provided."],
+    ["Created by", session.created_by_user_id == null ? "Legacy session" : `User #${session.created_by_user_id}`],
+  ];
+  $("#sessionDetailsBody").html(`<dl class="row mb-0">${details.map(([label, value]) => `<dt class="col-sm-4">${escapeHtml(label)}</dt><dd class="col-sm-8">${escapeHtml(value)}</dd>`).join("")}</dl>`);
+  sessionDetailsModal.show();
 }
 
 async function saveSession(event) {
@@ -220,16 +252,27 @@ async function saveSession(event) {
     end_time: values.end_time,
     description: values.description.trim() || null,
   };
+  const session = sessionId ? state.sessions.find((item) => item.id === Number(sessionId)) : null;
+  const finalizeAfterUpdate = Boolean(session && values.status === "completed" && session.status !== "completed");
   if (!sessionId) {
     payload.batch_id = Number(values.batch_id);
     payload.status = "scheduled";
+  } else if (!finalizeAfterUpdate && values.status !== "completed") {
+    payload.status = values.status;
   }
   $("#saveSession").prop("disabled", true);
   try {
-    if (sessionId) await attendanceSessionApi.update(sessionId, payload);
+    if (sessionId) {
+      await attendanceSessionApi.update(sessionId, payload);
+      if (finalizeAfterUpdate) await attendanceSessionApi.complete(sessionId);
+    }
     else await attendanceSessionApi.create(payload);
     sessionModal.hide();
     await loadSessions();
+    if (sessionId) {
+      const refreshedSession = state.sessions.find((item) => item.id === Number(sessionId));
+      if (refreshedSession) await selectSession(refreshedSession);
+    }
     await Swal.fire({ icon: "success", title: sessionId ? "Session updated" : "Session created", timer: 1300, showConfirmButton: false });
   } catch (error) {
     $("#sessionFormError").text(apiError(error)).removeClass("d-none");
@@ -272,9 +315,11 @@ async function loadSessions() {
   const date = $("#dateFilter").val();
   const status = $("#sessionStatus").val();
   const topic = $("#sessionSearch").val().trim();
+  const batchId = $("#batchIdFilter").val();
   if (date) params.session_date = date;
   if (status) params.status = status;
   if (topic.length >= 2) params.topic = topic;
+  if (batchId) params.batch_id = Number(batchId);
   try {
     const response = await attendanceSessionApi.getAll(params);
     state.sessions = response.results || [];
@@ -308,6 +353,7 @@ function renderSessions() {
       actions.push(`<button class="btn btn-sm btn-outline-primary" type="button" data-session-action="edit" data-id="${session.id}">Edit</button>`);
       if (session.status === "scheduled") actions.push(`<button class="btn btn-sm btn-outline-danger" type="button" data-session-action="cancel" data-id="${session.id}">Cancel</button>`);
     }
+    actions.push(`<button class="btn btn-sm btn-outline-secondary" type="button" data-session-action="details" data-id="${session.id}">View details</button>`);
     return `<tr class="${selected}" data-session-id="${session.id}" tabindex="0"><td><strong>${escapeHtml(session.topic)}</strong><div class="small text-muted">Session #${session.id}</div></td><td>${dateLabel(session.session_date)}<div class="small text-muted">${escapeHtml(session.start_time)} – ${escapeHtml(session.end_time)}</div></td><td>Batch #${session.batch_id}</td><td>${escapeHtml(owner)}</td><td>${statusBadge(session.status)}</td><td class="text-end"><div class="d-flex justify-content-end flex-wrap gap-1">${actions.join("")}</div></td></tr>`;
   }).join(""));
 }
@@ -423,7 +469,7 @@ async function finalizeSession() {
   const confirmation = await Swal.fire({
     icon: "warning",
     title: "Finalize attendance?",
-    text: "The backend finalizes any missing attendance records as present, then makes this session read only.",
+    text: "The backend fills any unmarked attendance as present. Attendance can still be edited afterward.",
     showCancelButton: true,
     confirmButtonText: "Finalize attendance",
   });

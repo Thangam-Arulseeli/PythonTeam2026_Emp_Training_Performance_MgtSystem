@@ -490,6 +490,7 @@ async def test_session_summary_success(session_dependencies):
     d.repository.get_by_id.return_value = session
 
     d.repository.get_session_attendance_summary.return_value = {
+        "total_enrollments": 10,
         "total_records": 10,
         "present": 8,
         "absent": 2,
@@ -512,6 +513,7 @@ async def test_session_summary_cancelled(session_dependencies):
     d.repository.get_by_id.return_value = session
 
     d.repository.get_session_attendance_summary.return_value = {
+        "total_enrollments": 10,
         "total_records": 10,
         "present": 8,
         "absent": 2,
@@ -528,6 +530,7 @@ async def test_session_summary_zero_records(session_dependencies):
     d.repository.get_by_id.return_value = make_session()
 
     d.repository.get_session_attendance_summary.return_value = {
+        "total_enrollments": 0,
         "total_records": 0,
         "present": 0,
         "absent": 0,
@@ -536,3 +539,24 @@ async def test_session_summary_zero_records(session_dependencies):
     result = await d.service.get_session_summary(1, make_user())
 
     assert result["attendance_percentage"] == 0.0
+
+
+@pytest.mark.asyncio
+async def test_session_summary_counts_enrollments_without_records_as_unmarked(
+    session_dependencies,
+):
+    d = session_dependencies
+    d.repository.get_by_id.return_value = make_session()
+    d.repository.get_session_attendance_summary.return_value = {
+        "total_enrollments": 8,
+        "total_records": 3,
+        "present": 2,
+        "absent": 1,
+    }
+
+    result = await d.service.get_session_summary(1, make_user())
+
+    assert result["total enrollments"] == 8
+    assert result["unmarked"] == 5
+    assert result["attendance_percentage"] == 25.0
+    d.repository.get_session_attendance_summary.assert_awaited_once_with(1, 10)
