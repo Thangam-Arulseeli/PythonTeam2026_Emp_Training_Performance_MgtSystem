@@ -1,4 +1,4 @@
-import trainerApi from "../../api/trainer/trainer_local_api.js";
+import trainerApi from "../../api/trainer/trainer_api.js";
 import { guardDashboard, logout } from "../../utils/auth_guard.js";
 import { getApiErrorMessage, showApiError } from "../../utils/error_handler.js";
 import { loadOverview } from "./overview.js";

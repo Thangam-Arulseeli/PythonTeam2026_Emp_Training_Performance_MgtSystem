@@ -1,8 +1,8 @@
 import attendanceSessionApi from "../../api/attendance/attendance_session_api.js";
 import enrollmentApi from "../../api/enrollment/enrollment_api.js";
 import assessmentApi from "../../api/evaluation/assessment_api.js";
-import batchApi from "../../api/trainer/batch_local_api.js";
-import courseApi from "../../api/trainer/course_local_api.js";
+import batchApi from "../../api/batch/batch_api.js";
+import courseApi from "../../api/course/course_api.js";
 import { showApiError } from "../../utils/error_handler.js";
 import {
   escapeHtml,
