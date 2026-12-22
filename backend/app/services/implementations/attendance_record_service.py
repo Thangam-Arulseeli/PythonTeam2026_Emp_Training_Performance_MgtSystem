@@ -52,10 +52,6 @@ class AttendanceRecordService(AttendanceRecordServiceInterface):
             raise ConflictException("The enrollment id is not enrolled in this batch")
 
         if user.role == "trainer":
-            if attendance_session.created_by_user_id != user.user_id:
-                raise NotAuthorizedException(
-                    "Trainers can mark attendance only for sessions they created"
-                )
             trainer = await self.trainer_repository.get_trainer_by_email(user.email)
             if trainer is None:
                 raise NotFoundException("Cannot find your trainer profile")
@@ -87,20 +83,12 @@ class AttendanceRecordService(AttendanceRecordServiceInterface):
         if record is None:
             raise NotFoundException(f"Record with id {record_id} not found")
 
-        if user.role == "trainer" and record.session.created_by_user_id != user.user_id:
-            raise NotAuthorizedException(
-                "Trainers can update attendance only for sessions they created"
-            )
-        if user.role == "trainer":
-            trainer = await self.trainer_repository.get_trainer_by_email(user.email)
-            if trainer is None:
-                raise NotFoundException("Cannot find your trainer profile")
-            if record.session.batch.trainer_id != trainer.trainer_id:
-                raise NotAuthorizedException(
-                    "You are not assigned to this session's batch"
-                )
         if record.status == status:
             return record
+        if user.role == "trainer" and record.marked_by_user.user_id != user.user_id:
+            raise NotAuthorizedException(
+                "you are not allowed to perform this operation"
+            )
         if record.session.status == AttendanceSessionStatus.CANCELLED:
             raise ConflictException("Session is cancelled, cannot mark attendance")
 
