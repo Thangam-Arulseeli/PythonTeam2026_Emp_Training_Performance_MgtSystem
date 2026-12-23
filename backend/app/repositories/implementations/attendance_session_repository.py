@@ -191,8 +191,12 @@ class AttendanceSessionRepository(AttendanceSessionRepositoryInterface):
         await self.db.refresh(attendance_session)
         return attendance_session
 
-    async def get_session_attendance_summary(self, session_id: int):
+    async def get_session_attendance_summary(self, session_id: int, batch_id: int):
         query = select(
+            select(func.count(Enrollment.enrollment_id))
+            .where(Enrollment.batch_id == batch_id)
+            .scalar_subquery()
+            .label("total_enrollments"),
             func.count(AttendanceRecord.id).label("total_records"),
             func.count(
                 case((AttendanceRecord.status == AttendanceStatus.PRESENT, 1))
