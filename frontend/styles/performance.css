@@ -1,0 +1,266 @@
+body {
+    background-color: #fbf7f4;
+    color: #33231e;
+}
+
+.page-heading h1 {
+    color: #723e31;
+}
+
+.page-heading p.text-uppercase {
+    color: #a67564;
+    letter-spacing: 1px;
+}
+
+.navbar {
+    background-color: #ffffff;
+    border-bottom: 1px solid #eadbd0;
+}
+
+.navbar-brand {
+    color: #723e31;
+}
+
+.navbar-brand:hover {
+    color: #a67564;
+}
+
+.role-badge {
+    background-color: #f3e8df;
+    color: #723e31;
+    padding: 8px 12px;
+}
+
+.card {
+    background-color: #ffffff;
+    border: 1px solid #eadbd0;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.card:hover {
+    box-shadow: 0 5px 15px rgba(51, 35, 30, 0.08);
+}
+
+.card-header {
+    background-color: #ffffff;
+    color: #723e31;
+    font-weight: 600;
+    padding: 15px 20px;
+    border-bottom: 1px solid #eadbd0;
+}
+
+.card-body {
+    padding: 20px;
+}
+
+.summary-card {
+    border: none;
+    border-left: 4px solid #a67564;
+    text-align: center;
+}
+
+.summary-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 6px 16px rgba(114, 62, 49, 0.12);
+}
+
+.summary-icon {
+    color: #a67564;
+    font-size: 25px;
+    margin-bottom: 10px;
+}
+
+.summary-card h3 {
+    color: #723e31;
+    font-size: 27px;
+    font-weight: bold;
+}
+
+.summary-card p {
+    color: #33231e;
+    margin-bottom: 0;
+}
+
+.form-label {
+    color: #33231e;
+    font-weight: 600;
+}
+
+.form-control,
+.form-select {
+    border: 1px solid #d9b18e;
+    border-radius: 6px;
+    padding: 9px 12px;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: #a67564;
+    box-shadow: 0 0 0 3px rgba(166, 117, 100, 0.2);
+}
+
+.form-control::placeholder {
+    color: #a99a92;
+}
+
+.btn-primary {
+    background-color: #723e31;
+    border-color: #723e31;
+    transition: 0.2s ease;
+}
+
+.btn-primary:hover {
+    background-color: #a67564;
+    border-color: #a67564;
+    transform: translateY(-2px);
+}
+
+.btn-outline-primary {
+    color: #723e31;
+    border-color: #723e31;
+    transition: 0.2s ease;
+}
+
+.btn-outline-primary:hover {
+    background-color: #d9b18e;
+    border-color: #d9b18e;
+    color: #33231e;
+    transform: translateY(-2px);
+}
+
+.btn-outline-secondary:hover {
+    transform: translateY(-2px);
+}
+
+.detail-label {
+    color: #a67564;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 5px;
+}
+
+.metric-card {
+    background-color: #fbf7f4;
+    border: 1px solid #eadbd0;
+    border-radius: 8px;
+    padding: 18px;
+    height: 100%;
+    transition: 0.2s ease;
+}
+
+.metric-card:hover {
+    border-color: #a67564;
+    transform: translateY(-3px);
+}
+
+.metric-card p {
+    color: #723e31;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.metric-card h3 {
+    color: #723e31;
+    font-weight: bold;
+}
+
+.metric-card small {
+    color: #76645c;
+}
+
+.progress {
+    height: 9px;
+    background-color: #eadbd0;
+    border-radius: 10px;
+    margin-bottom: 8px;
+}
+
+.progress-bar {
+    background-color: #a67564;
+    border-radius: 10px;
+}
+
+.result-metric {
+    background-color: #fbf7f4;
+    border: 1px solid #eadbd0;
+    border-radius: 8px;
+    padding: 18px;
+    text-align: center;
+    height: 100%;
+    transition: 0.2s ease;
+}
+
+.result-metric:hover {
+    border-color: #a67564;
+    background-color: #f8eee7;
+    transform: translateY(-3px);
+}
+
+.result-metric p {
+    color: #a67564;
+    font-weight: 600;
+}
+
+.result-metric h2 {
+    color: #723e31;
+    font-weight: bold;
+}
+
+.tooltip-icon {
+    color: #a67564;
+    cursor: pointer;
+    margin-left: 4px;
+}
+
+.tooltip-icon:hover {
+    color: #723e31;
+}
+
+.tooltip .tooltip-inner {
+    background-color: #723e31;
+    color: #ffffff;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+}
+
+.bs-tooltip-top .tooltip-arrow::before {
+    border-top-color: #723e31;
+}
+
+.bs-tooltip-bottom .tooltip-arrow::before {
+    border-bottom-color: #723e31;
+}
+
+/* Empty State */
+
+.empty-icon {
+    color: #a67564;
+    font-size: 40px;
+}
+
+.alert {
+    border-radius: 8px;
+}
+
+#loadingMessage .spinner-border {
+    color: #723e31;
+}
+
+@media (max-width: 768px) {
+    .page-heading h1 {
+        font-size: 25px;
+    }
+    .card-body {
+        padding: 15px;
+    }
+    .summary-card h3 {
+        font-size: 23px;
+    }
+    .result-metric h2 {
+        font-size: 24px;
+    }
+}
+
