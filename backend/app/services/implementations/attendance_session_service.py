@@ -288,25 +288,27 @@ class AttendanceSessionService(AttendanceSessionServiceInterface):
                     "You are not allowed to perform this operation"
                 )
 
-        statistics = await self.repository.get_session_attendance_summary(session_id)
+        statistics = await self.repository.get_session_attendance_summary(
+            session_id, attendance_session.batch_id
+        )
         attendance_percentage = None
         if attendance_session.status != AttendanceSessionStatus.CANCELLED:
             attendance_percentage = (
                 round(
-                    (statistics["present"] / statistics["total_records"]) * 100,
+                    (statistics["present"] / statistics["total_enrollments"]) * 100,
                     2,
                 )
-                if statistics["total_records"] > 0
+                if statistics["total_enrollments"] > 0
                 else 0.0
             )
 
         result = {
             "session": attendance_session.id,
             "session_date": attendance_session.session_date,
-            "total enrollments": statistics["total_records"],
+            "total enrollments": statistics["total_enrollments"],
             "present": statistics["present"],
             "absent": statistics["absent"],
-            "unmarked": statistics["total_records"]
+            "unmarked": statistics["total_enrollments"]
             - statistics["present"]
             - statistics["absent"],
             "attendance_percentage": attendance_percentage,

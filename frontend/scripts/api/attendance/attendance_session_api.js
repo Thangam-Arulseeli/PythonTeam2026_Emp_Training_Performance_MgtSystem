@@ -1,4 +1,5 @@
 import BaseAPI from "../core/base_api.js";
+import { apiClient } from "../core/api_client.js";
 
 class AttendanceSessionAPI extends BaseAPI {
   constructor() {
@@ -6,7 +7,11 @@ class AttendanceSessionAPI extends BaseAPI {
   }
 
   getAll(params) {
-    return this.get("", params);
+    return apiClient.request({
+      method: "GET",
+      url: `${this.resourcePath}/`,
+      params,
+    });
   }
 
   getMine() {

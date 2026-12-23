@@ -11,14 +11,15 @@ from pydantic import (
     ValidatorFunctionWrapHandler,
     WrapValidator,
     field_validator,
+    model_validator,
 )
 from pydantic_core import PydanticCustomError
 
-FULL_NAME = {"min_length": 1, "max_length": 50}
+FULL_NAME = {"min_length": 1, "max_length": 50, "pattern": r".*\S.*"}
 
-EMAIL = {"max_length": 300}
+EMAIL = {"max_length": 254}
 
-DEPARTMENT = {"min_length": 1, "max_length": 30}
+DEPARTMENT = {"min_length": 1, "max_length": 30, "pattern": r".*\S.*"}
 
 
 def validate_phone(value: object, handler: ValidatorFunctionWrapHandler) -> str:
@@ -28,13 +29,13 @@ def validate_phone(value: object, handler: ValidatorFunctionWrapHandler) -> str:
         if exc.errors()[0]["type"] == "string_pattern_mismatch":
             raise PydanticCustomError(
                 "string_pattern_mismatch",
-                "Phone number must be 10 digits and start with 6",
+                "Phone number must be 10 digits and start with 6, 7, 8, or 9",
             ) from exc
         raise
 
 
 EmployeePhone = Annotated[
-    str, Field(pattern=r"^6[0-9]{9}$"), WrapValidator(validate_phone)
+    str, Field(pattern=r"^[6-9][0-9]{9}$"), WrapValidator(validate_phone)
 ]
 
 
@@ -80,8 +81,8 @@ def validate_employee_joining_date(
 
     today = date.today()
 
-    if not 2000 <= value.year <= 2026:
-        raise ValueError("Joining year must be between 2000 and 2026")
+    if value.year < 2000:
+        raise ValueError("Joining year must be 2000 or later")
 
     if value > today:
         raise ValueError("Joining date cannot be in the future")
@@ -109,11 +110,17 @@ class EmployeeBase(BaseModel):
 
         return value
 
+    @field_validator("email")
+    @classmethod
+    def normalize_email(cls, value: EmailStr) -> str:
+        return str(value).strip().lower()
+
 
 class EmployeeCreate(EmployeeBase):
     full_name: EmployeeNameInput = Field(**FULL_NAME)
     department: EmployeeDepartmentInput = Field(default="unassigned", **DEPARTMENT)
     phone: EmployeePhone | None = None
+    joining_date: date
 
     @field_validator("date_of_birth")
     @classmethod
@@ -124,9 +131,15 @@ class EmployeeCreate(EmployeeBase):
     @classmethod
     def validate_joining_date(
         cls,
-        value: date | None,
-    ) -> date | None:
+        value: date,
+    ) -> date:
         return validate_employee_joining_date(value)
+
+    @model_validator(mode="after")
+    def validate_date_order(self) -> "EmployeeCreate":
+        if self.date_of_birth and self.joining_date < self.date_of_birth:
+            raise ValueError("Joining date cannot be before date of birth")
+        return self
 
 
 class EmployeeUpdate(BaseModel):
@@ -155,6 +168,11 @@ class EmployeeUpdate(BaseModel):
 
         return value
 
+    @field_validator("email")
+    @classmethod
+    def normalize_email(cls, value: EmailStr | None) -> str | None:
+        return str(value).strip().lower() if value is not None else None
+
     @field_validator("date_of_birth")
     @classmethod
     def validate_dob(cls, value: date | None) -> date | None:
@@ -167,6 +185,16 @@ class EmployeeUpdate(BaseModel):
         value: date | None,
     ) -> date | None:
         return validate_employee_joining_date(value)
+
+    @model_validator(mode="after")
+    def validate_date_order(self) -> "EmployeeUpdate":
+        if (
+            self.date_of_birth is not None
+            and self.joining_date is not None
+            and self.joining_date < self.date_of_birth
+        ):
+            raise ValueError("Joining date cannot be before date of birth")
+        return self
 
 
 class EmployeeResponse(EmployeeBase):
