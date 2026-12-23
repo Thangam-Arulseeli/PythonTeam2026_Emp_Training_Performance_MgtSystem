@@ -2,7 +2,7 @@ import authApi from "../../api/auth/auth_api.js";
 import assessmentApi from "../../api/evaluation/assessment_api.js";
 import batchApi from "../../api/batch/batch_api.js";
 import trainerApi from "../../api/trainer/trainer_api.js";
-import { logout } from "../../utils/auth_guard.js";
+import { getDashboardPathForRole, logout } from "../../utils/auth_guard.js";
 
 let role = "";
 let batches = [];
@@ -251,7 +251,7 @@ $(async function () {
             return;
         }
 
-        $id("userRole").textContent = role.toUpperCase();
+        $id("dashboard-link").href = `./${getDashboardPathForRole(role)}`;
         $id("logoutBtn").addEventListener("click", logout);
 
         if (role === "employee") {

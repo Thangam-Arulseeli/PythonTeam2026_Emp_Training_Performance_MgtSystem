@@ -2,7 +2,7 @@
 import authApi from "../../api/auth/auth_api.js";
 import performanceApi from "../../api/evaluation/performance_api.js";
 import enrollmentApi from "../../api/enrollment/enrollment_api.js";
-import { logout } from "../../utils/auth_guard.js";
+import { getDashboardPathForRole, logout } from "../../utils/auth_guard.js";
 
 $(document).ready(async function () {
     const staffSection = $("#staffSection");
@@ -113,11 +113,10 @@ $(document).ready(async function () {
             const profile = await authApi.getProfile();
             console.log("Logged-in employee profile:", profile);
             currentRole = profile.role?.toLowerCase();
-            $("#userRole").text(
-                currentRole.charAt(0).toUpperCase() +
-                currentRole.slice(1)
+            $("#dashboard-link").attr(
+                "href",
+                `./${getDashboardPathForRole(currentRole)}`
             );
-
             if (currentRole === "admin" || currentRole === "trainer") {
                 staffSection.removeClass("d-none");
                 await loadEnrollments();
