@@ -53,23 +53,20 @@ Install Dependencies
 Database migrations
 ===================
  
-Apply all migrations to the PostgreSQL database configured in `.env`:
-Run migrations with the async PostgreSQL driver configured by `DATABASE_URL` settings.
- 
---Initiates the alembic
-> alembic init -t async alembic
- 
--- Creates the revision for migration 
->  alembic revision --autogenerate -m "Creating tables"
- 
--- Creates the tables in the DB
-> alembic upgrade head
- 
--- After every change in SQLAlchemy models, create a migration and review the generated file:
-> alembic revision --autogenerate -m "Describe the schema change"
- 
--- Reflects the changes in the tables in the DB
-> alembic upgrade head
+Run these commands from the `backend` directory with the virtual environment
+activated. Alembic loads the database URL from the backend `.env` file and
+uses `Base.metadata` populated by the models in `app.models`.
+
+Create a migration and review the generated file before applying it:
+
+```powershell
+alembic revision --autogenerate -m "Describe the schema change"
+alembic upgrade head
+```
+
+For an initial migration, review that the generated revision includes all
+expected tables before applying it. Do not run `alembic init` again; the
+Alembic environment is already configured in `alembic/env.py`.
  
 ---------------------------------------
  

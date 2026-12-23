@@ -75,9 +75,7 @@
           </article>
         </div>
       </section>
-      <section
-        class="panel-card mb-4 admin-attendance-view"
-      >
+      <section class="panel-card mb-4 admin-attendance-view">
         <div
           class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3"
         >
@@ -88,10 +86,7 @@
             </h2>
           </div>
           <div class="d-flex align-items-center gap-3">
-            <div
-              class="small text-muted"
-              id="sessionCount"
-            ></div>
+            <div class="small text-muted" id="sessionCount"></div>
             <button class="btn btn-primary" id="createSession" type="button">
               Create session
             </button>
@@ -123,7 +118,14 @@
           </div>
           <div class="col-sm-4 col-lg-2">
             <label class="form-label" for="batchIdFilter">Batch ID</label>
-            <input class="form-control" id="batchIdFilter" type="number" min="1" step="1" placeholder="Any batch" />
+            <input
+              class="form-control"
+              id="batchIdFilter"
+              type="number"
+              min="1"
+              step="1"
+              placeholder="Any batch"
+            />
           </div>
           <div class="col-sm-4 col-lg-2 d-grid ms-lg-auto">
             <button class="btn btn-primary" id="applyFilters" type="button">
@@ -170,10 +172,7 @@
           </div>
         </div>
       </section>
-      <section
-        class="panel-card admin-attendance-view"
-        id="rosterPanel"
-      >
+      <section class="panel-card admin-attendance-view" id="rosterPanel">
         <div
           class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3"
         >
@@ -246,10 +245,7 @@
           </table>
         </div>
       </section>
-      <section
-        class="panel-card d-none"
-        id="employeeHistory"
-      >
+      <section class="panel-card d-none" id="employeeHistory">
         <div
           class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3"
         >
@@ -262,10 +258,7 @@
               Your attendance records, newest first.
             </p>
           </div>
-          <div
-            class="small text-muted"
-            id="historyCount"
-          ></div>
+          <div class="small text-muted" id="historyCount"></div>
         </div>
         <div class="table-responsive">
           <table class="table table-hover align-middle">
@@ -305,11 +298,7 @@
         </div>
       </section>
     </main>
-    <div
-      class="modal fade"
-      id="sessionModal"
-      tabindex="-1"
-    >
+    <div class="modal fade" id="sessionModal" tabindex="-1">
       <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
           <div class="modal-header">
@@ -360,12 +349,19 @@
               </div>
               <div class="mb-3 d-none" id="sessionStatusField">
                 <label class="form-label" for="sessionEditStatus">Status</label>
-                <select class="form-select" id="sessionEditStatus" name="status" required>
+                <select
+                  class="form-select"
+                  id="sessionEditStatus"
+                  name="status"
+                  required
+                >
                   <option value="scheduled">Scheduled</option>
                   <option value="completed">Completed</option>
                   <option value="cancelled">Cancelled</option>
                 </select>
-                <div class="form-text">Completing a session finalizes any unmarked attendance.</div>
+                <div class="form-text">
+                  Completing a session finalizes any unmarked attendance.
+                </div>
               </div>
               <div class="row g-3">
                 <div class="col-12">
@@ -431,16 +427,18 @@
         </div>
       </div>
     </div>
-    <div
-      class="modal fade"
-      id="sessionDetailsModal"
-      tabindex="-1"
-    >
+    <div class="modal fade" id="sessionDetailsModal" tabindex="-1">
       <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
           <div class="modal-header">
-            <h2 class="modal-title fs-5" id="sessionDetailsTitle">Session details</h2>
-            <button class="btn-close" type="button" data-bs-dismiss="modal"></button>
+            <h2 class="modal-title fs-5" id="sessionDetailsTitle">
+              Session details
+            </h2>
+            <button
+              class="btn-close"
+              type="button"
+              data-bs-dismiss="modal"
+            ></button>
           </div>
           <div class="modal-body" id="sessionDetailsBody"></div>
         </div>
