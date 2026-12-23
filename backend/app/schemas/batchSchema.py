@@ -9,8 +9,12 @@ from pydantic import (
     field_validator,
 )
 
-BatchStatus = Literal["Completed", "Not Completed"]
-
+BatchStatus = Literal[
+    "Not Started",
+    "In Progress",
+    "Paused",
+    "Completed"
+]
 
 class BatchCreate(BaseModel):
     model_config = ConfigDict(extra="forbid")

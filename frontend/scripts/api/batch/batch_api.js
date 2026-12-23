@@ -53,6 +53,9 @@ class BatchAPI extends BaseAPI {
   remove(batchId) {
     return this.delete(String(batchId));
   }
+  getMyEnrolled() {
+    return this.get("my-enrolled");
+  }
 }
 
 export default new BatchAPI();

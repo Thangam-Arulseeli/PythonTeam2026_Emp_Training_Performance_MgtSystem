@@ -90,7 +90,7 @@ def admin_user()->User:
 
 # EMPLOYEE FIXTURE
 @pytest_asyncio.fixture(loop_scope="function")
-async def employee(db_session: AsyncSession) -> AsyncGenerator[EmployeeData, None]:
+async def employee(db_session: AsyncSession) -> EmployeeData:
     employee = EmployeeData(
         full_name="Test Employee",
         email="employee@gmail.com",
@@ -109,7 +109,7 @@ async def employee(db_session: AsyncSession) -> AsyncGenerator[EmployeeData, Non
 
 # COURSE FIXTURE
 @pytest_asyncio.fixture(loop_scope="function")
-async def course(db_session: AsyncSession)-> AsyncGenerator[Course, None]:
+async def course(db_session: AsyncSession)-> Course:
     course = Course(
         course_name="Python Testing",
         description="Python testing course",
@@ -125,7 +125,7 @@ async def course(db_session: AsyncSession)-> AsyncGenerator[Course, None]:
 
 # TRAINER FIXTURE
 @pytest_asyncio.fixture(loop_scope="function")
-async def trainer(db_session: AsyncSession) -> AsyncGenerator[Trainer, None]:
+async def trainer(db_session: AsyncSession) -> Trainer:
     trainer = Trainer(
         trainer_name="Test Trainer",
         dob=date(1995, 1, 1),
@@ -150,7 +150,7 @@ async def trainer(db_session: AsyncSession) -> AsyncGenerator[Trainer, None]:
 async def batch( db_session: AsyncSession,
     course: Course,
     trainer: Trainer
-) -> AsyncGenerator[Batch, None]:
+) -> Batch:
     batch = Batch(
         batch_name="Python Batch 01",
         course_id=course.id,

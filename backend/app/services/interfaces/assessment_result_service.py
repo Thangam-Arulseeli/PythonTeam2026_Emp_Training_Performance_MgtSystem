@@ -1,6 +1,7 @@
 from abc import ABC, abstractmethod
 
 from fastapi import UploadFile
+from pathlib import Path
 
 from app.models.assessment_result import AssessmentResult
 from app.models.user import User
@@ -63,3 +64,11 @@ class AssessmentResultServiceInterface(ABC):
         payload: AssessmentCancelRequest,
     ) -> AssessmentResult:
         """Cancel a pending assessment with an optional reason."""
+
+    @abstractmethod
+    async def get_submission_file(
+        self,
+        result_id: int,
+        current_user: User,
+    ) -> tuple[Path, str]:
+        """Retrieve an uploaded assessment document after authorization."""
