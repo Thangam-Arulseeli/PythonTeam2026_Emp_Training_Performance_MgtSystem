@@ -22,7 +22,7 @@ sys.path.insert(0, str(PROJECT_ROOT))
 
 
 # Set test database before importing application modules
-os.environ["DB_NAME"] = "employee_training_test"
+os.environ["DB_NAME"] = "etpms_test_db"
 
 
 # import app.models
@@ -41,7 +41,7 @@ from app.models.user import User
 from app.utils.email_service import EmailService
 
 # Check test database
-if get_settings().db_name != "employee_training_test":
+if get_settings().db_name != "etpms_test_db":
     raise RuntimeError("Wrong database selected for testing")
 
 
@@ -157,7 +157,7 @@ async def batch( db_session: AsyncSession,
         trainer_id=trainer.trainer_id,
         start_date=date.today() + timedelta(days=10),
         end_date=date.today() + timedelta(days=40),
-        status="Not Completed",
+        status="Not Started",
         is_active=True,
     )
     db_session.add(batch)

@@ -9,7 +9,7 @@ from app.main import app
 from app.schemas.courseSchema import CourseListResponse, CourseResponse
 
 pytestmark = [pytest.mark.api, pytest.mark.asyncio]
-ROOT = '/courses'
+ROOT = '/api/courses'
 VALID = {'course_name': 'FastAPI', 'duration_value': 2, 'duration_unit': 'weeks'}
 
 @pytest.fixture
@@ -93,9 +93,9 @@ async def test_delete_with_batches(client, service):
 
 
 @pytest.mark.parametrize('method,path,data', [
-    ('post', '/courses/', VALID),
-    ('put', '/courses/3', {'description': 'new'}),
-    ('delete', '/courses/3', None),
+    ('post', '/api/courses/', VALID),
+    ('put', '/api/courses/3', {'description': 'new'}),
+    ('delete', '/api/courses/3', None),
 ])
 async def test_employee_cannot_write(client, service, as_role, method, path, data):
     as_role('employee')
