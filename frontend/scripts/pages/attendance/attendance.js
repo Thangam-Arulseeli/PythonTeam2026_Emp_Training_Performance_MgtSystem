@@ -1,11 +1,11 @@
-import authApi from "../api/auth/auth_api.js";
-import attendanceRecordApi from "../api/attendance/attendance_record_api.js";
-import attendanceSessionApi from "../api/attendance/attendance_session_api.js";
-import enrollmentApi from "../api/enrollment/enrollment_api.js";
-import batchApi from "../api/batch/batch_api.js";
-import trainerApi from "../api/trainer/trainer_api.js";
-import { getDashboardPathForRole, normalizeRole, clearSession, logout } from "../utils/auth_guard.js";
-import { getApiErrorMessage } from "../utils/error_handler.js";
+import authApi from "../../api/auth/auth_api.js";
+import attendanceRecordApi from "../../api/attendance/attendance_record_api.js";
+import attendanceSessionApi from "../../api/attendance/attendance_session_api.js";
+import enrollmentApi from "../../api/enrollment/enrollment_api.js";
+import batchApi from "../../api/batch/batch_api.js";
+import trainerApi from "../../api/trainer/trainer_api.js";
+import { getDashboardPathForRole, normalizeRole, clearSession, logout } from "../../utils/auth_guard.js";
+import { getApiErrorMessage } from "../../utils/error_handler.js";
 
 const PAGE_SIZE = 20;
 const state = { role: "", userId: null, offset: 0, total: 0, sessions: [], selectedSession: null, roster: [], records: [], batches: [], loading: false };
@@ -66,7 +66,7 @@ async function initialize() {
       return;
     }
     sessionStorage.setItem("role", state.role);
-    $("#attendanceRole").text(profile.username || profile.email || "Account");
+    $("#attendanceDashboardLink").attr("href", `./${getDashboardPathForRole(state.role)}`);
     if (state.role === "employee") {
       $(".admin-attendance-view").addClass("d-none");
       $("#employeeHistory").removeClass("d-none");

@@ -10,14 +10,24 @@
     <link rel="stylesheet" href="../styles/assessments.css">
 </head>
 <body>
-    <nav class="navbar navbar-expand-lg navbar-dark app-nav">
+    <nav class="navbar navbar-expand-lg bg-white border-bottom sticky-top">
         <div class="container">
-            <a class="navbar-brand fw-bold" href="../index.html">
-                <i class="bi bi-mortarboard me-2"></i>SkillTrack
-            </a>
-            <div class="d-flex align-items-center gap-3">
-                <span id="userRole" class="badge bg-light text-dark"></span>
-                <button id="logoutBtn" class="btn btn-sm btn-outline-primary">Logout</button>
+            <a class="navbar-brand fw-bold" href="../index.html">SkillTrack</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#assessmentNavbar" aria-controls="assessmentNavbar" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="assessmentNavbar">
+                <ul class="navbar-nav ms-auto align-items-lg-center gap-2 gap-lg-3 mt-3 mt-lg-0">
+                    <li class="nav-item"><a class="nav-link" id="dashboard-link" href="./admin.html">Dashboard</a></li>
+                    <li class="nav-item"><a class="nav-link" href="./course.html">Courses</a></li>
+                    <li class="nav-item"><a class="nav-link" href="./batch.html">Batches</a></li>
+                    <li class="nav-item"><a class="nav-link active" aria-current="page" href="./assessment.html">Assessments</a></li>
+                    <li class="nav-item"><a class="nav-link" href="./performance.html">Performance</a></li>
+                    <li class="nav-item"><a class="nav-link" href="./enrollment.html">Enrollment</a></li>
+                    <li class="nav-item"><a class="nav-link" href="./attendance.html">Attendance</a></li>
+                    <li class="nav-item"><span class="small text-muted">Administrator</span></li>
+                    <li class="nav-item"><button id="logoutBtn" class="btn btn-outline-primary btn-sm" type="button">Log out</button></li>
+                </ul>
             </div>
         </div>
     </nav>

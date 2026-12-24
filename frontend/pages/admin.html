@@ -12,13 +12,25 @@
     <link href="../styles/admin.css" rel="stylesheet" />
   </head>
   <body data-role="admin">
-    <nav class="navbar bg-white border-bottom sticky-top">
+    <nav class="navbar navbar-expand-lg bg-white border-bottom sticky-top">
       <div class="container">
         <a class="navbar-brand fw-bold" href="../index.html">SkillTrack</a>
-        
-        <a class="navbar-brand fw-bold" href="../pages/assessment.html">Assessment</a> 
-        <a class="navbar-brand fw-bold" href="../pages/performance.html">Performance</a> 
-        <button class="btn btn-outline-primary" type="button" data-logout>Log out</button>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#adminNavbar" aria-controls="adminNavbar" aria-expanded="false" aria-label="Toggle navigation">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="adminNavbar">
+          <ul class="navbar-nav ms-auto align-items-lg-center gap-2 gap-lg-3 mt-3 mt-lg-0">
+            <li class="nav-item"><a class="nav-link active" aria-current="page" href="./admin.html">Dashboard</a></li>
+            <li class="nav-item"><a class="nav-link" href="./course.html">Courses</a></li>
+            <li class="nav-item"><a class="nav-link" href="./batch.html">Batches</a></li>
+            <li class="nav-item"><a class="nav-link" href="./assessment.html">Assessments</a></li>
+            <li class="nav-item"><a class="nav-link" href="./performance.html">Performance</a></li>
+            <li class="nav-item"><a class="nav-link" href="./enrollment.html">Enrollment</a></li>
+            <li class="nav-item"><a class="nav-link" href="./attendance.html">Attendance</a></li>
+            <li class="nav-item"><span class="small text-muted">Administrator</span></li>
+            <li class="nav-item"><button class="btn btn-outline-primary btn-sm" type="button" data-logout>Log out</button></li>
+          </ul>
+        </div>
       </div>
     </nav>
     <main class="container py-4 py-lg-5">
@@ -96,11 +108,11 @@
             <h2 class="h5 fw-bold mb-3">Quick access</h2>
             <div class="d-grid gap-2">
               <a class="btn btn-primary" href="#employees">Manage employees</a>
+              <a class="btn btn-primary" href="#trainers">Manage trainers</a>
+              <a class="btn btn-primary" href="./enrollment.html">Manage enrollment</a>
+              <a class="btn btn-primary" href="./batch.html">Manage batches</a>
+              <a class="btn btn-primary" href="./course.html">Manage course</a>
             </div>
-            <p class="small text-muted mt-3 mb-0">
-              Totals use API pagination summaries. Session count reflects the
-              latest returned session page.
-            </p>
           </article>
         </div>
       </section>

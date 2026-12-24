@@ -26,13 +26,17 @@ const apiError = (error) => {
   const detail = error?.responseJSON?.detail;
   if (typeof detail === "string") return detail;
   if (Array.isArray(detail)) {
-    return detail
-      .map((item) => item?.msg)
-      .filter((message) => typeof message === "string")
-      .join(" ") || "Please check the submitted fields.";
+    return (
+      detail
+        .map((item) => item?.msg)
+        .filter((message) => typeof message === "string")
+        .join(" ") || "Please check the submitted fields."
+    );
   }
   if (typeof detail === "object" && detail !== null) {
-    return detail.message || detail.msg || "The request could not be completed.";
+    return (
+      detail.message || detail.msg || "The request could not be completed."
+    );
   }
   const message = error?.responseJSON?.message;
   if (typeof message === "string") return message;
