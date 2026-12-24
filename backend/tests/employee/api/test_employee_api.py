@@ -95,6 +95,7 @@ async def test_get_employee_search(client: AsyncClient, sample_employee: Employe
             "full_name": sample_employee.full_name,
             "department": sample_employee.department,
             "email": f"second-{sample_employee.email}",
+            "joining_date": "2024-06-01"
         },
     )
     assert r.status_code == 201, r.text

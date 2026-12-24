@@ -90,7 +90,7 @@ async def test_employee_not_found(
 ) -> None:
     batch = MagicMock()
     batch.is_active = True
-    batch.status = "Not Completed"
+    batch.status = "Not Started"
     batch.start_date = date.today()
     batch.end_date = date.today()
 

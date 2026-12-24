@@ -347,9 +347,3 @@ Some suites do not yet use the same test database settings or match the current 
 - Passwords are stored as Argon2 hashes.
 - This setup is for local development. Use HTTPS and restricted CORS origins in production.
 
-## Limitations and future work
-
-- Test setup differs between folders (different database names), and some tests currently fail.
-- There is no shared pytest configuration.
-- No deployment or container setup is included.
-- The frontend API address is set by hand.

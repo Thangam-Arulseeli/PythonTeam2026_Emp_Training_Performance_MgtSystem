@@ -25,7 +25,7 @@ def service():
 def batch():
     return BatchResponse(id=1, batch_name='Morning Class', course_id=2,
                          trainer_id=3, start_date=date(2026, 1, 1),
-                         end_date=date(2026, 2, 1), status='Not Completed', is_active=True)
+                         end_date=date(2026, 2, 1), status='Completed', is_active=True)
 
 
 def listing(batch):

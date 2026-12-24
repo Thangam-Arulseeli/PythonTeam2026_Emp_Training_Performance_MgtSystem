@@ -21,7 +21,7 @@ async def test_get_trainer_resume_success(
     await test_session.refresh(resume)
 
     response = await client.get(
-        f"/trainers/{trainer_record.trainer_id}/resume",
+        f"api/trainers/{trainer_record.trainer_id}/resume",
         headers=admin_headers,
     )
 
@@ -40,7 +40,7 @@ async def test_upload_trainer_resume_success(
     file_content = b"sample PDF resume."
 
     response = await client.post(
-        f"/trainers/{trainer_record.trainer_id}/resume",
+        f"api/trainers/{trainer_record.trainer_id}/resume",
         files={
             "file": (
                 "trainer_resume.pdf",
@@ -62,7 +62,7 @@ async def test_get_trainer_resume_trainer_not_found(
     admin_headers,
 ):
     response = await client.get(
-        "/trainers/999/resume",
+        "api/trainers/999/resume",
         headers=admin_headers,
     )
 
@@ -76,7 +76,7 @@ async def test_get_trainer_resume_not_found(
     trainer_record,
 ):
     response = await client.get(
-        f"/trainers/{trainer_record.trainer_id}/resume",
+        f"api/trainers/{trainer_record.trainer_id}/resume",
         headers=admin_headers,
     )
 
@@ -92,7 +92,7 @@ async def test_upload_trainer_resume_trainer_not_found(
     file_content = b"sample PDF resume."
 
     response = await client.post(
-        "/trainers/999/resume",
+        "api/trainers/999/resume",
         files={
             "file": (
                 "trainer_resume.pdf",
@@ -117,7 +117,7 @@ async def test_upload_trainer_resume_invalid_file_type(
     file_content = b"sample text file."
 
     response = await client.post(
-        f"/trainers/{trainer_record.trainer_id}/resume",
+        f"api/trainers/{trainer_record.trainer_id}/resume",
         files={
             "file": (
                 "trainer_resume.txt",
@@ -139,7 +139,7 @@ async def test_upload_trainer_resume_missing_file(
     trainer_record,
 ):
     response = await client.post(
-        f"/trainers/{trainer_record.trainer_id}/resume",
+        f"api/trainers/{trainer_record.trainer_id}/resume",
         headers=admin_headers,
     )
 

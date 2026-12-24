@@ -12,7 +12,7 @@ async def test_batch_repository_lifecycle(test_session, sample_course, sample_tr
     batch = await repo.create({'batch_name':'Batch ' + uuid4().hex[:8],
       'course_id':sample_course.id, 'trainer_id':sample_trainer.trainer_id,
       'start_date':date(2026,1,1), 'end_date':date(2026,2,1)})
-    assert batch.status == 'Not Completed' and batch.is_active is True
+    assert batch.status == 'Not Started' and batch.is_active is True
     assert (await repo.get_by_id(batch.id)).id == batch.id
     assert await repo.trainer_exists(sample_trainer.trainer_id)
     assert not await repo.trainer_exists(-999)

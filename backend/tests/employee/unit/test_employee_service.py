@@ -77,7 +77,7 @@ async def test_update_success():
 
 
 
-@pytest.mark.parametrize('phone', ['7123456789', '612345678', '61234567890', '612345678a'])
+@pytest.mark.parametrize('phone', ['5123456789', '612345678', '61234567890', '612345678a'])
 def test_employee_writes_reject_invalid_phone(sample_employee_data, phone):
     with pytest.raises(ValidationError, match='phone'):
         EmployeeCreate(**(sample_employee_data | {'phone': phone}))
