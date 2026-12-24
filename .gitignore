@@ -1,1 +1,36 @@
-backend/alembic/
+# Python bytecode and test/tool caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.pytest-run-tmp/
+
+# Python virtual environments
+.venv/
+venv/
+
+# Local environment files (keep example templates tracked)
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Coverage output
+.coverage
+htmlcov/
+
+# Logs and runtime uploads
+*.log
+logs/
+uploads/
+
+# Frontend dependencies and generated output
+node_modules/
+dist/
+build/
+
+# Editor and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
