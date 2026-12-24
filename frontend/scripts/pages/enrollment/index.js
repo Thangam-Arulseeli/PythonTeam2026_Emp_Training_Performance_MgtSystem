@@ -41,6 +41,7 @@ async function initEnrollmentPage() {
       if (dashPath) {
         $("#backToDashboardLink").attr("href", `./${dashPath}`);
       }
+      $("#backToDashboardLink").addClass("nav-link");
     }
 
     await Promise.allSettled([loadBatches(), loadEmployees(0)]);

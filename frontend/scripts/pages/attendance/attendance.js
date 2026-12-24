@@ -66,7 +66,7 @@ async function initialize() {
       return;
     }
     sessionStorage.setItem("role", state.role);
-    $("#attendanceRole").text(profile.username || profile.email || "Account");
+    $("#attendanceDashboardLink").attr("href", `./${getDashboardPathForRole(state.role)}`);
     if (state.role === "employee") {
       $(".admin-attendance-view").addClass("d-none");
       $("#employeeHistory").removeClass("d-none");
