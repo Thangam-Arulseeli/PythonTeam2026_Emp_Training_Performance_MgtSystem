@@ -9,6 +9,10 @@ __pycache__/
 .venv/
 venv/
 
+# Alembic local configuration and migration files
+alembic.ini
+alembic/
+
 # Local environment files (keep example templates tracked)
 .env
 .env.*
