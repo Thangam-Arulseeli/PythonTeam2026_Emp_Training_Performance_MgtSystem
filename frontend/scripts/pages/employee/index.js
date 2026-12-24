@@ -1,10 +1,9 @@
-import authApi from "../../api/auth/auth_api.js";
 import attendanceRecordApi from "../../api/attendance/attendance_record_api.js";
 import attendanceSessionApi from "../../api/attendance/attendance_session_api.js";
-import employeeApi from "../../api/employee/employee_api.js";
 import enrollmentApi from "../../api/enrollment/enrollment_api.js";
 import assessmentApi from "../../api/evaluation/assessment_api.js";
 import { showApiError } from "../../utils/error_handler.js";
+import { loadNavbarUserName } from "../../utils/profile.js";
 import { renderAssessmentSummary } from "./assessments_summary.js";
 import {
   ATTENDANCE_PAGE_SIZE,
@@ -15,19 +14,17 @@ import {
 import { renderEnrollments, renderUpcomingSessions } from "./enrollments.js";
 import { loadPerformanceSummary } from "./performance_summary.js";
 import { renderDocuments, renderProfile } from "./profile.js";
+import employee_api from "../../api/employee/employee_api.js"; 
 
 async function initEmployeeDashboard() {
   try {
-    const profile = await authApi.getProfile();
+    const { profile, employee, displayName } = await loadNavbarUserName({
+      selector: "#employeeNameNav",
+    });
     if (!profile?.email) {
       return;
     }
 
-    const employeeResult = await employeeApi.search({ email: profile.email });
-    const employee = Array.isArray(employeeResult) ? employeeResult[0] : employeeResult;
-
-    const displayName = employee?.full_name || profile.username || profile.email;
-    $("#employeeNameNav").text(displayName);
     $("#welcomeHeading").text(`Welcome back, ${displayName}`);
     renderProfile(employee, profile);
 
@@ -55,7 +52,7 @@ async function initEmployeeDashboard() {
       assessmentApi.getMine(),
       attendanceRecordApi.getMine({ limit: 100, offset: 0 }),
       attendanceRecordApi.getMine({ limit: ATTENDANCE_PAGE_SIZE, offset: 0 }),
-      employeeApi.getDocuments(employee.employee_id),
+      employee_api.getDocuments(employee.employee_id),
     ]);
 
     const enrollments =

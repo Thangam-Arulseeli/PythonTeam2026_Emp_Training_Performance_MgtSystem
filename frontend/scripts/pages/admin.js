@@ -1,4 +1,5 @@
 import { guardDashboard, logout } from "../utils/auth_guard.js";
+import { loadNavbarUserName } from "../utils/profile.js";
 import employeeApi from "../api/employee/employee_api.js";
 import trainerApi from "../api/trainer/trainer_api.js";
 import batchApi from "../api/batch/batch_api.js";
@@ -59,7 +60,14 @@ $("[data-logout]").on("click", async () => {
 
 async function start() {
   if (!(await guardDashboard(role))) return;
-  if (role === "admin") initializeAdmin();
+  if (role === "admin") {
+    try {
+      await loadNavbarUserName();
+    } catch (error) {
+      await Swal.fire("Unable to load account name", apiError(error), "error");
+    }
+    initializeAdmin();
+  }
   if (role === "employee") initializeEmployee();
 }
 
