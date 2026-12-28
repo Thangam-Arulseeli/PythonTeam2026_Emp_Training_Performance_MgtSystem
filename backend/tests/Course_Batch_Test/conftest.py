@@ -63,28 +63,6 @@ async def test_engine() -> AsyncIterator[AsyncEngine]:
                 )
             )
             await conn.execute(
-                text("ALTER TABLE batches DROP CONSTRAINT IF EXISTS ck_batch_status")
-            )
-            await conn.execute(
-                text(
-                    "UPDATE batches SET status = CASE status "
-                    "WHEN 'completed' THEN 'Completed' "
-                    "WHEN 'not_completed' THEN 'Not Completed' ELSE status END"
-                )
-            )
-            await conn.execute(
-                text(
-                    "ALTER TABLE batches ALTER COLUMN status "
-                    "SET DEFAULT 'Not Completed'"
-                )
-            )
-            await conn.execute(
-                text(
-                    "ALTER TABLE batches ADD CONSTRAINT ck_batch_status "
-                    "CHECK (status IN ('Completed', 'Not Completed'))"
-                )
-            )
-            await conn.execute(
                 text("ALTER TABLE batches DROP CONSTRAINT IF EXISTS ck_batch_dates")
             )
             await conn.execute(

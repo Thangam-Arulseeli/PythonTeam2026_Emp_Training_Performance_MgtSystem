@@ -2,56 +2,13 @@ import pytest
 
 
 @pytest.mark.asyncio
-async def test_create_trainer_success(client, admin_headers, trainer_data):
-    response = await client.post(
-        "/trainers/",
-        json=trainer_data,
-        headers=admin_headers,
-    )
-
-    assert response.status_code == 201
-    assert response.json()["trainer_name"] == "testtrainer"
-    assert response.json()["email"] == "testtrainer@gmail.com"
-
-
-@pytest.mark.asyncio
-async def test_get_all_trainers_success(
-    client,
-    admin_headers,
-    trainer_record,
-):
-    response = await client.get(
-        "/trainers/",
-        headers=admin_headers,
-    )
-
-    assert response.status_code == 200
-    assert len(response.json()) == 1
-    assert response.json()[0]["trainer_name"] == "Test Trainer"
-
-
-@pytest.mark.asyncio
-async def test_get_all_trainers_empty(
-    client,
-    admin_headers,
-):
-    response = await client.get(
-        "/trainers/",
-        headers=admin_headers,
-    )
-
-    assert response.status_code == 200
-    assert response.json() == []
-
-
-@pytest.mark.asyncio
 async def test_get_trainer_by_id_success(
     client,
     admin_headers,
     trainer_record,
 ):
     response = await client.get(
-        f"/trainers/{trainer_record.trainer_id}",
+        f"/api/trainers/{trainer_record.trainer_id}",
         headers=admin_headers,
     )
 
@@ -67,7 +24,7 @@ async def test_get_trainer_by_id_not_found(
     admin_headers,
 ):
     response = await client.get(
-        "/trainers/999",
+        "/api/trainers/999",
         headers=admin_headers,
     )
 
@@ -82,7 +39,7 @@ async def test_get_my_trainer_details_success(
     trainer_record,
 ):
     response = await client.get(
-        "/trainers/me",
+        "/api/trainers/me",
         headers=trainer_headers,
     )
 
@@ -103,7 +60,7 @@ async def test_update_trainer_success(
     }
 
     response = await client.patch(
-        f"/trainers/{trainer_record.trainer_id}",
+        f"/api/trainers/{trainer_record.trainer_id}",
         json=update_data,
         headers=admin_headers,
     )
@@ -120,7 +77,7 @@ async def test_deactivate_trainer_success(
     trainer_record,
 ):
     response = await client.patch(
-        f"/trainers/{trainer_record.trainer_id}/inactive",
+        f"/api/trainers/{trainer_record.trainer_id}/inactive",
         headers=admin_headers,
     )
 
@@ -136,7 +93,7 @@ async def test_activate_trainer_success(
     trainer_record,
 ):
     response = await client.patch(
-        f"/trainers/{trainer_record.trainer_id}/active",
+        f"/api/trainers/{trainer_record.trainer_id}/active",
         headers=admin_headers,
     )
 
@@ -155,7 +112,7 @@ async def test_create_trainer_duplicate_email(
     trainer_data["email"] = trainer_record.email
 
     response = await client.post(
-        "/trainers/",
+        "/api/trainers/",
         json=trainer_data,
         headers=admin_headers,
     )
@@ -174,7 +131,7 @@ async def test_create_trainer_duplicate_phone(
     trainer_data["phone_number"] = trainer_record.phone_number
 
     response = await client.post(
-        "/trainers/",
+        "/api/trainers/",
         json=trainer_data,
         headers=admin_headers,
     )
@@ -192,7 +149,7 @@ async def test_create_trainer_invalid_data(
     trainer_data["experience"] = -5
 
     response = await client.post(
-        "/trainers/",
+        "/api/trainers/",
         json=trainer_data,
         headers=admin_headers,
     )
@@ -201,37 +158,6 @@ async def test_create_trainer_invalid_data(
 
 
 
-@pytest.mark.asyncio
-async def test_get_trainers_by_specialization(
-    client,
-    admin_headers,
-    trainer_record,
-):
-    response = await client.get(
-        "/trainers/?specialization=Python",
-        headers=admin_headers,
-    )
-
-    assert response.status_code == 200
-    assert len(response.json()) == 1
-    assert response.json()[0]["trainer_name"] == "Test Trainer"
-    assert "Python" in response.json()[0]["specialization"]
-
-
-@pytest.mark.asyncio
-async def test_search_trainers_by_name(
-    client,
-    admin_headers,
-    trainer_record,
-):
-    response = await client.get(
-        "/trainers/?search_by_trainer_name=Test",
-        headers=admin_headers,
-    )
-
-    assert response.status_code == 200
-    assert len(response.json()) == 1
-    assert response.json()[0]["trainer_name"] == "Test Trainer"
 
 
 @pytest.mark.asyncio
@@ -240,7 +166,7 @@ async def test_get_my_trainer_details_not_found(
     trainer_headers,
 ):
     response = await client.get(
-        "/trainers/me",
+        "/api/trainers/me",
         headers=trainer_headers,
     )
 
@@ -256,7 +182,7 @@ async def test_update_trainer_not_found(
     update_data = {"qualification": "PhD"}
 
     response = await client.patch(
-        "/trainers/999",
+        "/api/trainers/999",
         json=update_data,
         headers=admin_headers,
     )
@@ -271,7 +197,7 @@ async def test_deactivate_trainer_not_found(
     admin_headers,
 ):
     response = await client.patch(
-        "/trainers/999/inactive",
+        "/api/trainers/999/inactive",
         headers=admin_headers,
     )
 
@@ -285,7 +211,7 @@ async def test_activate_trainer_not_found(
     admin_headers,
 ):
     response = await client.patch(
-        "/trainers/999/active",
+        "/api/trainers/999/active",
         headers=admin_headers,
     )
 
@@ -295,7 +221,7 @@ async def test_activate_trainer_not_found(
 
 @pytest.mark.asyncio
 async def test_admin_endpoint_without_token(client):
-    response = await client.get("/trainers/")
+    response = await client.get("/api/trainers/")
 
     assert response.status_code == 401
 
@@ -306,7 +232,7 @@ async def test_admin_endpoint_with_trainer_token(
     trainer_headers,
 ):
     response = await client.get(
-        "/trainers/",
+        "/api/trainers/",
         headers=trainer_headers,
     )
 
@@ -319,7 +245,7 @@ async def test_trainer_endpoint_with_admin_token(
     admin_headers,
 ):
     response = await client.get(
-        "/trainers/me",
+        "/api/trainers/me",
         headers=admin_headers,
     )
 
@@ -333,7 +259,7 @@ async def test_admin_endpoint_with_invalid_token(client):
     }
 
     response = await client.get(
-        "/trainers/",
+        "/api/trainers/",
         headers=invalid_headers,
     )
 

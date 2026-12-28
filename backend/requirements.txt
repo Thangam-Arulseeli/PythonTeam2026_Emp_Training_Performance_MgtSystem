@@ -11,7 +11,7 @@ python-multipart
 python-dotenv
 httpx
 pytest
-pytest-asyncio
+pytest-asyncio>=0.23
 email-validator
 
 sqlalchemy[asyncio]

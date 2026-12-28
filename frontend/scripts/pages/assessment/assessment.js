@@ -3,6 +3,7 @@ import assessmentApi from "../../api/evaluation/assessment_api.js";
 import batchApi from "../../api/batch/batch_api.js";
 import trainerApi from "../../api/trainer/trainer_api.js";
 import { getDashboardPathForRole, logout } from "../../utils/auth_guard.js";
+import { loadNavbarUserName } from "../../utils/profile.js";
 
 let role = "";
 let batches = [];
@@ -243,6 +244,7 @@ $(async function () {
             return;
         }
         const profile = await authApi.getProfile();
+        await loadNavbarUserName({ profile });
         role = normalize(profile.role);
 
         if (!["admin", "trainer", "employee"].includes(role)) {

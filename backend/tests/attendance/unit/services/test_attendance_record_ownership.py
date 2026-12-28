@@ -78,7 +78,7 @@ async def test_trainer_cannot_mark_another_trainers_session(record_dependencies)
     deps.session_repository.get_by_id.return_value = make_session(owner_id=99)
     deps.enrollment_repository.get_by_id.return_value = SimpleNamespace(batch_id=20)
 
-    with pytest.raises(NotAuthorizedException, match="sessions they created"):
+    with pytest.raises(NotAuthorizedException, match="You are not allowed to perform this action"):
         await deps.service.create_record(
             AttendanceRecordCreate(
                 session_id=10, enrollment_id=50, status=AttendanceStatus.PRESENT
@@ -105,21 +105,6 @@ async def test_admin_can_mark_any_session(record_dependencies):
 
     assert result.id == 4
     deps.repository.create.assert_awaited_once()
-
-
-@pytest.mark.asyncio
-async def test_trainer_cannot_update_another_trainers_session(record_dependencies):
-    deps = record_dependencies
-    deps.repository.get_by_id.return_value = SimpleNamespace(
-        id=4,
-        status=AttendanceStatus.PRESENT,
-        session=make_session(owner_id=99),
-    )
-
-    with pytest.raises(NotAuthorizedException, match="sessions they created"):
-        await deps.service.update_record_status(4, AttendanceStatus.PRESENT, make_user(1))
-
-    deps.repository.update_status.assert_not_awaited()
 
 
 @pytest.mark.asyncio

@@ -13,7 +13,7 @@ from app.services.implementations.batch_service import BatchServiceImpl
 def batch_model():
     return Batch(id=1, batch_name='Morning', course_id=2, trainer_id=3,
                  start_date=date(2026, 1, 1), end_date=date(2026, 2, 1),
-                 status='Not Completed', is_active=True)
+                 status='Completed', is_active=True)
 
 @pytest.fixture
 def repos():

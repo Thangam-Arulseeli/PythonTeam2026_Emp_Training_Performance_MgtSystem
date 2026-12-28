@@ -6,6 +6,7 @@ import batchApi from "../../api/batch/batch_api.js";
 import trainerApi from "../../api/trainer/trainer_api.js";
 import { getDashboardPathForRole, normalizeRole, clearSession, logout } from "../../utils/auth_guard.js";
 import { getApiErrorMessage } from "../../utils/error_handler.js";
+import { loadNavbarUserName } from "../../utils/profile.js";
 
 const PAGE_SIZE = 20;
 const state = { role: "", userId: null, offset: 0, total: 0, sessions: [], selectedSession: null, roster: [], records: [], batches: [], loading: false };
@@ -54,6 +55,7 @@ async function initialize() {
       return;
     }
     const profile = await authApi.getProfile();
+    await loadNavbarUserName({ profile });
     state.role = normalizeRole(profile.role);
     state.userId = Number(profile.user_id);
     if (!["admin", "trainer", "employee"].includes(state.role)) {

@@ -1,6 +1,7 @@
 import authApi from "../../api/auth/auth_api.js";
 import { getDashboardPathForRole } from "../../utils/auth_guard.js";
 import { showApiError } from "../../utils/error_handler.js";
+import { loadNavbarUserName } from "../../utils/profile.js";
 import { bindBatchSelector, loadBatches } from "./batches.js";
 import {
   bindEmployeesDirectoryEvents,
@@ -36,7 +37,11 @@ async function initEnrollmentPage() {
   try {
     const profile = await authApi.getProfile();
     if (profile) {
-      $("#userNameNav").text(profile.username || profile.email);
+      try {
+        await loadNavbarUserName({ profile });
+      } catch (error) {
+        await showApiError(error);
+      }
       const dashPath = getDashboardPathForRole(profile.role);
       if (dashPath) {
         $("#backToDashboardLink").attr("href", `./${dashPath}`);

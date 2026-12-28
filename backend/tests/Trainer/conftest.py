@@ -29,7 +29,7 @@ TEST_DATABASE_URL = URL.create(
     password=settings.db_password,
     host=settings.db_host,
     port=settings.db_port,
-    database="collaborative_work_test",
+    database="etpms_test_db",
 )
 
 

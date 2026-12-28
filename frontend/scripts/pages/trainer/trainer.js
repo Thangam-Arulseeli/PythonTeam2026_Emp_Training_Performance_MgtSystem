@@ -8,11 +8,11 @@ import {
   initTraineesSection,
   populateTraineesBatchDropdown,
 } from "./trainees.js";
+import { loadNavbarUserName } from "../../utils/profile.js";
 
 const $navLinks = $(".trainer-nav [data-section-target]");
 const $sectionTriggers = $("[data-section-target]");
 const $sections = $(".dashboard-section");
-const $trainerNameDisplay = $("#trainerNameDisplay");
 const $logoutButton = $("[data-logout]");
 const sidebarElement = document.getElementById("trainerSidebar");
 
@@ -57,7 +57,11 @@ async function loadTrainerProfile() {
   try {
     const trainer = await trainerApi.getMe();
     setTrainerInfo(trainer);
-    $trainerNameDisplay.text(trainerState.trainer_name || "Trainer");
+    await loadNavbarUserName({
+      profile: { role: "trainer" },
+      trainer,
+      selector: "#trainerNameDisplay",
+    });
     $("#trainerAvatarInitials").text(getInitials(trainerState.trainer_name));
     renderTrainerProfile();
   } catch (xhr) {

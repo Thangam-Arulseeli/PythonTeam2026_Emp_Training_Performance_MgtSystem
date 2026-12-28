@@ -10,6 +10,7 @@ import {
   normalizeRole,
 } from "../../utils/auth_guard.js";
 import { getApiErrorMessage } from "../../utils/error_handler.js";
+import { loadNavbarUserName } from "../../utils/profile.js";
 
 const PAGE_SIZE = 9;
 let currentPage = 1;
@@ -93,6 +94,11 @@ async function verifySession() {
   }
   try {
     const profile = await authApi.getProfile();
+    try {
+      await loadNavbarUserName({ profile });
+    } catch (error) {
+      showMessage("#course-message", getApiErrorMessage(error), "danger");
+    }
     currentRole = normalizeRole(profile.role);
     const dashboardPath = getDashboardPathForRole(currentRole);
 
