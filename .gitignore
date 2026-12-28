@@ -1,37 +1,40 @@
-# Python cache
+# Python bytecode and test/tool caches
 __pycache__/
 *.py[cod]
+.pytest_cache/
+.ruff_cache/
+.pytest-run-tmp/
 
-# Virtual environment
+# Python virtual environments
 .venv/
 venv/
 
-# Environment variables and secrets
-.env
-
-# Test cache
-.pytest_cache/
-pytest.ini
-
-# Coverage reports
-.coverage
-htmlcov/
-
-# IDE
-.vscode/
-.idea/
-
-# Logs
-*.log
-logs/
-
-# File uploads
-uploads/
-
-# Alembic configuration and migrations
+# Alembic local configuration and migration files
 alembic.ini
 alembic/
 
-pyproject.toml
-.ruff_cache/
-.pytest-run-tmp/
+# Local environment files (keep example templates tracked)
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Coverage output
+.coverage
+htmlcov/
+
+# Logs and runtime uploads
+*.log
+logs/
+uploads/
+
+# Frontend dependencies and generated output
+node_modules/
+dist/
+build/
+
+# Editor and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

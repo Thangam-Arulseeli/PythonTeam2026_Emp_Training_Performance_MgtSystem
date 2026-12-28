@@ -1,0 +1,97 @@
+.page-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.filter-panel,
+.content-panel {
+  background-color: #fff;
+  border: 1px solid var(--skilltrack-light);
+  box-shadow: 0 0.25rem 0.75rem rgb(51 35 30 / 6%);
+}
+
+.course-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 1.5rem;
+  border-radius: 0.75rem;
+}
+
+.course-card h3 {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--skilltrack-dark);
+}
+
+.course-description {
+  color: #6c5b55;
+  min-height: 2.75rem;
+}
+
+.course-topics {
+  padding-left: 1.1rem;
+  margin-bottom: 0.75rem;
+  font-size: 0.875rem;
+  color: var(--skilltrack-text);
+}
+
+.duration-badge {
+  display: inline-block;
+  background-color: var(--skilltrack-background);
+  color: var(--skilltrack-dark);
+  border: 1px solid var(--skilltrack-light);
+  border-radius: 999px;
+  padding: 0.2rem 0.75rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.course-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: auto;
+  padding-top: 1rem;
+}
+
+.upload-panel {
+  background-color: var(--skilltrack-background);
+  border: 1px solid var(--skilltrack-light);
+}
+
+.content-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.85rem 0.5rem;
+  border-bottom: 1px solid var(--skilltrack-light);
+}
+
+.content-row:last-child {
+  border-bottom: none;
+}
+
+.content-name {
+  font-weight: 600;
+  color: var(--skilltrack-text);
+  overflow-wrap: anywhere;
+}
+
+.content-actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+@media (max-width: 576px) {
+  .page-heading,
+  .content-row {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
