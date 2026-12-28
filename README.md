@@ -18,8 +18,6 @@ SkillTrack is a web application for managing employee training from start to fin
 - [Testing](#testing)
 - [Troubleshooting](#troubleshooting)
 - [Security notes](#security-notes)
-- [Limitations and future work](#limitations-and-future-work)
-- [Team](#team)
 
 ## Why this project
 
